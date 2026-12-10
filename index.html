@@ -336,6 +336,15 @@ button.attr:disabled { cursor: default; }
 .crono b.brasa-txt { font-size: 1.55rem; line-height: 1; vertical-align: -.08em; }
 .crono small { font-size: .95rem; color: #e8c9a0; }
 .crono.pouco b.brasa-txt { background-image: linear-gradient(100deg, #5a0d08 0%, #a8231a 25%, #ee5a3a 42%, #ffb08a 50%, #ee5a3a 58%, #a8231a 75%, #5a0d08 100%); animation-duration: 2.4s, 1.2s; }
+/* Botão de som */
+.som { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 10px; color: var(--muted); margin-left: auto; }
+.som svg { width: 22px; height: 22px; }
+.som .on { display: none; }
+.som[aria-pressed="true"] { color: var(--ember); border-color: rgba(240, 138, 44, .6); box-shadow: 0 0 12px rgba(240, 110, 40, .25); }
+.som[aria-pressed="true"] .on { display: inline; }
+.som[aria-pressed="true"] .off { display: none; }
+.credito { margin: 14px 0 0; font-size: .8rem; color: var(--muted); }
+.credito a { color: var(--muted); }
 /* Tela inicial: carta em destaque à esquerda, escolha no meio, monte de cartas à direita */
 .inicio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px) minmax(0, 1fr); grid-template-areas: "destaque acoes pilha"; gap: 28px; align-items: center; padding-block: 8px 24px; }
 .vitrine-destaque { grid-area: destaque; justify-self: center; width: 100%; max-width: 300px; }
@@ -433,6 +442,8 @@ button.attr:disabled { cursor: default; }
   h1::before, h1::after { display: none; }
   .sub { display: none; }
   .tabs { padding: 2px; }
+  .som { width: 32px; height: 32px; border-radius: 8px; }
+  .som svg { width: 18px; height: 18px; }
   .tabs a { padding: 3px 9px; font-size: .85rem; }
   .controls { flex-wrap: nowrap; gap: 6px; }
   .controls button, .controls select { padding: 3px 8px; font-size: .8rem; }
@@ -497,6 +508,10 @@ button.attr:disabled { cursor: default; }
       <h1><span class="forja">Brasas de Ysmera</span></h1>
       <p class="sub">Seres primordiais, cavaleiros e dragões. Escolha um atributo e vença a carta do oponente.</p>
     </div>
+    <button type="button" class="som" id="som" aria-pressed="false" aria-label="Ligar o som" title="Som">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <audio id="musica" src="audio/musica-inicio.mp3" preload="none" loop></audio>
     <nav class="tabs" aria-label="Seções">
       <a href="#jogar" id="tab-jogar" aria-current="page">Jogar</a>
       <a href="#cartas" id="tab-cartas">Cartas</a>
@@ -635,6 +650,7 @@ button.attr:disabled { cursor: default; }
       <p>Quando Vaelith, a maior das filhas de Ignaroth, morreu, seu coração se partiu em sete <strong>Brasas</strong>. Quem segura uma ouve os dragões.</p>
       <p>Cavaleiro e dragão dividem uma lasca da mesma Brasa na <strong>Partilha</strong> e passam a sentir o que o outro sente.</p>
       <a class="read-link" href="#historia">Ler a história de Ysmera</a>
+      <p class="credito">Música da tela inicial: “Minstrel Guild”, de Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
     </div>
   </section>
   </div>
@@ -1191,6 +1207,7 @@ button.attr:disabled { cursor: default; }
         c.style.left = sx + 'px'; c.style.top = sy + 'px';
         layer.appendChild(c);
         const p = i % 2 === 0 ? pm : po, giro = (i % 2 === 0 ? -1 : 1) * (8 + Math.random() * 10);
+        efeito.carta((120 + i * gap) / 1000);
         c.animate([
           { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 0 },
           { opacity: 1, offset: 0.12 },
@@ -1210,11 +1227,13 @@ button.attr:disabled { cursor: default; }
       TM.key = key; clearTimeout(TM.unlock);
       TM.deadline = 0; TM.lockUntil = 0;
       if (!V.ended && V.phase === 'choose' && V.round === 1) distribuir(V);
+      if (!V.ended && V.phase === 'over' && V.winner === 'me') efeito.vitoria();
       if (!V.ended && V.phase === 'choose') {
         const ms = NET.role === 'guest' ? V.chooseMs : (S && S.deadline ? S.deadline - Date.now() : 0);
         if (ms > 0) TM.deadline = Date.now() + ms;
       }
       if (!V.ended && V.phase === 'reveal') {
+        efeito.virar();
         TM.lockUntil = Date.now() + TEMPO_PROXIMA;
         $('next').style.setProperty('--trava', TEMPO_PROXIMA + 'ms');
         TM.unlock = setTimeout(() => { if (CUR) render(); }, TEMPO_PROXIMA + 30);
@@ -1232,9 +1251,12 @@ button.attr:disabled { cursor: default; }
     clearInterval(TM.tick);
     if (!show) return;
     const quem = V.myTurn ? 'Você tem' : (V.online ? esc(V.names.op) : 'O oponente') + ' tem';
+    let ultimoSeg = -1;
     const step = () => {
       const left = Math.max(0, TM.deadline - Date.now());
       const sec = Math.min(TEMPO_ESCOLHA / 1000, Math.ceil(left / 1000));
+      if (left > 0 && sec <= 3 && sec !== ultimoSeg && V.myTurn) efeito.tique(sec <= 1);
+      ultimoSeg = sec;
       $('crono-txt').innerHTML = left > 0 ? `${quem} <b class="brasa-txt">${sec}</b> <small>s</small>` : '<b class="brasa-txt">Tempo esgotado</b>';
       $('crono-bar').style.width = Math.min(100, left / TEMPO_ESCOLHA * 100) + '%';
       crono.classList.toggle('pouco', left <= 3000);
@@ -1337,6 +1359,66 @@ button.attr:disabled { cursor: default; }
     requestAnimationFrame(medirMesa);
   }
 
+  /* ---------- Som: música da tela inicial e efeitos das cartas ----------
+     Os navegadores só deixam tocar som depois de um toque na página, por isso existe o botão.
+     Os efeitos são gerados na hora (Web Audio), sem arquivos. */
+  const SOM = { on: false, ctx: null, fade: null };
+  try { SOM.on = localStorage.getItem('ysmera-som') === '1'; } catch (err) {}
+  const musica = $('musica');
+  musica.volume = 0;
+  function audioCtx() {
+    if (!SOM.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; SOM.ctx = new AC(); }
+    if (SOM.ctx.state === 'suspended') SOM.ctx.resume();
+    return SOM.ctx;
+  }
+  function ruido(dur, freq, q, vol, quando = 0) { // "fwip" de carta: ruído filtrado com ataque rápido
+    const ctx = audioCtx(); if (!ctx) return;
+    const t = ctx.currentTime + quando, n = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q;
+    f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(freq * 2.2, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(ctx.destination); src.start(t); src.stop(t + dur + 0.02);
+  }
+  function tom(freq, dur, vol, tipo = 'sine', quando = 0) {
+    const ctx = audioCtx(); if (!ctx) return;
+    const t = ctx.currentTime + quando, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const efeito = {
+    carta: (quando = 0) => { if (SOM.on) ruido(0.11, 1800, 1.2, 0.22, quando); },
+    virar: () => { if (SOM.on) { ruido(0.16, 900, 0.9, 0.28); tom(220, 0.25, 0.05, 'triangle', 0.05); } },
+    tique: (urgente) => { if (SOM.on) tom(urgente ? 1100 : 820, 0.06, urgente ? 0.09 : 0.05, 'square'); },
+    vitoria: () => { if (SOM.on) [523, 659, 784].forEach((f, i) => tom(f, 0.35, 0.07, 'triangle', i * 0.12)); }
+  };
+  function musicaAlvo() { return SOM.on && NET.inicio && !$('view-jogo').hidden && !document.hidden; }
+  function ajustarMusica() {
+    const alvo = musicaAlvo() ? 0.35 : 0;
+    clearInterval(SOM.fade);
+    if (alvo > 0 && musica.paused) { musica.play().catch(() => {}); }
+    SOM.fade = setInterval(() => {
+      const v = musica.volume, passo = 0.025;
+      if (Math.abs(v - alvo) <= passo) { musica.volume = alvo; clearInterval(SOM.fade); if (alvo === 0 && !musica.paused) musica.pause(); return; }
+      musica.volume = v < alvo ? v + passo : v - passo;
+    }, 60);
+  }
+  function pintarSom() { const b = $('som'); b.setAttribute('aria-pressed', String(SOM.on)); b.setAttribute('aria-label', SOM.on ? 'Desligar o som' : 'Ligar o som'); }
+  $('som').addEventListener('click', () => {
+    SOM.on = !SOM.on; pintarSom();
+    try { localStorage.setItem('ysmera-som', SOM.on ? '1' : '0'); } catch (err) {}
+    if (SOM.on) audioCtx();
+    ajustarMusica();
+  });
+  // com o som já ligado de outra visita, a música começa no primeiro toque na página
+  document.addEventListener('pointerdown', () => { if (SOM.on) { audioCtx(); ajustarMusica(); } }, { once: true });
+  document.addEventListener('visibilitychange', ajustarMusica);
+  window.addEventListener('hashchange', ajustarMusica);
+  pintarSom();
+
   /* ---------- Tela inicial ---------- */
   const VIT = { q: [], timer: null, busy: false };
   function vitrineCarta(card, lado, cls) {
@@ -1363,6 +1445,7 @@ button.attr:disabled { cursor: default; }
         Object.assign(voa.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: '0', zIndex: '40', pointerEvents: 'none' });
         document.body.appendChild(voa); topo.style.visibility = 'hidden';
         const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = b.width / a.width;
+        efeito.carta();
         await voa.animate([{ transform: 'translate(0, 0) rotateY(0deg) scale(1)' }, { transform: `translate(${dx / 2}px, ${dy / 2 - 30}px) rotateY(90deg) scale(${(1 + k) / 2})` }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished;
         const img = voa.querySelector('.art img'); if (img) img.classList.toggle('vira');
         await voa.animate([{ transform: `translate(${dx / 2}px, ${dy / 2 - 30}px) rotateY(90deg) scale(${(1 + k) / 2})` }, { transform: `translate(${dx}px, ${dy}px) rotateY(0deg) scale(${k})` }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).finished;
@@ -1381,9 +1464,9 @@ button.attr:disabled { cursor: default; }
     document.querySelector('.deal-layer')?.remove(); document.querySelector('.table').classList.remove('dealing');
     NET.mode = 'local'; NET.inicio = true; S = null; CUR = null; TM.key = '';
     if (/^#sala-/i.test(location.hash)) history.replaceState(null, '', '#jogar');
-    showOnlineUI(); montarVitrine(); iniciarVitrine();
+    showOnlineUI(); montarVitrine(); iniciarVitrine(); ajustarMusica();
   }
-  function sairDoInicio() { NET.inicio = false; clearInterval(VIT.timer); }
+  function sairDoInicio() { NET.inicio = false; clearInterval(VIT.timer); ajustarMusica(); }
   $('ini-era').innerHTML = $('era').innerHTML;
   $('ini-local').addEventListener('click', () => {
     sairDoInicio(); NET.mode = 'local'; $('era').value = $('ini-era').value; CUR = null;
