@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Jogo de cartas de comparar atributos num mundo próprio de seres primordiais, cavaleiros e dragões. Versão de demonstração: jogue contra o computador ou online com um amigo.">
+<meta name="description" content="Jogo de cartas de comparar atributos num mundo próprio de seres primordiais, cavaleiros e dragões. Jogue contra o computador ou online com um amigo.">
 <title>Brasas de Ysmera</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -266,8 +266,6 @@ button.attr:disabled { cursor: default; }
 .chapter p.first::first-letter { float: left; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: 3.6em; line-height: .82; padding: .06em .1em 0 0; }
 .story { --acc: var(--ember); }
 .story[data-book="0"] { --acc: #f0d58a; }
-.demo-nota { color: var(--muted); font-size: .92rem; margin: 4px 0 12px; max-width: 62ch; }
-.demo-nota strong { color: var(--text, inherit); }
 .story[data-book="2"] { --acc: var(--era2); }
 .story[data-book="3"] { --acc: var(--era3); }
 .story .book-head h2, .story .chapter h3, .story .chapter p.first::first-letter { color: var(--acc); }
@@ -474,9 +472,11 @@ button.attr:disabled { cursor: default; }
       </div>
       <label class="era-pick" for="era" id="era-wrap">Baralho
         <select id="era">
-          <option value="all">Todas as cartas (40)</option>
+          <option value="all">Todas as cartas (80)</option>
           <option value="0">O Despertar (20)</option>
           <option value="1">Era das Brasas (20)</option>
+          <option value="2">Era dos Cavaleiros (20)</option>
+          <option value="3">Era do Exílio (20)</option>
         </select>
       </label>
       <button id="new" type="button"><span class="lg">Nova partida</span><span class="sh">Nova</span></button>
@@ -597,14 +597,15 @@ button.attr:disabled { cursor: default; }
   <section id="view-cartas" aria-label="Galeria de cartas" hidden>
     <div class="gallery-head">
       <div>
-        <h2>As 40 cartas da demonstração</h2>
-        <p class="demo-nota">Esta é a versão de demonstração. A <strong>Coleção completa</strong>, com 80 cartas, as Eras dos Cavaleiros e do Exílio e os Livros II e III, chega em breve.</p>
+        <h2>As 80 cartas</h2>
         <p>Todos os personagens de Ysmera e seus atributos.</p>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por Era">
         <button type="button" data-era="all" aria-pressed="true">Todas</button>
         <button type="button" data-era="0" aria-pressed="false">O Despertar</button>
         <button type="button" data-era="1" aria-pressed="false">Era das Brasas</button>
+        <button type="button" data-era="2" aria-pressed="false">Era dos Cavaleiros</button>
+        <button type="button" data-era="3" aria-pressed="false">Era do Exílio</button>
       </div>
     </div>
     <div class="gallery" id="gallery"></div>
@@ -668,6 +669,46 @@ button.attr:disabled { cursor: default; }
     ['I-18', 'Oren Vasto', 'O Corsário do Sal', 'Humano (Astrena)', 'astreno', 60, 15, 82, 66, 40, 30],
     ['I-19', 'Brunna Malho-Fundo', 'A Guardiã da Forja', 'Ferrobruma (anã)', 'ferro', 74, 45, 86, 78, 60, 10],
     ['I-20', 'Joran', 'O Primeiro Aprendiz', 'Humano (Astrena)', 'astreno', 55, 45, 92, 50, 85, 5],
+    ['II-01', 'Caelan Varr', 'O Traidor', 'Humano (Astrena)', 'astreno', 90, 88, 75, 70, 20, 94],
+    ['II-02', 'Umbrys', 'A Dragoa Enlutada', 'Dragão', 'dragao', 92, 70, 70, 72, 30, 60],
+    ['II-03', 'Aelora Vintresh', 'Grã-Mestra da Ordem', 'Seléni', 'seleni', 85, 90, 88, 95, 95, 6],
+    ['II-04', 'Rei Oswin', 'Rei de Astrena', 'Humano (Astrena)', 'astreno', 55, 20, 70, 72, 30, 45],
+    ['II-05', 'Dorna Brasa-Rubra', 'Mestra das Selas de Brasa', 'Ferrobruma', 'ferro', 70, 55, 85, 82, 60, 12],
+    ['II-06', 'Fennick Lume', 'O Cronista', 'Humano (Astrena)', 'astreno', 20, 60, 55, 99, 25, 5],
+    ['II-07', 'Solveth', 'O Dragão Ancião', 'Dragão', 'dragao', 97, 88, 85, 97, 96, 4],
+    ['II-08', 'Miren Asa-Clara', 'Salvou os três ovos', 'Seléni', 'seleni', 74, 72, 98, 78, 92, 7],
+    ['II-09', 'Fio e Faísca', 'Os Jograis', 'Humanos (Astrena)', 'astreno', 35, 30, 80, 60, 70, 10],
+    ['II-10', 'Eldran Clarovento', 'O Mago da Luz', 'Humano (Astrena)', 'astreno', 45, 95, 80, 93, 70, 4],
+    ['II-11', 'Cassien Folhalva', 'O Erudito Proibido', 'Seléni', 'seleni', 30, 85, 40, 97, 30, 70],
+    ['II-12', 'Sirel', 'A Dragoa Prateada', 'Dragão', 'dragao', 70, 65, 95, 72, 98, 3],
+    ['II-13', 'Hadrik Pedrafiel', 'O Mestre de Armas', 'Humano (Astrena)', 'astreno', 80, 10, 92, 70, 55, 8],
+    ['II-14', 'Bento Varr', 'O Barqueiro', 'Humano (Astrena)', 'astreno', 25, 5, 50, 55, 80, 5],
+    ['II-15', 'Meriden Sarn', 'O Conselheiro', 'Humano (Astrena)', 'astreno', 30, 40, 35, 85, 20, 80],
+    ['II-16', 'Mãe Orla', 'A Guardiã do Ninho', 'Humana (Astrena)', 'astreno', 20, 40, 90, 82, 95, 2],
+    ['II-17', 'Nhara Vigília', 'A Vigia de Hesk', 'Seléni', 'seleni', 76, 65, 88, 74, 85, 6],
+    ['II-18', 'Carcaz', 'O Primeiro Wyvern', 'Cinzento', 'cinza', 86, 15, 70, 15, 10, 90],
+    ['II-19', 'Rainha Maela de Astrena', 'A Rainha que Fugiu', 'Humana (Astrena)', 'astreno', 40, 20, 85, 80, 70, 6],
+    ['II-20', 'Ilsa Corda-Firme', 'A Capitã da Guarda', 'Humana (Astrena)', 'astreno', 66, 10, 88, 64, 60, 10],
+    ['III-01', 'Lirra de Valebruma', 'A Última Cavaleira', 'Humana (Astrena)', 'astreno', 58, 62, 97, 50, 98, 5, 'viva'],
+    ['III-02', 'Ivra', 'A Dragoa do Último Ovo', 'Dragão', 'dragao', 75, 65, 92, 45, 98, 3, 'viva'],
+    ['III-03', 'Tobrin', 'O Guardião dos Anais', 'Humano (Astrena)', 'astreno', 40, 70, 75, 96, 35, 10],
+    ['III-04', 'Edrik Astren', 'O Príncipe Exilado', 'Humano (Astrena)', 'astreno', 66, 25, 88, 70, 45, 20],
+    ['III-05', 'Nisael', 'Senhora da Floresta Velada', 'Seléni', 'seleni', 70, 94, 78, 96, 75, 8],
+    ['III-06', 'Gundar Pedra-Rubra', 'Forja a primeira sela em dois séculos', 'Ferrobrumo', 'ferro', 82, 35, 93, 65, 50, 18],
+    ['III-07', 'Sabel Vorn', 'A Inquisidora', 'Humana (Astrena)', 'astreno', 76, 82, 70, 80, 10, 88],
+    ['III-08', 'Rasgador', 'O Wyvern Cinzento', 'Cinzento', 'cinza', 85, 10, 75, 15, 30, 85],
+    ['III-09', 'Kessa Ligeira', 'Ladra da rebelião', 'Meio-Seléni', 'seleni', 45, 50, 85, 68, 55, 40],
+    ['III-10', 'Malgrath', 'O Dragão Acorrentado', 'Dragão', 'dragao', 94, 70, 60, 75, 15, 70],
+    ['III-11', 'Ysra', 'A Vidente de Sal', 'Humana (Astrena)', 'astreno', 30, 90, 65, 98, 60, 25],
+    ['III-12', 'Garran Cinzabraço', 'General do Rei Cinzento', 'Humano (Astrena)', 'astreno', 88, 40, 82, 60, 12, 90],
+    ['III-13', 'Teobaldo Corda-Doce', 'O Bardo', 'Humano (Astrena)', 'astreno', 30, 35, 65, 70, 80, 12],
+    ['III-14', 'Brotânea', 'A Arbórea Jovem', 'Arbórea', 'seleni', 75, 60, 80, 70, 90, 4],
+    ['III-15', 'Ventoleve', 'O Hipogrifo Jovem', 'Hipogrifo', 'dragao', 62, 25, 88, 45, 92, 5],
+    ['III-16', 'Maelis Ramaverde', 'A Botânica', 'Seléni', 'seleni', 35, 80, 70, 92, 85, 3],
+    ['III-17', 'Sarvek', 'O Mago das Trevas', 'Humano (Astrena)', 'astreno', 50, 94, 55, 88, 10, 93],
+    ['III-18', 'Dara Escudo-Novo', 'A Tenente do Príncipe', 'Humana (Astrena)', 'astreno', 74, 15, 90, 62, 58, 10],
+    ['III-19', 'Mestre Hobb', 'O Contrabandista', 'Humano (Astrena)', 'astreno', 40, 20, 60, 78, 50, 45],
+    ['III-20', 'Tio Anselmo', 'O Pastor', 'Humano (Astrena)', 'astreno', 45, 5, 88, 50, 75, 5]
   ];
   // Fase 2: códigos que já têm imagem em imagens/<código>.webp (ex.: 'I-01')
   // Cartas do Despertar ainda sem imagem (usam a ilustração em código até a imagem chegar)
@@ -781,7 +822,7 @@ button.attr:disabled { cursor: default; }
 
   let uidN = 0;
   // Retratos que olham para a direita; os demais olham para a esquerda.
-  const OLHA_DIREITA = ['D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06', 'D-07', 'D-08', 'D-09', 'D-10', 'D-11', 'D-12', 'D-13', 'D-14', 'D-15', 'D-16', 'D-18', 'D-19', 'D-20', 'I-04', 'I-14', 'I-15'];
+  const OLHA_DIREITA = ['D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06', 'D-07', 'D-08', 'D-09', 'D-10', 'D-11', 'D-12', 'D-13', 'D-14', 'D-15', 'D-16', 'D-18', 'D-19', 'D-20', 'I-04', 'I-14', 'I-15', 'II-12', 'II-18', 'III-13', 'III-15'];
   // side: 'me' (lado esquerdo da mesa, olha para a direita), 'ai' (olha para a esquerda) ou '' (galeria, imagem original).
   function art(card, side) {
     if (COM_IMAGEM.includes(card.code)) {
@@ -1206,7 +1247,7 @@ button.attr:disabled { cursor: default; }
      Quem cria a sala é o anfitrião: o aparelho dele embaralha, decide as rodadas e manda a cada jogada o que o amigo pode ver.
      A conexão é direta entre os dois navegadores (WebRTC). O PeerJS só apresenta um ao outro no começo. */
   const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-  const PREFIX = 'brasas-ysmera-demo-v1-';
+  const PREFIX = 'brasas-ysmera-v1-';
   const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const genCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
   const lobbyMsg = (t, bad) => { const m = $('lobby-msg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); };
@@ -1508,6 +1549,222 @@ button.attr:disabled { cursor: default; }
     ] }
   ];
 
+  const BOOK2 = [
+    { k: 'Prólogo', t: 'Mil anos de chama', p: [
+      "Daerys Valcor escreveu a crônica da guerra contra Morvane. Eu escrevo a crônica do que veio depois e do que perdemos. Meu nome é Fennick Lume. Fui o guardião dos Anais da Ordem da Chama Partilhada por quarenta anos e sou, até onde sei, o último que ainda se lembra de Alto Fulgor por dentro.",
+      "A cidadela ficava sobre um penhasco de pedra clara, a meio caminho entre as florestas da Lua Alta e as muralhas de Astrena. Tinha sete torres, uma para cada Brasa, e em volta delas os ninhos de pedra onde os dragões dormiam com a cabeça para fora, olhando o vale. Ao amanhecer, quando saíam para voar, a sombra das asas passava pelas janelas da biblioteca e as páginas dos livros escureciam por um instante.",
+      "Abaixo das torres ficava o Ninho, onde Mãe Orla cuidava dos ovos havia cinquenta anos e conhecia cada um pelo som que fazia quando ela batia de leve com o nó dos dedos. E no alto da torre mais clara morava Eldran Clarovento, o mestre de magia da Ordem, que ensinava os cavaleiros a usar as Brasas sem se queimarem por dentro.",
+      "No coração da cidadela ficava a Câmara das Chamas. Lá a Ordem guardava as quatro Brasas que restaram da guerra: as duas de Ashka que não foram usadas nas correntes, a de Nymeris e a que Sereth tirou da mão do irmão no dia do selo. Cada nova Partilha usava uma lasca de uma delas. Outra continuava presa nas correntes de Kordrim, no fundo do Abismo de Cinza. A de Tirrash afundou no mar com ele. E a sétima, ninguém nunca encontrou.",
+      "Por mil anos, a Ordem manteve a paz. Seléni e humanos voavam lado a lado. Os anões de Ferrobruma não montavam dragões, mas forjavam as Selas de Brasa, as lanças e as armaduras de todos os cavaleiros. Astrena cresceu até virar o maior reino humano de Ysmera. Pescadores do sul às vezes juravam ter visto uma sombra negra e enorme passando por baixo das ondas, e a Ordem procurou Tirrash durante um século inteiro, sem achar nem uma escama.",
+      "Sobre o Abismo de Cinza, no Desfiladeiro de Hesk, onde Brann segurou a passagem por três dias, a Ordem ergueu uma torre de vigia. Dois cavaleiros ficavam sempre de guarda. Daerys perguntou, no fim da sua crônica, por quanto tempo as correntes de Kordrim iam segurar um ser que se alimenta de chama. Eu sei a resposta. Seguraram mil anos. Seguraram até o dia em que alguém de dentro da Ordem decidiu abri-las."
+    ] },
+    { k: 'Capítulo 1', t: 'O menino de Astrena', p: [
+      "Caelan Varr chegou a Alto Fulgor com nove anos. Era filho de Bento Varr, um barqueiro do porto de Astrena, e nunca tinha visto um dragão de perto. Veio para a Escolha da primavera, quando os ovos do Ninho eram apresentados às crianças, e ficou o tempo todo atrás dos outros, com as mãos nos bolsos, fingindo que não se importava.",
+      "Mãe Orla tinha posto os ovos em fila sobre a palha. Quando Caelan passou diante de um ovo cor de chumbo, o ovo rachou. Do lado de dentro, uma filhote de escamas escuras abriu os olhos e olhou direto para ele. Fazia oitenta anos que um ovo não escolhia uma criança humana. Ele a chamou de Umbrys, e os dois fizeram a Partilha naquela mesma noite.",
+      "Na mesma primavera, uma menina Seléni chamada Miren foi escolhida por uma dragoa pequena e prateada, tão rápida que deixava um risco de luz no céu. A dragoa se chamava Sirel, e foi por causa dela que Miren ganhou o nome de Asa-Clara. Miren e Caelan treinaram juntos, brigaram juntos e foram castigados juntos tantas vezes que Hadrik Pedrafiel, o mestre de armas, passou a chamá-los pelo mesmo nome.",
+      "Fui eu quem ensinou Caelan a ler. Ele aprendia rápido e perguntava mais rápido ainda. Por que os Seléni vivem mil anos e os humanos sessenta? Por que os dragões vivem mais que todos? O que acontece com a chama quando alguém morre? Eu respondia o que os livros sabiam, que não era muito.",
+      "Ele fez as mesmas perguntas a Eldran. O mago ouviu com paciência e respondeu de um jeito que nunca esqueci.",
+      "— A chama de cada um tem o tamanho certo, Caelan. O que importa não é quanto ela dura. É o que você ilumina com ela.",
+      "Caelan agradeceu e nunca mais tocou no assunto com ele.",
+      "Quando tinha dezesseis anos, Caelan voltou a Astrena para visitar Bento e o encontrou de cabelos brancos, curvado, com as mãos tremendo no remo. Voltou calado. Naquela noite, eu o vi com Miren no alto da muralha.",
+      "— Você vai continuar igual quando eu estiver como o meu pai — disse ele. — Vai me ver ficar velho, e depois vai me enterrar.",
+      "— Então eu te enterro com honra — respondeu Miren — e voo sobre o seu túmulo todo ano, no dia da Escolha.",
+      "Caelan riu. Mas eu estava perto o bastante para ver que os olhos dele não riram.",
+      "Aos vinte e cinco anos, ele era o melhor cavaleiro da Ordem. Venceu todos os duelos de treino, inclusive os de Miren, que sempre ficava em segundo e sempre pedia revanche. Aelora Vintresh, a Grã-Mestra, uma Seléni que comandava Alto Fulgor havia quase quatro séculos, escolheu-o como aprendiz pessoal. O dragão dela, Solveth, de escamas brancas como sal, era o mais velho da Ordem. Dizia-se que tinha voado com os filhos dos dragões do Pacto."
+    ] },
+    { k: 'Capítulo 2', t: 'A voz nas correntes', p: [
+      "No inverno em que Caelan completou trinta anos, chegou de Lua Alta a notícia de que a rainha Sereth tinha esmaecido. Governou seu povo por mil anos, como Daerys contou, e no fim apagou devagar, sentada no salão das raízes, de mãos dadas com os netos dos netos. Os Seléni dizem que foi uma boa morte. A Ordem baixou as bandeiras por sete dias.",
+      "Naquela mesma semana, Caelan estava de guarda na torre de Hesk com Nhara Vigília, uma cavaleira Seléni de cabelos ruivos que levava a vigia mais a sério do que qualquer outro. No meio da noite, o chão do desfiladeiro tremeu. Não foi um terremoto. Foi mais parecido com uma respiração. E então ele ouviu uma voz que vinha de baixo, das correntes.",
+      "— Minha irmã se apagou — disse a voz. — Ela aceitou. Você vai aceitar, Caelan?",
+      "Ele nunca tinha dito o próprio nome naquele lugar.",
+      "— Eu nunca esmaeci — continuou a voz. — Nunca vou esmaecer. Posso te ensinar como. Você não precisa ficar velho como o seu pai.",
+      "Nhara, a dez passos dele, não ouviu nada. Só viu Caelan pálido, olhando para o fundo do desfiladeiro, e perguntou se ele estava doente. Ele respondeu que era o frio.",
+      "Caelan não contou a ninguém. Quando voltou para Alto Fulgor, Umbrys sentiu pela Partilha que havia alguma coisa errada e perguntou o que era. Ele disse que não era nada. Foi a primeira vez que mentiu para ela, e ela sentiu a mentira como se sente um espinho debaixo da escama.",
+      "Quem percebeu primeiro foi Solveth. Numa manhã, o velho dragão ergueu a cabeça para o leste e ficou assim por muito tempo.",
+      "— O Abismo respira de novo — disse a Aelora.",
+      "A Grã-Mestra mandou buscar Dorna Brasa-Rubra, a mestra forjadora de Ferrobruma, descendente distante do próprio Kordrim. Dorna desceu até as correntes e voltou com as sobrancelhas chamuscadas e a testa franzida.",
+      "— Estão esfriando — disse ela. — A Brasa que Kordrim forjou nelas está cansada. Mil anos é muito tempo até para o fogo. Consigo reforjar, mas preciso de uma segunda Brasa, de uma estação inteira de trabalho e de gente para me proteger enquanto o Abismo estiver aberto.",
+      "Na biblioteca, quem mais se interessou pelo assunto foi Cassien Folhalva, um erudito Seléni que estudava o Abismo havia dois séculos. Cassien acreditava que nenhum livro devia ficar fechado e que nenhum saber era perigoso por si só. Passou a jantar com Caelan quase todas as noites."
+    ] },
+    { k: 'Capítulo 3', t: 'O rei que não ouvia', p: [
+      "A Ordem tinha cavaleiros, mas não tinha soldados. Para proteger Dorna durante uma estação inteira, Aelora precisava de dois mil homens, e só um reino podia mandá-los: Astrena.",
+      "Ela enviou Caelan, porque ele era astreno e porque a corte gostava dele. Mandou-me junto, para escrever o acordo. Viajamos três dias até a capital, e o rei Oswin nos recebeu no salão do trono, cercado de conselheiros.",
+      "Oswin não era um homem cruel. Era um homem cansado de ter dragões sobre os telhados. Desde menino ouvia que a Ordem protegia Astrena, e desde menino via a Ordem decidir coisas que, segundo ele, cabiam a um rei.",
+      "— Mil anos — disse ele — e a Ordem nunca pediu nada. Agora pede dois mil homens para vigiar um buraco no chão.",
+      "Caelan falou bem naquela tarde, como sempre falava. Explicou o perigo, lembrou a guerra, citou Brann. O rei prometeu pensar.",
+      "À noite, não consegui dormir e fui até o jardim. Vi Caelan saindo dos aposentos do rei ao lado de Meriden Sarn, o conselheiro mais próximo de Oswin, muito tempo depois de todos terem se recolhido. Ele me viu, sorriu e disse que Oswin quisera ouvir histórias sobre dragões. Acreditei.",
+      "Na manhã seguinte, o rei deu a resposta.",
+      "— Se o perigo for tão grande quanto dizem, a Ordem tem dragões. Que os use. Os soldados de Astrena ficam em Astrena.",
+      "Na saída do salão, a capitã da guarda, Ilsa Corda-Firme, me segurou pelo braço.",
+      "— Eu iria — disse ela, baixinho. — Eu e metade dos meus homens. Mas o rei não pergunta à guarda.",
+      "De uma janela alta, a jovem rainha Maela nos viu partir com uma expressão que, na época, não entendi. Hoje acho que era medo.",
+      "Só muito tempo depois entendi o que Caelan e Meriden tinham dito ao rei naquela noite. Que a Ordem exagerava. Que Aelora queria soldados astrenos sob comando Seléni. Que um rei prudente não entrega o próprio exército.",
+      "Na viagem de volta, Caelan cavalgou ao meu lado e fez perguntas sobre as correntes de Kordrim. Como tinham sido forjadas? Por que uma Brasa só bastava para fechar o Abismo? Se uma Brasa fechava, quantas seriam precisas para abrir? Eu era o guardião dos Anais e respondi tudo o que sabia. Foi a pior aula que já dei."
+    ] },
+    { k: 'Capítulo 4', t: 'A sela de Dorna', p: [
+      "Sem soldados, Aelora decidiu que os próprios cavaleiros protegeriam a reforja, em turnos. Dorna montou sua bigorna ao pé da torre de Hesk e, nas horas livres, continuou forjando selas para a Ordem.",
+      "Caelan encomendou uma. Pediu uma Sela de Brasa com uma câmara de ferro-frio no lugar do arção, capaz de carregar uma Brasa sem queimar o cavaleiro. Disse que era para levar a segunda Brasa de Alto Fulgor até Hesk com segurança, quando chegasse a hora. Fazia sentido, e Dorna aceitou.",
+      "Mas Dorna tinha o sangue de Kordrim, e nada que saía de uma forja a enganava. Uma semana depois, apareceu na biblioteca com as mãos ainda pretas de carvão e fechou a porta atrás de si.",
+      "— Fennick, uma câmara para carregar uma Brasa não precisa de quatro encaixes.",
+      "Fui ao livro de empréstimos. Nos últimos meses, Cassien Folhalva tinha levado, em nome de Caelan, tudo o que a biblioteca guardava sobre o selo do Abismo: a crônica de Daerys, os desenhos das correntes, as anotações de Nymeris sobre o feitiço que lhe custou metade da vida. Levamos tudo a Aelora.",
+      "Antes disso, confrontei Cassien. Ele não negou.",
+      "— Ele me perguntou como o feitiço de Nymeris funcionava — disse. — Conhecimento não tem lado, Fennick. Só quem o usa tem.",
+      "Respondi que aquilo era desculpa de quem não quer saber para que serve uma faca.",
+      "A Grã-Mestra ouviu em silêncio. Quando terminamos, olhou pela janela, para o pátio onde Caelan treinava os mais novos.",
+      "— Eu o ensinei por vinte anos — disse ela. — Conheço a chama dele.",
+      "Mas prometeu chamá-lo para conversar depois da Festa do Milênio, que seria dali a três dias, quando o Pacto completaria mil anos. Aelora era sábia. Mas o amor deixa até os sábios devagar.",
+      "A cidadela já se enchia de convidados para a festa. Entre eles chegaram Fio e Faísca, uma dupla de jograis de estrada que se apresentava em todas as festas do reino. Faísca dava saltos tão altos que os dragões viravam a cabeça para acompanhá-la, e Fio tocava a viela de um jeito que fazia os velhos chorarem.",
+      "Contei a Miren. Ela me chamou de velho desconfiado e saiu batendo a porta. À noite, foi procurar Caelan no alto da muralha, no mesmo lugar de quando eram crianças. Não ouvi a conversa inteira, só o fim.",
+      "— Se você pudesse nunca esmaecer — perguntou ele —, aceitaria?",
+      "— Nós esmaecemos, Caelan. É o preço de ter vivido.",
+      "— Para você é fácil dizer. Você tem mil anos para se acostumar com a ideia. Eu tenho trinta.",
+      "Ficaram calados por muito tempo. Depois ele disse “desculpe”, sem explicar por quê, e foi embora. Miren só entendeu na noite seguinte."
+    ] },
+    { k: 'Capítulo 5', t: 'A Noite das Asas Caídas', p: [
+      "A Festa do Milênio reuniu todos os cavaleiros em Alto Fulgor. Havia lanternas em cada janela e fogueiras nos ninhos. Ao pôr do sol, Aelora subiu na escadaria do salão e leu em voz alta o Pacto das Sete Chamas, palavra por palavra, como Daerys o escreveu. Os dragões rugiram juntos no fim, e o vale inteiro tremeu.",
+      "Depois, Fio e Faísca se apresentaram no pátio até tarde. Lembro de Mãe Orla rindo, de Hadrik batendo palmas fora do ritmo e de Eldran pedindo mais uma música. Foi a última noite feliz de Alto Fulgor.",
+      "Caelan não estava lá. Naquela noite, a guarda da Câmara das Chamas era dele. Quando os outros guardas chegaram para a troca, encontraram a porta aberta e os quatro pedestais vazios.",
+      "O que se passou no voo até Hesk eu só posso imaginar, mas conheço a Partilha o bastante para ter certeza. No meio do voo até Hesk, com as quatro Brasas queimando na sela de Dorna, Umbrys tentou dar a volta. Mas, pela Partilha, não sentiu maldade em Caelan. Sentiu medo. Um medo tão grande de morrer que parecia um poço sem fundo. E ela não conseguiu abandoná-lo dentro daquele poço. Seguiu em frente.",
+      "No Abismo, Caelan encostou as quatro Brasas na corrente de Kordrim. O que uma Brasa tinha fechado, quatro abriram. O ferro derreteu como cera. E do fundo da cratera subiu Morvane, o Sem-Chama, com Velkar ao seu lado, o elmo ainda rachado do golpe de Brann. De Nyssa, que tinha saltado atrás dele mil anos antes, só restava cinza no fundo da cratera.",
+      "Nhara Vigília e o outro cavaleiro de guarda levantaram voo para enfrentá-lo. Nhara chegou a acertar a lança no ombro de Morvane. Morvane estendeu a mão, e a chama dos dois dragões saiu deles como fumaça e entrou nele. Os dragões caíram no desfiladeiro, apagados. Com aquele calor, Morvane se ergueu do Abismo como uma tempestade de cinza e foi direto para o oeste. Não foi para Astrena. Foi para Alto Fulgor, porque era lá que estavam os dragões, e os dragões eram a chama mais forte de Ysmera.",
+      "Chegou à meia-noite, com a festa ainda acesa. Os Cinzentos subiram pelas escarpas do penhasco, e os dragões levantaram voo para defender a cidadela. Cada dragão que se aproximava de Morvane perdia a chama no ar e caía como uma brasa que se apaga. Da torre da biblioteca, vi dezenas deles despencarem no vale. É por isso que aquela noite tem o nome que tem.",
+      "Hadrik reuniu os escudeiros no portão principal e o segurou contra os Cinzentos, como Brann tinha feito em Hesk mil anos antes. Quando o portão cedeu, Hadrik caiu com ele.",
+      "Aelora encontrou Miren no pátio.",
+      "— Vá até o Ninho. Pegue os ovos que conseguir carregar e não volte.",
+      "— Grã-Mestra, eu posso lutar…",
+      "— Eu sei que pode. É uma ordem, cavaleira.",
+      "Então Aelora montou Solveth e subiu para encontrar Morvane no céu. A chama do velho dragão era a mais antiga da Ordem, e era a que Morvane mais queria. Lutaram sobre as sete torres. Aelora feriu Morvane com a lança e derrubou Velkar da muralha. Mas Morvane alcançou Solveth, e a luz branca do dragão se apagou. Solveth caiu, e Aelora caiu com ele. Ela não soltou a sela.",
+      "Quando acabou, Umbrys pousou no pátio em ruínas. Caelan desceu e foi até Morvane.",
+      "— O senhor prometeu.",
+      "Morvane tocou o rosto dele com a ponta dos dedos. Onde tocou, abriu-se na pele uma rachadura fina e cinzenta.",
+      "— E vou cumprir — respondeu. — Você nunca vai envelhecer.",
+      "Só muito tempo depois entendi o que aquilo queria dizer.",
+      "No Ninho, Miren encontrou Eldran Clarovento de pé na porta, com o cajado erguido. Uma cúpula de luz cobria o telhado, e os Cinzentos a golpeavam sem conseguir atravessar. Lá dentro, Mãe Orla tinha separado três ovos dos que ainda não tinham esfriado.",
+      "— Estes três ainda têm calor — disse ela. — Leve-os. Eu fico com os outros.",
+      "Miren enrolou os ovos num saco de lona e subiu em Sirel. Quando as duas mergulharam do penhasco no escuro, a luz de Eldran se apagou atrás delas. Os Cinzentos atiraram lanças de cinza, e uma delas, que vinha na direção de Miren, atravessou a asa de Sirel. A dragoa voou mesmo assim. Voou até passar das montanhas, pousou numa encosta coberta de neve e não se levantou mais.",
+      "Da janela da biblioteca, antes de fugir, olhei uma última vez para o vale. Lá embaixo, sobre os corpos dos dragões caídos, Morvane estendia as mãos. Os ossos se mexiam. Juntavam-se uns aos outros, presos por cinza endurecida, até formar uma criatura de asas rasgadas e brasas no peito. Mais tarde, os Cinzentos lhe deram um nome: Carcaz, o primeiro wyvern.",
+      "Eu peguei os Anais e fugi pelo túnel que os Seléni tinham cavado sob a biblioteca mil anos antes. Quando cheguei ao outro lado do vale, Alto Fulgor ainda queimava."
+    ] },
+    { k: 'Epílogo', t: 'O que eu escondi', p: [
+      "Três semanas depois, Morvane chegou aos portões de Astrena com Caelan e Velkar. O rei Oswin, que tinha negado os dois mil homens, abriu os portões a conselho de Meriden Sarn, achando que ainda podia negociar. Morvane entrou, sentou-se no trono e nunca mais se levantou dele. Oswin não foi mais visto. A rainha Maela fugiu para o norte naquela mesma noite, com o príncipe ainda de colo, escoltada por Ilsa Corda-Firme e vinte arqueiros que desobedeceram ao rei pela primeira e última vez. Desde então, Morvane se chama o Rei Cinzento. Os dragões que sobreviveram foram caçados um a um, e os que ele não devorou vivem acorrentados.",
+      "Meriden Sarn ganhou do novo rei um cargo que não existia: Inquisidor. A tarefa dele era encontrar qualquer pessoa que tivesse chama e qualquer livro que falasse da Ordem.",
+      "Um mês depois da queda, Miren me encontrou numa cabana de pastores nas montanhas. Quem a trouxe foram Fio e Faísca, que a encontraram na neve ao lado do corpo de Sirel e a carregaram por seis dias escondida na carroça de palco. Ela chegou com o saco de lona nos braços e os olhos de quem perdeu metade de si mesma. Quem já fez a Partilha sabe: quando o dragão morre, o vazio fica para sempre.",
+      "— Para onde eu levo os ovos, Fennick? Ele vai procurá-los em toda parte.",
+      "Eu era o guardião dos Anais e só sabia responder com o que tinha lido. Contei a ela o que Ashka jurou até o fim da vida: que uma vez sentiu, debaixo da neve, nas terras do norte, o calor da sétima Brasa. Um lugar onde a neve não assentava.",
+      "Miren partiu para o norte na manhã seguinte. Nunca mais a vi.",
+      "Fio e Faísca seguiram para o sul. Por onde passavam, contavam em versos a história da Noite das Asas Caídas, até que cantá-la passou a dar forca. Então continuaram cantando, mais baixo.",
+      "De Caelan, só sei o que contam os viajantes. Que ainda monta Umbrys. Que continua com o rosto de trinta anos. E que as rachaduras de cinza sobem um pouco mais pelo seu rosto a cada inverno. Morvane cumpriu a promessa do jeito dele: Caelan não envelhece, mas esfria. Umbrys sente esse frio crescer pela Partilha e nunca mais rugiu. Os viajantes a chamam de Dragoa Enlutada, porque está de luto pelo menino que conheceu.",
+      "O pai dele, Bento, morreu naquele inverno, no porto de Astrena, ainda contando aos vizinhos que o filho era cavaleiro da Ordem. Cassien Folhalva foi visto pela última vez na estrada para Astrena, carregando os livros que tinha salvado da biblioteca. Dizem que o Rei Cinzento o recebeu muito bem.",
+      "Os soldados do Rei Cinzento queimam todos os livros que falam da Ordem. Este é o último exemplar dos Anais. Vou escondê-lo onde só alguém que procure de verdade vai encontrar. Se você está lendo estas linhas, alguém o encontrou, e talvez ainda exista uma chama acesa em Ysmera.",
+      "Deixo três perguntas que não sei responder.",
+      "Onde Miren escondeu os três ovos?",
+      "O que, de verdade, Morvane deu a Caelan?",
+      "E ainda existe, em algum lugar, alguém capaz de fazer a Partilha?"
+    ] }
+  ];
+
+  const BOOK3 = [
+    { k: 'Prólogo', t: 'O livro na parede', p: [
+      "Daerys escreveu a guerra. Fennick escreveu a queda. A mim coube escrever o que veio depois, e confesso que nunca pensei que haveria um depois. Meu nome é Tobrin. Nunca fui cavaleiro, nunca toquei numa Brasa e nunca vi Alto Fulgor, nem em ruínas. Sou um velho que sabe ler, numa terra onde saber ler dá cadeia.",
+      "Moro em Valebruma, um vale de pastores no norte, onde a névoa desce das montanhas toda tarde e só vai embora na manhã seguinte. Há quarenta anos, consertando a parede de uma cabana abandonada no alto da encosta, encontrei um livro embrulhado em couro encerado. Na primeira página estava escrito: Anais da Ordem da Chama Partilhada, por Fennick Lume. Era a mesma cabana onde Fennick encontrou Miren pela última vez. Ele escondeu o livro onde se despediu dela.",
+      "Fazia duzentos anos que Morvane governava Ysmera do trono de Astrena. O Rei Cinzento não precisava de exércitos em toda parte. Bastava o medo. Seus Inquisidores, herdeiros da ordem que o conselheiro Meriden Sarn fundou dois séculos antes, rodavam as aldeias atrás de três coisas: livros, armas e qualquer pessoa que acendesse uma vela sem fósforo. Quem tinha chama era levado para Astrena e nunca voltava. Diziam que o Rei se alimentava deles no inverno.",
+      "Eu escondi o livro debaixo do assoalho e, nas noites de névoa, ensinava as crianças da aldeia a ler com ele. A melhor aluna que já tive se chamava Lirra. Tinha dezesseis anos, cuidava das ovelhas do tio Anselmo e fazia perguntas demais. Um dia, depois de ler o capítulo da Noite das Asas Caídas, ela fechou o livro e me olhou com raiva.",
+      "— Por que ninguém nunca foi procurar os três ovos?",
+      "— Porque dragões não existem mais, menina.",
+      "— Os Anais dizem que existem. Só estão escondidos.",
+      "Eu ri. Um ano depois, parei de rir."
+    ] },
+    { k: 'Capítulo 1', t: 'Onde a neve não assenta', p: [
+      "Naquele inverno, uma nevasca pegou Lirra no alto da encosta com o rebanho. Quando a neve passou, faltava uma ovelha. Ela subiu atrás das pegadas até um ponto da montanha onde nunca tinha ido e encontrou uma coisa estranha: um círculo de rocha nua no meio da neve, como se o chão ali fosse quente. No meio do círculo havia a boca de uma caverna.",
+      "A ovelha estava lá dentro, deitada, tranquila, aquecendo a barriga no chão de pedra. E, no fundo da caverna, numa cavidade da rocha forrada de lona apodrecida, havia um ovo cor de âmbar. Brilhava por dentro, como uma lanterna atrás de um pano.",
+      "Na parede, alguém tinha gravado com a ponta de uma faca algumas palavras numa escrita que Lirra não conhecia. Ela copiou as letras num pedaço de casca e trouxe para mim junto com o ovo, enrolado no próprio manto. Eram letras dos Seléni. Demorei uma noite inteira para ler: \"Para quem a chama escolher. M.\"",
+      "Miren tinha estado ali. Duzentos anos antes, seguindo a lenda de Ashka que Fennick lhe contou, ela encontrou o lugar onde a neve não assentava, e deixou um dos ovos ao lado do calor da sétima Brasa. Não sei o que fez com os outros dois. A caverna estava vazia.",
+      "O ovo rachou na terceira noite, nas mãos de Lirra, diante da lareira da minha casa. A filhote que saiu dele era pequena como um gato, de escamas cor de âmbar, e no meio do peito tinha uma luz que pulsava como um coração. Não era uma lasca de Brasa. Era uma Brasa inteira. Durante dois séculos, o ovo tinha bebido o calor da sétima Brasa até que ela passou a morar dentro dele.",
+      "Não houve ritual, porque não era preciso dividir nada: a dragoa já era uma Brasa viva. Ela encostou o focinho na palma da mão de Lirra, e a palma se acendeu. Lirra caiu sentada no chão, chorando e rindo ao mesmo tempo.",
+      "— Ela tem nome — disse, quando conseguiu falar. — Ela me disse. É Ivra.",
+      "Era a primeira Partilha em duzentos anos. E eu, que tinha passado a vida lendo sobre isso, só conseguia pensar numa coisa: a luz que saía pela janela da minha casa dava para ser vista do outro lado do vale."
+    ] },
+    { k: 'Capítulo 2', t: 'A Inquisidora', p: [
+      "Muito longe dali, nas planícies de sal, vivia uma velha chamada Ysra, cega desde menina, que os viajantes chamavam de Vidente de Sal. Anos antes, ela tinha dito uma frase que chegou aos ouvidos do Rei Cinzento: \"Quando a neve do norte esquentar, a chama vai voltar.\" Desde então, Morvane mandava vigiar o norte.",
+      "Cinco dias depois do nascimento de Ivra, ouvimos um grito no céu, agudo e seco, como osso raspando em pedra. Era Rasgador, o wyvern de Sabel Vorn. Os caçadores do Rei montam criaturas feitas de cinza e ossos de dragões mortos, e Rasgador era o maior delas. Sabel era a Inquisidora do norte. Diziam que nunca tinha deixado escapar um portador de chama.",
+      "Ela desceu na praça de Valebruma e não precisou perguntar nada. Mandou queimar a primeira casa e esperou. Eu peguei os Anais, Lirra pegou Ivra dentro de um cesto de lã, e fugimos pela trilha das cabras enquanto o vale enchia de fumaça. Nunca mais vi a minha casa.",
+      "Anselmo, o tio de Lirra, não veio. Ficou na praça com o cajado e o cão e mentiu para a Inquisidora com tanta calma que ela perdeu meio dia procurando na direção errada. Lirra chorou a fuga inteira, achando que nunca mais o veria.",
+      "Na segunda noite de fuga, acordei com uma faca no pescoço. Não era um caçador. Era uma moça magra, de capuz, com orelhas pontudas pela metade e um sorriso torto.",
+      "— Calma, vovô. Só vim pelo bicho — disse ela. — Sabel paga mil moedas por um ovo de dragão. Por um dragão vivo, deve pagar dez mil.",
+      "Ela se chamava Kessa e se dizia a melhor ladra das montanhas. Era meio-Seléni, filha de ninguém, e tinha seguido o rastro de Rasgador para ver o que a Inquisidora estava caçando. Estendeu a mão para o cesto. Ivra pôs a cabeça para fora, olhou para ela e lambeu seus dedos.",
+      "Kessa ficou parada um tempo. Depois guardou a faca.",
+      "— Está bem. Mudança de plano. Quanto vocês pagam para eu levar vocês até alguém que possa ajudar?",
+      "— Não temos nada — disse Lirra.",
+      "— Conheço um príncipe sem coroa que talvez tenha. Vou cobrar dele."
+    ] },
+    { k: 'Capítulo 3', t: 'O príncipe sem coroa', p: [
+      "Edrik Astren vivia nas colinas do oeste, numa fortaleza que era só uma mina abandonada com uma bandeira velha na entrada. Comandava sessenta homens, uma dúzia de cavalos e nenhuma esperança. Era descendente do príncipe que a rainha levou no colo na noite em que o rei Oswin abriu os portões de Astrena. Fennick contou aquela fuga em duas linhas. Para a família de Edrik, ela durava duzentos anos.",
+      "O braço direito de Edrik era Dara, uma guerreira de cabelo raspado nas laterais que carregava um escudo cinzento com uma rachadura pintada no meio. Dara Escudo-Novo descendia de Brann e dizia a quem quisesse ouvir que o escudo do antepassado ainda estava em algum lugar, coberto de cinza, esperando por ela. E havia Teobaldo Corda-Doce, um bardo gordo e alegre que tinha fugido de Astrena depois de cantar uma música engraçada demais sobre o Rei Cinzento. Comia por três e cantava por dez.",
+      "Na entrada da mina, preso por uma corrente que ninguém tinha coragem de soltar, vivia um hipogrifo jovem de penas cinza e douradas que não deixava ninguém chegar perto. Chamavam-no Ventoleve. Descendia de Grifalto, o hipogrifo de Ashka.",
+      "Edrik olhou para Ivra, que já tinha o tamanho de um cachorro grande, e cruzou os braços.",
+      "— Um dragão desse tamanho não derruba um rei.",
+      "— Ainda não — respondeu Lirra. — Ela cresce todo dia.",
+      "Naquela noite, li para Edrik e seus homens o que os Anais diziam sobre a Partilha, as Selas de Brasa e a Ordem. Quando cheguei à parte do rei Oswin, Edrik se levantou e saiu. Encontrei-o depois do lado de fora, olhando as estrelas.",
+      "— Minha família carrega isso há duzentos anos — disse ele. — O rei que abriu os portões. Meu avô dizia que a única forma de apagar uma vergonha dessas é morrer lutando.",
+      "— Seu avô estava enganado — eu disse. — Dá para apagar vivendo e lutando.",
+      "Ventoleve escolheu Edrik naquela mesma semana. Ninguém sabe por quê. Uma manhã, o hipogrifo arrebentou a corrente, foi até o príncipe e baixou a cabeça diante dele, como Grifalto fazia diante de Ashka. Teobaldo compôs uma canção sobre isso antes do almoço.",
+      "No dia seguinte, Edrik reuniu os homens. Uma rebelião precisava de três coisas que eles não tinham: uma sela para Lirra voar com segurança, aliados de verdade e uma forma de enfrentar um ser que devora a chama de qualquer coisa viva. Para a sela, só havia um lugar: Ferrobruma. Para os aliados, a Floresta Velada. Para a terceira coisa, nenhum de nós sabia a resposta."
+    ] },
+    { k: 'Capítulo 4', t: 'A forja e a floresta', p: [
+      "Os anões de Ferrobruma não forjavam uma Sela de Brasa havia dois séculos. O Rei Cinzento tinha proibido, e eles obedeceram, porque as minas ficavam ao alcance dos wyverns. Mas, numa forja no fundo da montanha, encontramos Gundar Pedra-Rubra, descendente de Dorna, com óculos de forjador na testa e as mãos pretas de carvão.",
+      "Ele tirou de um baú os cadernos de Dorna. Na última página, havia o desenho da sela de Caelan, com quatro encaixes, e uma frase escrita com letra trêmula: \"Eu fiz isto. Que ninguém da minha família faça de novo.\"",
+      "— Ela passou o resto da vida achando que a culpa era dela — disse Gundar. — Vou fazer uma sela com um encaixe só. E vou fazer a melhor que esta montanha já viu.",
+      "Levou quarenta dias. Quando terminou, Ivra já era grande o bastante para carregar Lirra, e as duas voaram pela primeira vez sobre os picos de névoa. Os anões saíram das minas para ver. Alguns choravam. Gundar fingiu que era fumaça nos olhos.",
+      "A alegria durou pouco. Na descida da montanha, Rasgador nos encontrou. Sabel não conseguiu nos pegar, mas um dos caçadores acertou uma seta de cinza na asa de Ivra, e a ferida não fechava. Chegamos à Floresta Velada com Ivra ardendo em febre.",
+      "A Floresta Velada foi mais difícil. Nisael, a senhora dos Seléni que restaram, nos recebeu sob árvores tão altas que o dia lá embaixo parecia crepúsculo. Ouviu tudo sem nos interromper. Depois disse não.",
+      "— O Rei Cinzento é um dos nossos — disse ela. — Foi um Seléni que matou Vaelith. Foi a Lua Alta que criou Morvane. Meu povo se escondeu nesta floresta por vergonha, e a vergonha nos manteve vivos. Não vou levá-los para morrer numa guerra que já perdemos duas vezes.",
+      "Duas pessoas discordaram dela ali mesmo. Uma era Maelis Ramaverde, a botânica da floresta, que tinha passado três noites costurando a asa de Ivra com fios de seiva e folhas de prata e que naquela manhã a vira voar de novo. A outra não era bem uma pessoa. Era Brotânea, uma Arbórea de casca clara e folhas novas, nascida da semente de Carvalhar que Sereth tinha plantado mil e duzentos anos antes.",
+      "— Minha raiz veio de Carvalhar — disse Brotânea, devagar, como falam as árvores. — Ele não se escondeu.",
+      "Nisael não mudou de ideia. Mas também não as proibiu de nos seguir.",
+      "Saímos da floresta derrotados. Na beira do caminho, sentada numa pedra como se estivesse nos esperando, havia uma velha de olhos brancos, com sal grudado na barra do manto. Era Ysra.",
+      "— Vocês querem saber como vencer quem devora chamas — disse ela, sem que ninguém tivesse perguntado. — Ele só come o que é tomado. Mil anos atrás, Vaelith partiu o coração para não ser tomada. A chama dessa menina não pode ser tomada, só dada. Uma Brasa viva queima por dentro quem tenta roubá-la.",
+      "— Então ele não pode tocar em Ivra? — perguntou Lirra.",
+      "— Pode tentar — disse Ysra. — É disso que vocês precisam: que ele tente."
+    ] },
+    { k: 'Capítulo 5', t: 'O dragão acorrentado', p: [
+      "Edrik decidiu que precisávamos de mais fogo do que uma dragoa jovem podia dar. Nos porões do palácio de Astrena, o Rei Cinzento mantinha acorrentado o maior dos dragões que ainda viviam acorrentados: Malgrath, de escamas verdes, com uma focinheira de ferro presa ao crânio. Usavam-no para queimar aldeias rebeldes. Ele obedecia porque, se recusasse, o Rei bebia um pouco da sua chama.",
+      "Quem mantinha as correntes era Sarvek, o feiticeiro da corte, um homem de cabeça raspada coberta de runas. Tinha aprendido nos livros que Cassien Folhalva levou para Astrena dois séculos antes tudo o que a Ordem sabia, e usava tudo ao contrário. Era ele quem criava os wyverns, a partir dos ossos de Carcaz e dos dragões que o Rei devorava.",
+      "Kessa entrou em Astrena pelos esgotos, com Lirra atrás, guiadas por Mestre Hobb, um contrabandista velho e corcunda que tinha ensinado Kessa a roubar quando ela tinha oito anos e conhecia cada túnel debaixo da cidade. Eu fiquei do lado de fora com Edrik e com Ivra escondida num celeiro, rezando para todos os nomes dos Anais.",
+      "Teobaldo também entrou na cidade, mas pela porta da frente, disfarçado de bardo, que era o que ele era. Passou três noites cantando nas tavernas do porto. Cantava sobre uma pastora com fogo na mão e uma dragoa cor de âmbar, sem dizer nomes, e na terceira noite metade do porto cantava junto.",
+      "Lirra me contou depois como foi. Malgrath abriu um olho amarelo quando ela chegou perto e sentiu a Brasa de Ivra nela, pela Partilha. Fazia duzentos anos que ele não sentia o calor de uma chama que não fosse roubada.",
+      "— Eu me lembro do céu — disse o dragão, com a voz rouca de quem não falava havia muito tempo. — Me lembro de voar sem corrente.",
+      "Kessa abriu os cadeados em menos tempo do que levou para contar a história. A focinheira foi mais difícil, porque estava presa por um feitiço de Sarvek. Lirra encostou nela a palma acesa, e a Brasa de Ivra queimou o feitiço como papel. Mas, quando subiam de volta pelos porões, encontraram Garran Cinzabraço, o general do Rei, com sua guarda e com Sarvek, furioso por ter sentido o feitiço se romper. O braço esquerdo de Garran era feito de cinza viva, presente de Morvane, e com ele o general partia escudos ao meio.",
+      "Kessa tinha um saco de joias do tesouro nas costas e uma saída livre pelo esgoto. Podia ter ido embora. Em vez disso, jogou o saco inteiro na cara de Garran e puxou Lirra pela mão.",
+      "— Ainda não me pagaram — gritou. — Não vou deixar você morrer devendo.",
+      "Malgrath arrebentou o teto do porão com as costas e saiu para o céu de Astrena com as duas agarradas às suas escamas. Foi quando Lirra viu, no alto da torre do palácio, um cavaleiro montado numa dragoa cor de chumbo. Tinha o rosto de um homem de trinta anos, todo rachado de cinza, como porcelana quebrada. Era Caelan Varr. Ele podia ter dado o alarme. Ficou só olhando. E a dragoa embaixo dele virou a cabeça na direção de Ivra, como quem reconhece um cheiro antigo."
+    ] },
+    { k: 'Capítulo 6', t: 'A Batalha das Planícies de Sal', p: [
+      "Morvane veio pessoalmente. Pela primeira vez em duzentos anos, o Rei Cinzento deixou o trono de Astrena, com Garran, Sabel, Velkar e um exército de Cinzentos. Encontramos o inimigo nas planícies de sal, onde Ysra disse que deveríamos esperar. O chão era branco até o horizonte, e o sol batia nele como num espelho.",
+      "Éramos poucos. Os sessenta homens de Edrik, que tinham virado quatrocentos, com Dara na frente e Edrik no alto, montado em Ventoleve. Duzentos anões de Ferrobruma com Gundar na frente. Kessa. Teobaldo, que tinha jurado lutar e acabou tocando alaúde em cima de uma pedra para os homens não perderem o ritmo. Malgrath. Lirra e Ivra. E eu, num cavalo velho, com os Anais amarrados no peito, porque alguém tinha que ver para poder escrever.",
+      "Malgrath enfrentou Rasgador no ar. Os dois caíram rolando sobre o sal, e só o dragão verde se levantou. Sabel Vorn rastejou para fora dos ossos do wyvern, ainda viva, e foi Kessa quem a desarmou, com um golpe que, segundo ela, tinha aprendido roubando bolsas de padres. Edrik desceu de Ventoleve e encontrou Garran no meio da batalha, com Dara cobrindo suas costas. O braço de cinza partiu a espada do príncipe, mas Gundar tinha forjado para ele um escudo com aço de Ferrobruma, e foi o braço de cinza que partiu primeiro.",
+      "Ainda assim, estávamos perdendo. Os Cinzentos não sentem dor nem medo, e eram dez para cada um de nós. Foi então que as flechas começaram a cair do lado leste. Flechas de prata, vindas de cavaleiros Seléni que surgiram da névoa do sal. Nisael vinha na frente, com Maelis ao lado, e atrás delas, a passos lentos e enormes, vinha Brotânea.",
+      "— Uma botânica teimosa me lembrou de uma coisa — disse Nisael a Edrik, ao passar por ele. — Vergonha não é motivo para se esconder. É motivo para voltar.",
+      "Do alto de um monte de sal, Sarvek ergueu o cajado de osso e começou a chamar novos Cinzentos da cinza do chão. Não terminou o feitiço. As raízes de Brotânea romperam o sal debaixo dos pés dele, enrolaram-se no cajado e o partiram ao meio. Os Cinzentos que ele tinha chamado se desfizeram antes de ficar de pé.",
+      "Morvane, então, ergueu-se no ar como uma tempestade de cinza e foi atrás do que tinha vindo buscar. Ivra tentou fugir, mas ele era rápido demais. Alcançou-a sobre o centro da planície, agarrou-a pelo pescoço e começou a beber sua chama, como tinha feito com mil dragões antes dela. Lirra gritou, e eu senti o grito no peito.",
+      "Por um instante, pareceu que ia funcionar. A luz do peito de Ivra diminuiu. Depois aconteceu o que Ysra tinha dito. A chama de uma Brasa viva não se deixa tomar. O fogo entrou em Morvane e não parou. Encheu-o por dentro, rachou sua pele, acendeu seus olhos. O ser que passou mil e duzentos anos com frio começou a queimar.",
+      "Ainda assim, ele não soltou Ivra. Foi quando uma sombra cor de chumbo atravessou o céu. Umbrys, que não rugia desde a Noite das Asas Caídas, rugiu e se jogou contra Morvane com toda a força. Caelan estava nas costas dela. Ele saltou da sela, agarrou o antigo senhor e o arrancou de cima de Ivra. Os dois caíram juntos no sal.",
+      "Quando cheguei perto, Morvane já era só um contorno de brasa no chão. O vento das planícies espalhou a cinza dele antes que alguém pensasse em guardá-la. Caelan estava ao lado, deitado de costas. As rachaduras tinham tomado todo o seu rosto, mas, no lugar onde se abriam, a pele estava ficando enrugada, os cabelos ficavam brancos. Ele olhou para as próprias mãos e sorriu.",
+      "— Estou envelhecendo — disse, como quem conta uma boa notícia. — Diga a ela que eu sinto muito. Diga a Miren.",
+      "Pela primeira vez em duzentos anos, Caelan Varr envelheceu. Levou só um instante. Depois se desfez em cinza clara, que o vento levou junto com a do seu senhor. Velkar, do outro lado da planície, tirou o elmo rachado, olhou para o céu e disse uma única palavra, \"Brann\", antes de cair também. Sem Morvane, os Cinzentos se desfizeram onde estavam, como estátuas de areia na chuva."
+    ] },
+    { k: 'Epílogo', t: 'A chama partilhada', p: [
+      "Edrik entrou em Astrena um mês depois, e os portões foram abertos de dentro, pelo povo, que encheu a praça cantando as músicas de Teobaldo. Aceitou a coroa com uma condição: o trono não decidiria nada sobre as Brasas. Elas voltariam a pertencer a quem as guardasse, como Daerys escreveu no Pacto mil e duzentos anos antes.",
+      "Lirra e Ivra refundaram a Ordem da Chama Partilhada. Por enquanto, a Ordem tem uma cavaleira, uma dragoa, um anão que forja selas sem parar e uma ladra que se recusa a entrar para a Ordem, mas aparece em todas as reuniões. Nisael abriu a Floresta Velada e mandou os jovens Seléni estudarem com os humanos. Malgrath voou para o norte assim que se curou e não disse para onde ia. Às vezes, ele volta.",
+      "Dara virou capitã da guarda de Astrena e pendurou o escudo cinzento sobre a porta do quartel. Mestre Hobb recusou todos os cargos que Edrik ofereceu e voltou para os esgotos, dizendo que alguém precisava saber onde ficavam as saídas. Brotânea plantou mudas da Floresta Velada nas ruínas de Alto Fulgor, e Maelis ficou para cuidar delas. Sarvek foi levado a julgamento em Astrena, sem cajado e sem feitiços.",
+      "E o tio Anselmo apareceu em Astrena na primavera, magro e sorridente, com o cão e onze ovelhas. Tinha passado o inverno escondido numa caverna, enganando caçadores. Lirra o abraçou com tanta força que ele reclamou das costelas.",
+      "Umbrys ficou. Perdeu seu cavaleiro e carrega o vazio que toda Partilha deixa, mas dizem que agora é um vazio diferente, mais leve. Ela dorme ao lado de Ivra, como uma tia velha. Não é mais chamada de Dragoa Enlutada.",
+      "Eu terminei de copiar os Anais de Fennick e acrescentei este livro no fim. Agora há doze cópias, guardadas em doze lugares diferentes. Ninguém vai precisar esconder um livro numa parede de novo.",
+      "Mas um cronista honesto deixa registrado o que não sabe. E eu ainda não sei duas coisas.",
+      "Onde estão os outros dois ovos de Miren?",
+      "E o que é a sombra negra que os pescadores do sul juram ter visto, de novo, passando por baixo das ondas?"
+    ] }
+  ];
+
   const BOOK0 = [
     { k: 'Prólogo', t: 'O mundo sem chama', p: [
       "Antes de tudo, havia o frio. Não a escuridão, que é só a falta de luz, mas o frio, que é a falta de tudo. Um silêncio sem fim, onde nada crescia, nada se movia e nada queria nada.",
@@ -1572,6 +1829,8 @@ button.attr:disabled { cursor: default; }
   const BOOKS = [
     { key: '0', label: 'Prelúdio', kicker: 'Canção dos Seléni, registrada por Daerys Valcor', title: 'O Despertar', lede: 'Antes das Eras: o frio, a centelha que acordou o mundo e a guerra entre o Fogo e o Frio.', end: 'Aqui termina a Canção do Despertar. A história continua na Era das Brasas.', ch: BOOK0 },
     { key: '1', label: 'Livro I', kicker: 'Crônica de Daerys Valcor', title: 'A Era das Brasas', lede: 'A história da Primeira Era de Ysmera: como Vaelith morreu, como Morvane virou o Sem-Chama e o que custou detê-lo.', end: 'Aqui termina a crônica da Era das Brasas. A história continua na Era dos Cavaleiros.', ch: BOOK },
+    { key: '2', label: 'Livro II', kicker: 'Anais de Fennick Lume', title: 'A Era dos Cavaleiros', lede: 'Mil anos depois do Pacto: a Ordem da Chama Partilhada, o cavaleiro que teve medo de envelhecer e a noite em que os dragões caíram do céu.', end: 'Aqui terminam os Anais de Fennick Lume. A história continua na Era do Exílio.', ch: BOOK2 },
+    { key: '3', label: 'Livro III', kicker: 'Livro de Tobrin, guardião dos Anais', title: 'A Era do Exílio', lede: 'Duzentos anos sob o Rei Cinzento: uma pastora, um ovo esquecido na neve e a última chance de Ysmera.', end: 'Aqui termina o livro de Tobrin, e com ele a história das três Eras de Ysmera.', ch: BOOK3 }
   ];
   let bookIdx = 1; // abre no Livro I; O Despertar fica antes, como prelúdio
 
@@ -1582,7 +1841,7 @@ button.attr:disabled { cursor: default; }
     const toc = bk.ch.map((c, i) => `<li><button type="button" data-ch="${i}"><span>${esc(c.k)}</span> ${esc(c.t)}</button></li>`).join('');
     const chapters = bk.ch.map((c, i) => `<section class="chapter" id="cap-${i}"><p class="kicker">${esc(c.k)}</p><h3>${esc(c.t)}</h3>${c.p.map((t, j) => `<p class="${j === 0 ? 'first' : t.startsWith('—') ? 'dlg' : ''}">${esc(t)}</p>`).join('')}</section>`).join(ORN);
     const books = BOOKS.map((x, i) => `<button type="button" data-book="${i}" aria-pressed="${i === bookIdx}"><small>${esc(x.label)}</small>${esc(x.title)}</button>`).join('');
-    const next = BOOKS[bookIdx + 1] ? `<button type="button" class="primary" data-book="${bookIdx + 1}">Continuar: ${esc(BOOKS[bookIdx + 1].title)}</button>` : '<p class="demo-nota">Os Livros II e III fazem parte da Coleção completa, que chega em breve.</p>';
+    const next = BOOKS[bookIdx + 1] ? `<button type="button" class="primary" data-book="${bookIdx + 1}">Continuar: ${esc(BOOKS[bookIdx + 1].title)}</button>` : '';
     const st = $('story');
     st.dataset.book = bk.key;
     st.innerHTML = `<div class="books" role="group" aria-label="Escolha o livro">${books}</div>
