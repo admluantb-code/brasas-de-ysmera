@@ -1,0 +1,1650 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jogo de cartas de comparar atributos num mundo próprio de seres primordiais, cavaleiros e dragões. Versão de demonstração: jogue contra o computador ou online com um amigo.">
+<title>Brasas de Ysmera</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Almendra:wght@400;700&family=Almendra+SC&family=Alegreya:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;800&display=swap">
+<style>
+/* Layout: mesa de brasas; sua carta, placar ao centro, carta do oponente. No celular as cartas empilham e o placar fica preso no rodapé. */
+:root {
+  --night: #121a26;
+  --night-2: #1a2433;
+  --card: #1d2838;
+  --edge: #34465e;
+  --ember: #e9a24c;
+  --text: #f1ece4;
+  --muted: #9ba6b7;
+  --era1: #e9a24c;
+  --era2: #aac0da;
+  --era3: #93b47c;
+  --win: #7fd19f;
+  --lose: #ee8b77;
+  --tie: #cdb8f2;
+  --f-display: "Almendra", "Palatino Linotype", Georgia, serif;
+  --f-sc: "Almendra SC", "Almendra", Georgia, serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 500px at 50% 110%, rgba(233, 162, 76, .14), transparent 70%),
+    radial-gradient(1200px 600px at 50% -200px, #22324a 0%, transparent 70%),
+    var(--night);
+  color: var(--text);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1100px; margin: 0 auto;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px;
+}
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+/* Título: letras de metal em brasa. A luz quente passa devagar pelas letras, o brilho tremula e algumas fagulhas sobem. */
+h1 {
+  position: relative; margin: 0; isolation: isolate;
+  font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; letter-spacing: .01em;
+  font-size: clamp(2.5rem, 6.4vw, 4rem); line-height: .95;
+}
+h1 .forja, .brasa-txt {
+  display: inline-block; padding: .04em .02em .08em;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #6e1a0d 0%, #b83a1b 22%, #f08a2c 38%, #ffd27a 47%, #fff3d4 50%, #ffd27a 53%, #f08a2c 62%, #b83a1b 78%, #6e1a0d 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+  filter: drop-shadow(0 0 1px rgba(60, 12, 4, .9)) drop-shadow(0 0 14px rgba(240, 110, 40, .45));
+  animation: forja 7s ease-in-out infinite, brilho 2.6s ease-in-out infinite;
+}
+@keyframes forja { 0%, 15% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
+@keyframes brilho {
+  0%, 100% { filter: drop-shadow(0 0 1px rgba(60, 12, 4, .9)) drop-shadow(0 0 14px rgba(240, 110, 40, .45)); }
+  45% { filter: drop-shadow(0 0 1px rgba(60, 12, 4, .9)) drop-shadow(0 0 20px rgba(255, 140, 50, .62)); }
+  70% { filter: drop-shadow(0 0 1px rgba(60, 12, 4, .9)) drop-shadow(0 0 11px rgba(220, 90, 30, .38)); }
+}
+h1::before, h1::after {
+  content: ""; position: absolute; z-index: -1; left: 12%; bottom: 18%; width: 3px; height: 3px; border-radius: 50%;
+  background: #ffcf7a; opacity: 0; pointer-events: none;
+  box-shadow: 4.2em -.2em 0 0 #ff9a3c, 2.1em .1em 0 -1px #ffd27a, 6.8em 0 0 0 #ff7a2a, 8.9em -.1em 0 -1px #ffcf7a;
+  animation: fagulha 3.8s ease-out infinite;
+}
+h1::after { left: 30%; animation-delay: 1.9s; animation-duration: 4.4s;
+  box-shadow: 3.1em 0 0 -1px #ffb347, 5.6em -.1em 0 0 #ffd27a, 7.7em .1em 0 -1px #ff8a35; }
+@keyframes fagulha {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: .9; }
+  100% { opacity: 0; transform: translate(.4em, -1.6em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1 .forja, .brasa-txt { animation: none; background-position: 50% 0; }
+  h1::before, h1::after { display: none; }
+}
+.sub { margin: 6px 0 0; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+label.era-pick { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .92rem; }
+select, button {
+  font: inherit; color: var(--text);
+  background: var(--night-2); border: 1px solid var(--edge);
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+}
+button:hover, select:hover { border-color: var(--ember); }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.primary { background: var(--ember); color: #1a1208; border-color: var(--ember); font-weight: 800; }
+.primary:hover { background: #f5b866; }
+
+.table { display: grid; grid-template-columns: 1fr minmax(180px, 220px) 1fr; gap: 20px; align-items: start; }
+.side { display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.side-label { font-family: var(--f-sc); color: var(--muted); font-size: 1rem; }
+.side-label b { color: var(--text); font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+.center { display: grid; gap: 14px; text-align: center; align-content: start; padding-top: 40px; }
+.round { font-family: var(--f-sc); color: var(--muted); }
+.msg { font-size: 1.05rem; min-height: 4.5em; text-wrap: balance; }
+.msg strong.w { color: var(--win); }
+.msg strong.l { color: var(--lose); }
+.msg strong.t { color: var(--tie); }
+.pot { color: var(--muted); font-size: .9rem; }
+.pot:empty { display: none; }
+.tally { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--night-2); border: 1px solid var(--edge); }
+.tally span { display: block; height: 100%; transition: width .4s ease; }
+.tally .me { background: var(--ember); }
+.tally .pot-bar { background: var(--tie); }
+.tally .them { background: var(--edge); }
+
+/* Carta */
+.card-slot { width: 100%; max-width: 310px; perspective: 1400px; }
+.flipper { position: relative; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.2,.7,.2,1); }
+.flipper.down { transform: rotateY(180deg); }
+.face, .back { backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; border: 1px solid var(--edge); }
+.back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.face {
+  --era: var(--era1);
+  background: linear-gradient(175deg, var(--card) 0%, var(--night-2) 100%);
+  padding: 10px; display: grid; gap: 8px;
+  box-shadow: 0 18px 40px rgba(3, 6, 12, .55);
+}
+.face[data-era="2"] { --era: var(--era2); }
+.face[data-era="3"] { --era: var(--era3); }
+.face.trunfo { border-color: #c2412f; box-shadow: 0 0 0 1px #c2412f, 0 0 30px rgba(194, 65, 47, .35), 0 18px 40px rgba(3,6,12,.55); }
+.face.viva { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember), 0 0 30px rgba(233, 162, 76, .3), 0 18px 40px rgba(3,6,12,.55); }
+/* O Despertar: borda primordial com brilho que percorre a carta; a cor muda com o lado */
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.face[data-era="0"] {
+  --era: #f0d58a; --g1: #f6e2a8; --g2: #e9a24c; --g3: #fff3d1; --glow: rgba(240, 213, 138, .28);
+  border: 2px solid transparent;
+  background: linear-gradient(175deg, #20223a 0%, #10131f 100%) padding-box,
+              conic-gradient(from var(--ang), var(--g1), var(--g2), var(--g3), var(--g2), var(--g1)) border-box;
+  box-shadow: 0 0 26px var(--glow), 0 18px 40px rgba(3, 6, 12, .55);
+  animation: primordial 9s linear infinite;
+}
+.face[data-era="0"].lado-frio { --era: #b9d6f2; --g1: #dceeff; --g2: #7d8fe0; --g3: #f4f8ff; --glow: rgba(150, 190, 240, .28); }
+.face[data-era="0"].lado-neutro { --era: #e6e1d6; --g1: #f3efe6; --g2: #b9b0c9; --g3: #fffaf0; --glow: rgba(230, 225, 214, .22); }
+.face[data-era="0"].trunfo { --g2: #c2412f; --glow: rgba(194, 65, 47, .35); }
+.face[data-era="0"].lado-fogo.trunfo { --g1: #ffe08a; --g2: #e8501f; --g3: #fff3d1; --glow: rgba(240, 120, 40, .4); }
+@keyframes primordial { to { --ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .face[data-era="0"] { animation: none; } }
+.badge.prim { background: linear-gradient(90deg, #f6e2a8, #fff3d1); color: #2a1f08; }
+.lado-frio .badge.prim { background: linear-gradient(90deg, #dceeff, #f4f8ff); color: #0f1a33; }
+.lado-neutro .badge.prim { background: #efeae0; color: #2a2622; }
+.art { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; max-width: 100%; border: 1px solid rgba(255,255,255,.08); }
+.art svg, .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.art img { object-position: 50% 28%; }
+.art img.vira { transform: scaleX(-1); }
+.art .code {
+  position: absolute; top: 6px; left: 8px; font-weight: 800; font-size: .78rem; font-variant-numeric: tabular-nums;
+  color: var(--era); background: rgba(10, 14, 20, .7); border-radius: 4px; padding: 0 6px;
+}
+.art .badge {
+  position: absolute; top: 6px; right: 8px; font-size: .74rem; font-weight: 800; border-radius: 4px; padding: 0 6px;
+}
+.badge.trunfo { background: #c2412f; color: #fff4ec; }
+.badge.viva { background: var(--ember); color: #1a1208; }
+.ident { padding: 0 4px; }
+.name { font-family: var(--f-display); font-weight: 700; font-size: 1.3rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.epithet { margin: 2px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.3; }
+.meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: .8rem; color: var(--era); }
+.attrs { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.attr {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  width: 100%; text-align: left; padding: 5px 8px; border-radius: 8px;
+  border: 1px solid transparent; background: rgba(255,255,255,.035);
+  color: var(--text); font-size: .94rem;
+}
+button.attr:hover:not(:disabled) { border-color: var(--era); background: rgba(255,255,255,.08); }
+button.attr:disabled { cursor: default; }
+.attr .lbl small { color: var(--muted); font-size: .76rem; }
+.attr .val { font-weight: 800; font-variant-numeric: tabular-nums; }
+.attr .bar { grid-column: 1 / -1; height: 3px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden; }
+.attr .bar i { display: block; height: 100%; background: var(--era); }
+.attr.chosen { border-color: var(--text); }
+.attr.chosen.win { border-color: var(--win); background: rgba(127, 209, 159, .13); }
+.attr.chosen.lose { border-color: var(--lose); background: rgba(238, 139, 119, .13); }
+.attr.chosen.tie { border-color: var(--tie); background: rgba(205, 184, 242, .13); }
+
+.back { background: radial-gradient(circle at 50% 45%, #2a2e3a 0%, #121822 70%); display: grid; place-items: center; overflow: hidden; box-shadow: 0 18px 40px rgba(3,6,12,.55); }
+.back svg { width: 70%; max-width: 220px; height: auto; }
+.empty { border: 1px dashed var(--edge); border-radius: 16px; min-height: 440px; display: grid; place-items: center; color: var(--muted); padding: 20px; text-align: center; }
+
+.lower { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.panel h2 { font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: 1.35rem; margin: 0 0 8px; }
+.panel p, .panel li { color: var(--muted); max-width: 62ch; margin: 0 0 8px; }
+.panel ul { padding-left: 1.1em; margin: 0; }
+.panel strong { color: var(--text); }
+/* Histórico de rodadas: cada rodada nova entra no topo */
+.log-wrap { display: grid; gap: 6px; text-align: left; margin-top: 4px; }
+.log-title { font-family: var(--f-sc); color: var(--muted); font-size: .95rem; }
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+.log li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,.035); border-left: 3px solid var(--edge); font-size: .86rem; line-height: 1.35; }
+.log li.win { border-left-color: var(--win); }
+.log li.lose { border-left-color: var(--lose); }
+.log li.tie { border-left-color: var(--tie); }
+.log .rn { grid-row: span 2; align-self: center; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+.log .vs { font-variant-numeric: tabular-nums; }
+.log .res { color: var(--muted); }
+.log .res b { font-weight: 700; }
+.log .win .res b { color: var(--win); } .log .lose .res b { color: var(--lose); } .log .tie .res b { color: var(--tie); }
+.log li.empty { display: block; border-left-color: transparent; color: var(--muted); }
+.log li.new { animation: log-in .45s cubic-bezier(.2,.7,.2,1); }
+@keyframes log-in { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+.log-m { display: none; }
+
+/* Regras em perguntas */
+.rules { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.acc { display: grid; gap: 8px; }
+.acc details { border: 1px solid var(--edge); border-radius: 10px; background: var(--night-2); }
+.acc summary { list-style: none; cursor: pointer; padding: 12px 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary::after { content: "+"; color: var(--ember); font-size: 1.35rem; line-height: 1; transition: transform .2s ease; }
+.acc details[open] summary::after { transform: rotate(45deg); }
+.acc details[open] { border-color: rgba(233, 162, 76, .5); }
+.acc .ans { padding: 0 16px 14px; color: var(--muted); max-width: 62ch; }
+.acc .ans p { margin: 0 0 6px; }
+.acc .ans strong { color: var(--text); }
+
+/* Galeria de cartas */
+.gallery-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; justify-content: space-between; }
+.gallery-head h2 { margin: 0; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: 1.8rem; }
+.gallery-head p { margin: 4px 0 0; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 6px 12px; font-size: .92rem; }
+.chips button[aria-pressed="true"] { background: var(--ember); color: #1a1208; border-color: var(--ember); font-weight: 800; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 18px; align-items: start; margin-top: 18px; }
+.gallery .face { box-shadow: 0 10px 24px rgba(3, 6, 12, .45); }
+#view-cartas { display: grid; gap: 4px; }
+
+[hidden] { display: none !important; }
+/* Abas Jogar / História */
+.tabs { display: flex; gap: 4px; padding: 4px; background: var(--night-2); border: 1px solid var(--edge); border-radius: 10px; }
+.tabs a { color: var(--text); text-decoration: none; padding: 6px 14px; border-radius: 7px; font-weight: 600; }
+.tabs a:hover { background: rgba(255,255,255,.06); }
+.tabs a[aria-current="page"] { background: var(--ember); color: #1a1208; }
+.read-link { display: inline-block; margin-top: 4px; color: var(--ember); font-weight: 600; }
+
+/* História como livro: coluna de leitura estreita, serifa confortável, capitular em cada capítulo */
+.story { width: 100%; max-width: 38em; margin: 0 auto; font-family: "Alegreya", "Palatino Linotype", Georgia, serif; font-size: 1.16rem; line-height: 1.78; color: #ebe5da; }
+.story .kicker { margin: 0; font-family: var(--f-body); font-size: .9rem; letter-spacing: .03em; color: var(--muted); }
+.book-head { text-align: center; padding-block: 18px 8px; }
+.book-head h2 { margin: 6px 0 10px; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; }
+.book-head .lede { margin: 0 auto; max-width: 32em; color: var(--muted); font-style: italic; text-wrap: balance; }
+.toc { margin: 26px 0 8px; border-block: 1px solid var(--edge); padding-block: 14px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.toc button { width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 10px; color: var(--text); font: 400 1.05rem/1.4 "Alegreya", Georgia, serif; }
+.toc button:hover { background: rgba(255,255,255,.05); color: var(--ember); }
+.toc button span { display: inline-block; min-width: 7.5em; color: var(--muted); font-family: var(--f-body); font-size: .88rem; }
+.chapter { padding-top: 34px; scroll-margin-top: 16px; }
+.chapter h3 { margin: 4px 0 22px; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: clamp(1.5rem, 4.4vw, 1.9rem); line-height: 1.15; text-wrap: balance; }
+.chapter p { margin: 0 0 .9em; text-indent: 1.4em; hyphens: auto; }
+.chapter p.first, .chapter p.kicker { text-indent: 0; }
+.chapter p.first::first-letter { float: left; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: 3.6em; line-height: .82; padding: .06em .1em 0 0; }
+.story { --acc: var(--ember); }
+.story[data-book="0"] { --acc: #f0d58a; }
+.demo-nota { color: var(--muted); font-size: .92rem; margin: 4px 0 12px; max-width: 62ch; }
+.demo-nota strong { color: var(--text, inherit); }
+.story[data-book="2"] { --acc: var(--era2); }
+.story[data-book="3"] { --acc: var(--era3); }
+.story .book-head h2, .story .chapter h3, .story .chapter p.first::first-letter { color: var(--acc); }
+.story .orn circle { fill: var(--acc); }
+.story .toc button:hover { color: var(--acc); }
+.books { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px; margin-top: 8px; background: var(--night-2); border: 1px solid var(--edge); border-radius: 10px; font-family: var(--f-body); }
+.books button { display: grid; gap: 1px; text-align: center; padding: 8px 10px; border: 0; border-radius: 7px; background: none; color: var(--text); font-weight: 700; font-size: .98rem; line-height: 1.25; }
+.books button small { font-weight: 500; font-size: .78rem; color: var(--muted); letter-spacing: .04em; }
+.books button:hover { background: rgba(255,255,255,.06); }
+.books button[aria-pressed="true"] { background: var(--acc); color: #141a24; }
+.books button[aria-pressed="true"] small { color: #141a24; opacity: .75; }
+.end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-style: normal; }
+.end-actions .primary { padding: 10px 18px; border-radius: 8px; font-family: var(--f-body); background: var(--acc); border-color: var(--acc); }
+.end-actions .ghost { padding: 10px 18px; border-radius: 8px; border: 1px solid var(--edge); color: var(--text); text-decoration: none; font-family: var(--f-body); font-weight: 600; }
+.end-actions .ghost:hover { border-color: var(--acc); }
+.orn { display: flex; justify-content: center; padding-top: 30px; }
+.book-end { display: grid; justify-items: center; gap: 14px; text-align: center; color: var(--muted); padding-block: 10px 20px; font-style: italic; }
+.book-end .primary { font-style: normal; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-family: var(--f-body); }
+
+@media (max-width: 860px) { .lower, .rules { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .center .log-wrap { display: none; }
+  .log-m { display: grid; gap: 8px; }
+  .log-m .log { max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) { .log li.new { animation: none; } .acc summary::after { transition: none; } }
+@media (max-width: 760px) {
+  .books { grid-template-columns: repeat(2, 1fr); }
+  .table { grid-template-columns: 1fr; }
+  .table .art { aspect-ratio: 1 / 1; }
+  .table .art img { object-position: 50% 22%; }
+  .center {
+    order: 3; position: sticky; bottom: 0; z-index: 5;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    background: rgba(18, 26, 38, .96); border-top: 1px solid var(--edge); gap: 8px;
+  }
+  .msg { min-height: 0; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .flipper, .tally span { transition: none; } }
+/* Modo de jogo e sala online */
+.modes { display: flex; gap: 2px; padding: 3px; background: var(--night-2); border: 1px solid var(--edge); border-radius: 10px; }
+.modes button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font-weight: 600; }
+.modes button[aria-pressed="true"] { background: rgba(233, 162, 76, .18); color: var(--ember); box-shadow: inset 0 0 0 1px rgba(233, 162, 76, .5); }
+.lobby { display: grid; gap: 16px; max-width: 760px; width: 100%; margin: 0 auto; padding: 22px; border: 1px solid var(--edge); border-radius: 16px; background: linear-gradient(175deg, var(--card), var(--night-2)); }
+.lobby h2 { margin: 0; font-family: var(--f-display); color: var(--ember); font-size: 1.6rem; }
+.lobby h3 { margin: 0; font-family: var(--f-display); font-size: 1.2rem; }
+.lobby p { margin: 0; color: var(--muted); }
+.field { display: grid; gap: 4px; color: var(--muted); font-size: .9rem; }
+.field input, .field select { font: inherit; font-size: 1rem; color: var(--text); background: var(--night); border: 1px solid var(--edge); border-radius: 8px; padding: 9px 12px; width: 100%; }
+.field input:focus { border-color: var(--ember); outline: none; }
+.field.nome { max-width: 320px; }
+#codigo { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
+.lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lobby-box { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.06); }
+.espera { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 8px 0; }
+.codigo-sala { font-family: "Grenze Gotisch", var(--f-display); font-size: 3.2rem; line-height: 1; letter-spacing: .18em; color: #ffd27a; text-shadow: 0 0 18px rgba(240, 110, 40, .5); padding-left: .18em; }
+.link-sala { color: var(--muted); font-size: .85rem; word-break: break-all; }
+.espera-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.lobby-msg { min-height: 1.5em; color: var(--text) !important; }
+.lobby-msg.bad { color: var(--lose) !important; }
+.lobby-msg:empty { display: none; }
+.placar { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: baseline; white-space: nowrap; }
+.placar span { overflow: hidden; text-overflow: ellipsis; }
+.placar span:first-child { text-align: right; }
+.placar span:last-child { text-align: left; }
+.placar b { color: var(--ember); font-size: 1.05rem; }
+/* Botão da rodada e cronômetro com a fonte e o efeito do título */
+#next { font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; font-size: 1.3rem; line-height: 1.1; letter-spacing: .02em; padding: 8px 14px;
+  background: radial-gradient(120% 140% at 50% 120%, #4a1d0c 0%, #241109 55%, #160b07 100%); border: 1px solid rgba(240, 138, 44, .75);
+  box-shadow: inset 0 0 16px rgba(240, 110, 40, .22), 0 0 16px rgba(240, 110, 40, .22); }
+#next:hover:not(:disabled) { background: radial-gradient(120% 140% at 50% 120%, #6a2a10 0%, #2e150b 55%, #1a0d08 100%); border-color: #ffb45a; box-shadow: inset 0 0 18px rgba(255, 140, 50, .32), 0 0 22px rgba(255, 140, 50, .35); }
+#next .brasa-txt { padding: 0 .02em .06em; }
+.crono span { font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; font-size: 1.15rem !important; letter-spacing: .02em; color: #e8c9a0 !important; }
+.crono b.brasa-txt { font-size: 1.55rem; line-height: 1; vertical-align: -.08em; }
+.crono small { font-size: .95rem; color: #e8c9a0; }
+.crono.pouco b.brasa-txt { background-image: linear-gradient(100deg, #5a0d08 0%, #a8231a 25%, #ee5a3a 42%, #ffb08a 50%, #ee5a3a 58%, #a8231a 75%, #5a0d08 100%); animation-duration: 2.4s, 1.2s; }
+/* Distribuição das cartas no começo da partida */
+.table { position: relative; }
+.table .card-slot { transition: opacity .35s ease; }
+.table.dealing .card-slot { opacity: 0; pointer-events: none; }
+.deal-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.deal-monte { position: absolute; width: var(--cw); aspect-ratio: 5 / 7; }
+.deal-monte .deal-card { position: absolute; inset: 0; }
+.deal-card { position: absolute; width: var(--cw); aspect-ratio: 5 / 7; border-radius: 8px; border: 1px solid rgba(240, 138, 44, .55); background: radial-gradient(circle at 50% 45%, #2a2e3a 0%, #121822 75%); display: grid; place-items: center; box-shadow: 0 8px 18px rgba(3, 6, 12, .6), 0 0 10px rgba(240, 110, 40, .18); will-change: transform, opacity; }
+.deal-card svg { width: 72%; height: auto; }
+/* Cronômetro de escolha: tem a forma do botão e esvazia da direita para a esquerda */
+.crono { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(233, 162, 76, .45); background: var(--night-2); font-variant-numeric: tabular-nums; }
+.crono i { position: absolute; inset: 0 auto 0 0; width: 100%; background: linear-gradient(90deg, rgba(233, 162, 76, .32), rgba(233, 162, 76, .18)); }
+.crono span { position: relative; font-size: .92rem; color: var(--text); }
+
+.crono.pouco { border-color: rgba(238, 139, 119, .7); }
+.crono.pouco i { background: linear-gradient(90deg, rgba(238, 139, 119, .38), rgba(238, 139, 119, .2)); }
+
+/* "Próxima rodada" travado: quase apagado, com uma linha que enche em 3 segundos */
+#next.travado { position: relative; overflow: hidden; opacity: .3; cursor: not-allowed; }
+#next.travado::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ffb45a; opacity: .9; transform-origin: left; animation: trava var(--trava, 3s) linear forwards; }
+@keyframes trava { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { #next.travado::after { animation: none; transform: none; } }
+#next:disabled:not(.travado) { opacity: .55; cursor: default; border-color: var(--edge); box-shadow: none; font-size: 1.1rem; }
+#view-jogo { width: 100%; }
+.deitado-acoes { display: none; }
+.sh { display: none; }
+.hist-d { width: min(92vw, 520px); max-height: 86vh; padding: 14px; border: 1px solid var(--edge); border-radius: 14px; background: var(--night-2); color: var(--text); }
+.hist-d::backdrop { background: rgba(5, 8, 14, .72); }
+.hist-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.hist-top h2 { margin: 0; font-family: var(--f-display); color: var(--ember); font-size: 1.3rem; }
+.hist-d .log { max-height: 70vh; }
+.gire { display: none; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .gire { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(233, 162, 76, .1); border: 1px solid rgba(233, 162, 76, .35); font-size: .92rem; }
+  .gire span { flex: 1; }
+  .gire button { padding: 4px 10px; font-size: .85rem; }
+}
+@media (max-width: 620px) { .lobby-grid { grid-template-columns: 1fr; } .lobby { padding: 16px; } .modes button { padding: 6px 9px; } }
+
+/* Celular deitado: a mesa inteira cabe na tela, sem rolar */
+@media (orientation: landscape) and (max-height: 540px) {
+  .wrap { gap: 8px; padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
+  #view-jogo { gap: 10px; }
+  header { flex-wrap: nowrap; align-items: center; gap: 10px; }
+  h1 { font-size: 1.4rem; white-space: nowrap; }
+  .lg { display: none; } .sh { display: inline; }
+  .controls button, .tabs a { white-space: nowrap; }
+  .controls select { max-width: 150px; }
+  h1::before, h1::after { display: none; }
+  .sub { display: none; }
+  .tabs { padding: 2px; }
+  .tabs a { padding: 3px 9px; font-size: .85rem; }
+  .controls { flex-wrap: nowrap; gap: 6px; }
+  .controls button, .controls select, .modes button { padding: 3px 8px; font-size: .8rem; }
+  label.era-pick { font-size: 0; gap: 0; }
+  .modes { padding: 2px; }
+  .table { grid-template-columns: minmax(0, 1fr) 176px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .table .center { order: 0; position: static; margin: 0; padding: 18px 0 0; background: none; border: 0; gap: 6px; }
+  .center .log-wrap, .log-m { display: none; }
+  .deitado-acoes { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .deitado-acoes button { padding: 3px 9px; font-size: .78rem; }
+  .msg { font-size: .82rem; line-height: 1.35; min-height: 0; }
+  #next { padding: 5px 10px; font-size: 1.12rem; }
+  #next:disabled:not(.travado) { font-size: .95rem; }
+  .crono { min-height: 36px; padding: 4px 8px; }
+  .crono span { font-size: .98rem !important; }
+  .crono b.brasa-txt { font-size: 1.3rem; }
+  .round, .placar { font-size: .8rem; }
+  .tally { height: 6px; }
+  .pot { font-size: .75rem; }
+  .side { gap: 3px; }
+  .side-label { font-size: .82rem; line-height: 1.2; }
+  .card-slot { max-width: none; }
+  .table .face { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 8px; row-gap: 3px; padding: 6px; border-radius: 12px; }
+  .table .face .art { grid-row: 1 / 3; aspect-ratio: auto; height: 100%; min-height: 0; }
+  .table .face .art img { object-position: 50% 22%; }
+  .table .ident { padding: 0; }
+  .table .name { font-size: .98rem; }
+  .table .epithet { display: none; }
+  .table .meta { font-size: .66rem; margin-top: 0; }
+  .table .attrs { gap: 2px; }
+  .table .attr { padding: 2px 6px; font-size: .76rem; border-radius: 6px; gap: 0 6px; }
+  .table .attr .lbl small { display: none; }
+  .table .attr .bar { height: 2px; }
+  .table .art .code { display: none; }
+  .table .art .badge { font-size: .64rem; left: 6px; right: auto; }
+  .empty { min-height: 200px; }
+  .lobby { padding: 12px; gap: 10px; }
+  .lobby-grid { grid-template-columns: 1fr 1fr; }
+  .lobby-box { padding: 10px; gap: 6px; }
+  .lobby-box p { display: none; }
+  .codigo-sala { font-size: 2.2rem; }
+  .table { height: calc(100dvh - var(--mesa-top, 64px) - 6px); min-height: 250px; align-items: stretch; }
+  .table .side { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; justify-items: stretch; }
+  .table .card-slot, .table .flipper { height: 100%; }
+  .table .face { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+  .table .face .art { position: relative; }
+  .table .face .art img, .table .face .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .table .attrs { grid-auto-rows: minmax(0, 1fr); align-content: stretch; }
+  .table .attrs li { display: grid; min-height: 0; }
+  .table .attr { font-size: clamp(.74rem, 2.7vh, .98rem); align-content: center; height: 100%; }
+  .table .empty { min-height: 0; height: 100%; }
+  .table .center { padding-top: 0; align-content: start; }
+  .table .center .placar { font-size: .74rem; line-height: 1.2; gap: 4px; min-height: 1.2em; }
+  .table .center .placar b { font-size: .86rem; }
+  .table .side-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="forja">Brasas de Ysmera</span></h1>
+      <p class="sub">Seres primordiais, cavaleiros e dragões. Escolha um atributo e vença a carta do oponente.</p>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#jogar" id="tab-jogar" aria-current="page">Jogar</a>
+      <a href="#cartas" id="tab-cartas">Cartas</a>
+      <a href="#historia" id="tab-historia">História</a>
+    </nav>
+    <div class="controls" id="controls">
+      <div class="modes" role="group" aria-label="Modo de jogo">
+        <button type="button" data-mode="local" aria-pressed="true"><span class="lg">Contra o computador</span><span class="sh">Computador</span></button>
+        <button type="button" data-mode="online" aria-pressed="false">Online</button>
+      </div>
+      <label class="era-pick" for="era" id="era-wrap">Baralho
+        <select id="era">
+          <option value="all">Todas as cartas (40)</option>
+          <option value="0">O Despertar (20)</option>
+          <option value="1">Era das Brasas (20)</option>
+        </select>
+      </label>
+      <button id="new" type="button"><span class="lg">Nova partida</span><span class="sh">Nova</span></button>
+    </div>
+  </header>
+
+  <div id="view-jogo" class="wrap" style="padding:0">
+  <div class="gire" id="gire" role="note">
+    <span>Para jogar melhor, gire o celular.</span>
+    <button type="button" class="tela-cheia">Tela cheia</button>
+    <button type="button" id="gire-x" aria-label="Fechar aviso">✕</button>
+  </div>
+
+  <section class="lobby" id="lobby" hidden aria-labelledby="lobby-t">
+    <h2 id="lobby-t">Jogar online com um amigo</h2>
+    <label class="field nome">Seu nome
+      <input id="nome" maxlength="16" autocomplete="nickname" placeholder="Como aparece no placar">
+    </label>
+    <div id="lobby-form" class="lobby-grid">
+      <div class="lobby-box">
+        <h3>Criar uma sala</h3>
+        <p>Você escolhe o baralho e manda o código para seu amigo.</p>
+        <label class="field">Baralho <select id="sala-era"></select></label>
+        <button class="primary" id="criar" type="button">Criar sala</button>
+      </div>
+      <div class="lobby-box">
+        <h3>Entrar numa sala</h3>
+        <p>Digite o código que seu amigo mandou.</p>
+        <label class="field">Código da sala <input id="codigo" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ex.: K7QF"></label>
+        <button class="primary" id="entrar" type="button">Entrar</button>
+      </div>
+    </div>
+    <div class="espera" id="espera" hidden>
+      <p>Sala criada. Mande o código ou o link para seu amigo:</p>
+      <div class="codigo-sala" id="codigo-sala" aria-label="Código da sala"></div>
+      <a class="link-sala" id="link-sala" href="#"></a>
+      <div class="espera-acoes">
+        <button class="primary" id="copiar" type="button">Copiar link da sala</button>
+        <button id="cancelar" type="button">Cancelar</button>
+      </div>
+      <p class="muted">Baralho: <span id="espera-baralho"></span>. Aguardando seu amigo entrar…</p>
+    </div>
+    <p class="lobby-msg" id="lobby-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <div id="mesa">
+  <section class="table" aria-label="Mesa de jogo">
+    <div class="side">
+      <div class="side-label"><span id="lbl-me">Você</span>, <b id="cnt-me">0</b> cartas</div>
+      <div class="card-slot" id="slot-me"></div>
+    </div>
+    <div class="center">
+      <div class="placar" id="placar" hidden></div>
+      <div class="round" id="round"></div>
+      <div class="tally" aria-hidden="true"><span class="me" id="bar-me"></span><span class="pot-bar" id="bar-pot"></span><span class="them" id="bar-them"></span></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="pot" id="pot"></div>
+      <div class="crono" id="crono" hidden role="timer" aria-live="off"><i id="crono-bar"></i><span id="crono-txt"></span></div>
+      <button class="primary" id="next" type="button" hidden>Próxima rodada</button>
+      <div class="deitado-acoes"><button type="button" id="ver-hist">Histórico</button><button type="button" class="tela-cheia">Tela cheia</button></div>
+      <div class="log-wrap"><div class="log-title">Histórico</div><ol class="log" id="log" aria-label="Histórico de rodadas"></ol></div>
+    </div>
+    <div class="side">
+      <div class="side-label"><span id="lbl-ai">Oponente</span>, <b id="cnt-ai">0</b> cartas</div>
+      <div class="card-slot" id="slot-ai"></div>
+    </div>
+  </section>
+
+  <section class="log-m" aria-label="Histórico de rodadas">
+    <div class="log-title">Histórico</div>
+    <ol class="log" id="log-m"></ol>
+  </section>
+  </div>
+  <dialog class="hist-d" id="hist-d" aria-labelledby="hist-t">
+    <div class="hist-top"><h2 id="hist-t">Histórico</h2><button type="button" id="fechar-hist">Fechar</button></div>
+    <ol class="log" id="log-d"></ol>
+  </dialog>
+
+  <section class="rules">
+    <div class="panel">
+      <h2>Regras</h2>
+      <div class="acc">
+        <details name="regras" open>
+          <summary>Como se joga?</summary>
+          <div class="ans"><p>O baralho é dividido entre você e o oponente. A cada rodada, cada um joga a carta de cima da sua pilha e um atributo é comparado.</p></div>
+        </details>
+        <details name="regras">
+          <summary>Quem escolhe o atributo?</summary>
+          <div class="ans"><p>Você escolhe na primeira rodada. Depois, quem venceu a rodada anterior escolhe. O maior valor leva as duas cartas.</p></div>
+        </details>
+        <details name="regras">
+          <summary>Como funciona a Sombra?</summary>
+          <div class="ans"><p><strong>Sombra</strong> é o único atributo em que vence o <strong>menor</strong> valor. Ela mede quanto a cinza tomou conta do personagem.</p></div>
+        </details>
+        <details name="regras">
+          <summary>E se der empate?</summary>
+          <div class="ans"><p>As duas cartas vão para um monte no centro da mesa. Quem vencer a rodada seguinte leva o monte junto.</p></div>
+        </details>
+        <details name="regras">
+          <summary>Quando Morvane perde?</summary>
+          <div class="ans"><p>Há dois trunfos: <strong>Morvane, o Frio Eterno</strong>, e <strong>Solmar, a Chama Eterna</strong>. Um trunfo vence qualquer carta, seja qual for o atributo. Morvane só perde para as cartas com <strong>Brasa Viva</strong> (Vaelith, Lirra e Ivra), que o queimam por dentro. Quando os dois trunfos se encontram, vence o atributo escolhido, como numa rodada normal.</p><p>Quem escolhe tem <strong>10 segundos</strong>. Se o tempo acabar, o jogo escolhe um atributo ao acaso. Depois de cada revelação, o botão de próxima rodada só libera após 3 segundos, para os dois verem o resultado.</p><p>No modo <strong>Online</strong>, um jogador cria uma sala e manda o código ou o link para o outro. Quem cria escolhe o baralho. O placar vale enquanto os dois estiverem na sala, e se alguém sair no meio, a partida é encerrada sem contar vitória.</p><p>As 20 cartas do <strong>Despertar</strong> são os seres primordiais, de antes das Eras. O atributo mais forte de cada uma chega a 110, mas todas têm pelo menos um ponto fraco.</p></div>
+        </details>
+        <details name="regras">
+          <summary>Como se vence a partida?</summary>
+          <div class="ans"><p>Vence quem ficar com todas as cartas. Na aba <strong>Cartas</strong> você pode estudar os atributos de cada uma antes de jogar.</p></div>
+        </details>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>O mundo</h2>
+      <p>Quando Vaelith, a maior das filhas de Ignaroth, morreu, seu coração se partiu em sete <strong>Brasas</strong>. Quem segura uma ouve os dragões.</p>
+      <p>Cavaleiro e dragão dividem uma lasca da mesma Brasa na <strong>Partilha</strong> e passam a sentir o que o outro sente.</p>
+      <a class="read-link" href="#historia">Ler a história de Ysmera</a>
+    </div>
+  </section>
+  </div>
+
+  <section id="view-cartas" aria-label="Galeria de cartas" hidden>
+    <div class="gallery-head">
+      <div>
+        <h2>As 40 cartas da demonstração</h2>
+        <p class="demo-nota">Esta é a versão de demonstração. A <strong>Coleção completa</strong>, com 80 cartas, as Eras dos Cavaleiros e do Exílio e os Livros II e III, chega em breve.</p>
+        <p>Todos os personagens de Ysmera e seus atributos.</p>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por Era">
+        <button type="button" data-era="all" aria-pressed="true">Todas</button>
+        <button type="button" data-era="0" aria-pressed="false">O Despertar</button>
+        <button type="button" data-era="1" aria-pressed="false">Era das Brasas</button>
+      </div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="view-historia" aria-label="História de Ysmera" hidden>
+    <div class="story" id="story"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const ATTRS = [
+    { k: 'p', n: 'Poder' },
+    { k: 'm', n: 'Magia' },
+    { k: 'c', n: 'Coragem' },
+    { k: 's', n: 'Sabedoria' },
+    { k: 'v', n: 'Vínculo' },
+    { k: 'x', n: 'Sombra', low: true }
+  ];
+  const ERAS = ['O Despertar', 'Era das Brasas', 'Era dos Cavaleiros', 'Era do Exílio'];
+  // código, nome, título, povo exibido, chave do brasão, P, M, C, S, V, Sombra, marca
+  const RAW = [
+    ['D-01', 'Morvane', 'O Frio Eterno', 'Frio · Primordial', 'morvane', 99, 110, 70, 95, 5, 100, 'trunfo'],
+    ['D-02', 'Solmar', 'A Chama Eterna', 'Fogo · Primordial', 'fogo', 97, 99, 110, 92, 80, 1, 'trunfo'],
+    ['D-03', 'Ignaroth', 'O Sol de Escamas', 'Fogo · Dragão', 'dragao', 110, 96, 95, 88, 60, 6],
+    ['D-04', 'Ysmera', 'A Mãe Verde', 'Fogo · Natureza', 'seleni', 70, 98, 88, 99, 110, 2],
+    ['D-05', 'Vethorn', 'A Raiz do Mundo', 'Fogo · Árvore primordial', 'seleni', 96, 85, 65, 110, 95, 3],
+    ['D-06', 'Aelindor', 'O Manto de Luar', 'Fogo · Seléni', 'seleni', 72, 110, 90, 96, 85, 4],
+    ['D-07', 'Thrargrim', 'O Rei da Runa', 'Fogo · Ferrobrumo', 'ferro', 94, 90, 110, 92, 55, 8],
+    ['D-08', 'Orovel', 'Os Olhos do Céu', 'Fogo · Coruja primordial', 'seleni', 68, 88, 80, 110, 90, 3],
+    ['D-09', 'Astren', 'O Andarilho da Aurora', 'Fogo · Humano', 'astreno', 82, 60, 110, 85, 92, 10],
+    ['D-10', 'Selenna', 'A Lua de Prata', 'Fogo · Celeste', 'seleni', 60, 110, 85, 97, 94, 2],
+    ['D-11', 'Ventara', 'A Senhora dos Ventos Altos', 'Fogo · Águia primordial', 'dragao', 88, 70, 96, 84, 110, 4],
+    ['D-12', 'Sarzeth', 'A Serpente do Abismo', 'Frio · Serpente primordial', 'frio', 110, 82, 88, 55, 15, 95],
+    ['D-13', 'Vesparra', 'A Rainha das Grutas Cegas', 'Frio · Aranha primordial', 'frio', 90, 110, 75, 88, 10, 96],
+    ['D-14', 'Cinara', 'A Senhora das Cinzas', 'Frio · Primordial', 'frio', 85, 110, 80, 90, 8, 98],
+    ['D-15', 'Gelvorn', 'O Lobo da Geada', 'Frio · Lobo primordial', 'frio', 96, 60, 110, 50, 70, 85],
+    ['D-16', 'Thalassor', 'O Senhor das Profundezas', 'Frio · Leviatã', 'frio', 110, 88, 85, 82, 20, 80],
+    ['D-17', 'Korgath', 'O Titã da Montanha', 'Neutro · Titã', 'ferro', 110, 50, 95, 70, 60, 40],
+    ['D-18', 'Trovar', 'O Trovão Errante', 'Neutro · Tempestade', 'dragao', 110, 94, 92, 55, 30, 45],
+    ['D-19', 'Salmora', 'A que Chorou o Sal', 'Neutro · Titã', 'cinza', 75, 92, 70, 110, 88, 20],
+    ['D-20', 'Ysane', 'A Fiandeira do Tempo', 'Neutro · Primordial', 'seleni', 50, 110, 75, 110, 65, 30],
+    ['I-01', 'Vaelith', 'A Mãe das Brasas', 'Dragão', 'dragao', 100, 95, 90, 98, 100, 2, 'viva'],
+    ['I-02', 'Aerion Talvesh', 'O Primeiro Cavaleiro', 'Seléni', 'seleni', 82, 78, 96, 80, 99, 8],
+    ['I-03', 'Sereth Lunavel', 'Rainha da Lua Alta', 'Seléni', 'seleni', 65, 92, 75, 95, 70, 10],
+    ['I-04', 'Kordrim Malho-Fundo', 'Forjou as correntes do Abismo', 'Ferrobrumo', 'ferro', 80, 40, 88, 75, 35, 30],
+    ['I-05', 'Brann Escudo-Cinzento', 'Segurou o desfiladeiro por três dias', 'Humano (Astrena)', 'astreno', 72, 15, 97, 55, 40, 15],
+    ['I-06', 'Ossyrax', 'O Dragão-Tempestade', 'Dragão', 'dragao', 95, 70, 80, 60, 50, 55],
+    ['I-07', 'Nymeris', 'A Tecelã de Névoa', 'Humana (Astrena)', 'astreno', 50, 96, 60, 90, 45, 40],
+    ['I-08', 'Velkar', 'Senhor dos Cinzentos', 'Cinzento', 'cinza', 88, 75, 70, 65, 5, 95],
+    ['I-09', 'Ashka', 'A Caçadora de Brasas', 'Humana (Astrena)', 'astreno', 68, 30, 90, 60, 55, 35],
+    ['I-10', 'Tirrash', 'O Wyrm de Obsidiana', 'Dragão', 'dragao', 96, 60, 65, 50, 20, 90],
+    ['I-11', 'Daerys Valcor', 'Guardião do Pacto', 'Seléni', 'seleni', 70, 85, 85, 92, 80, 5],
+    ['I-12', 'Carvalhar', 'O Ancião da Mata', 'Arbóreo', 'seleni', 90, 55, 80, 92, 85, 6],
+    ['I-13', 'Grifalto', 'O Hipogrifo-Rei', 'Hipogrifo', 'dragao', 84, 30, 90, 70, 88, 8],
+    ['I-14', 'Thalen Flecha-de-Lua', 'O Caçador da Rainha', 'Seléni', 'seleni', 72, 50, 85, 70, 75, 6],
+    ['I-15', 'Nyssa Lâmina-Pálida', 'A Assassina do Príncipe', 'Seléni', 'seleni', 70, 60, 75, 72, 15, 82],
+    ['I-16', 'Gorvath', 'O Colosso de Cinza', 'Cinzento', 'cinza', 97, 20, 60, 20, 5, 92],
+    ['I-17', 'Coraxis', 'A Filha do Âmbar', 'Dragão', 'dragao', 88, 80, 85, 85, 90, 4],
+    ['I-18', 'Oren Vasto', 'O Corsário do Sal', 'Humano (Astrena)', 'astreno', 60, 15, 82, 66, 40, 30],
+    ['I-19', 'Brunna Malho-Fundo', 'A Guardiã da Forja', 'Ferrobruma (anã)', 'ferro', 74, 45, 86, 78, 60, 10],
+    ['I-20', 'Joran', 'O Primeiro Aprendiz', 'Humano (Astrena)', 'astreno', 55, 45, 92, 50, 85, 5],
+  ];
+  // Fase 2: códigos que já têm imagem em imagens/<código>.webp (ex.: 'I-01')
+  // Cartas do Despertar ainda sem imagem (usam a ilustração em código até a imagem chegar)
+  const SEM_IMAGEM = [];
+  const COM_IMAGEM = RAW.map(r => r[0]).filter(c => !SEM_IMAGEM.includes(c));
+
+  const CARDS = RAW.map(r => ({
+    code: r[0], name: r[1], title: r[2], people: r[3], kind: r[4],
+    era: r[0].startsWith('D-') ? 0 : r[0].split('-')[0].length, // D = O Despertar (0); I, II, III = Eras
+    side: r[0].startsWith('D-') ? r[3].split(' · ')[0].toLowerCase() : '',
+    p: r[5], m: r[6], c: r[7], s: r[8], v: r[9], x: r[10],
+    trunfo: r[11] === 'trunfo', viva: r[11] === 'viva', chama: r[11] === 'chama'
+  }));
+  const byCode = Object.fromEntries(CARDS.map(c => [c.code, c]));
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  /* ---------- Ilustrações geradas em código ---------- */
+  function rng(seed) {
+    let h = 1779033703 ^ seed.length;
+    for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    return function () {
+      h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return ((h ^= h >>> 16) >>> 0) / 4294967296;
+    };
+  }
+  const SKY = {
+    0: ['#0b0d1f', '#2a2350', '#c9a24e'],
+    1: ['#2b1726', '#7a3a2a', '#d98a3c'],
+    2: ['#141d2d', '#3d5068', '#9fb3c9'],
+    3: ['#0f1c19', '#2c4535', '#7e9a6a']
+  };
+  const ERA_HEX = { 0: '#f0d58a', 1: '#e9a24c', 2: '#aac0da', 3: '#93b47c' };
+  const f1 = n => n.toFixed(1);
+
+  function ridge(r, base, amp, step, jag) {
+    let d = `M0,200 L0,${f1(base - r() * amp)}`;
+    for (let x = 0; x <= 320; x += step * (0.6 + r() * 0.8)) {
+      const y = base - (jag ? r() * amp : amp * (0.4 + 0.6 * Math.abs(Math.sin(x / 40 + r()))));
+      d += ` L${f1(x)},${f1(y)}`;
+    }
+    return d + ' L320,200 Z';
+  }
+  function forest(r, base, hMin, hMax) {
+    let d = `M0,200 L0,${base}`;
+    for (let x = -4; x < 320;) {
+      const w = 14 + r() * 14, h = hMin + r() * (hMax - hMin);
+      d += ` L${f1(x + w / 2)},${f1(base - h)} L${f1(x + w)},${base}`;
+      x += w * 0.7;
+    }
+    return d + ' L320,200 Z';
+  }
+  function city(r, base) {
+    let d = `M0,200 L0,${base}`;
+    for (let x = 0; x < 320;) {
+      const w = 10 + r() * 16, h = 12 + r() * 42;
+      d += ` L${f1(x)},${f1(base - h)}`;
+      if (r() < 0.35) d += ` L${f1(x + w / 2)},${f1(base - h - 14 - r() * 12)}`;
+      d += ` L${f1(x + w)},${f1(base - h)} L${f1(x + w)},${base}`;
+      x += w + r() * 6;
+    }
+    return d + ' L320,200 Z';
+  }
+  function dunes(r, base) {
+    let d = `M0,200 L0,${base}`;
+    for (let x = 0; x < 320; x += 40 + r() * 30) {
+      d += ` Q${f1(x + 20)},${f1(base - 10 - r() * 18)} ${f1(x + 45)},${f1(base + r() * 6)}`;
+      if (r() < 0.5) { const sx = x + 30; d += ` L${f1(sx)},${f1(base - 22 - r() * 26)} L${f1(sx + 3)},${f1(base + 2)}`; }
+    }
+    return d + ' L320,200 Z';
+  }
+
+  function emblem(kind, col, uid) {
+    const dark = '#0e141d';
+    switch (kind) {
+      case 'seleni': return `
+        <mask id="cr${uid}"><circle r="28" fill="#fff"/><circle cx="12" cy="-6" r="23" fill="#000"/></mask>
+        <circle r="28" fill="${col}" mask="url(#cr${uid})"/>
+        <g transform="translate(9,5) rotate(28)"><path d="M0,-19 C11,-8 11,8 0,19 C-11,8 -11,-8 0,-19Z" fill="${col}" stroke="${dark}" stroke-width="1.5"/><path d="M0,-15 L0,15" stroke="${dark}" stroke-width="1.5"/></g>`;
+      case 'morvane': return `
+        <mask id="cr${uid}"><circle r="28" fill="#fff"/><circle cx="12" cy="-6" r="23" fill="#000"/></mask>
+        <circle r="28" fill="#2a2730" stroke="#c2412f" stroke-width="2" mask="url(#cr${uid})"/>
+        <path d="M-22,-14 L-14,-4 L-20,4 L-10,12 L-14,22" fill="none" stroke="#e05a3a" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="10" cy="-4" r="3" fill="#e05a3a"/>`;
+      case 'ferro': return `
+        <path d="M-30,22 L-9,-18 L1,-5 L11,-22 L30,22Z" fill="${col}" stroke="${dark}" stroke-width="1.5"/>
+        <path d="M-9,-18 L-3,-7 L-14,-8Z M11,-22 L17,-10 L5,-11Z" fill="#f1ece4" opacity=".85"/>
+        <g transform="rotate(-28)"><rect x="-3" y="-8" width="6" height="36" rx="2" fill="#6b4a2c" stroke="${dark}" stroke-width="1.5"/><rect x="-15" y="-18" width="30" height="12" rx="2" fill="#cfd5dc" stroke="${dark}" stroke-width="1.5"/></g>`;
+      case 'astreno': return `
+        <path d="M-11,28 L-11,-6 L-11,-12 L-6,-12 L-6,-7 L-2.5,-7 L-2.5,-12 L2.5,-12 L2.5,-7 L6,-7 L6,-12 L11,-12 L11,28Z" fill="${col}" stroke="${dark}" stroke-width="1.5"/>
+        <path d="M-4,28 L-4,18 A4,4 0 0 1 4,18 L4,28Z" fill="${dark}"/>
+        <rect x="-2" y="2" width="4" height="7" rx="2" fill="${dark}"/>
+        <path d="M0,-34 L2.6,-27 L10,-27 L4,-22.5 L6.2,-15.5 L0,-19.8 L-6.2,-15.5 L-4,-22.5 L-10,-27 L-2.6,-27Z" fill="#f6e7c4" stroke="${dark}" stroke-width="1"/>`;
+      case 'dragao': return `
+        <path d="M0,-34 C14,-18 27,-4 19,14 C15,26 5,32 0,32 C-5,32 -15,26 -19,14 C-27,-4 -14,-18 0,-34Z" fill="${col}" stroke="${dark}" stroke-width="1.5"/>
+        <path d="M-15,9 Q0,-5 15,9 Q0,23 -15,9Z" fill="${dark}"/>
+        <ellipse cx="0" cy="9" rx="2.6" ry="6.5" fill="${col}"/>`;
+      case 'fogo': return `
+        <path d="M0,-34 C10,-20 22,-10 20,8 C18,24 9,32 0,32 C-9,32 -18,24 -20,8 C-21,-4 -12,-12 -8,-22 C-5,-12 -2,-8 2,-6 C3,-16 0,-26 0,-34Z" fill="${col}" stroke="${dark}" stroke-width="1.5"/>
+        <path d="M0,4 C6,10 8,16 6,22 C4,27 -4,27 -6,22 C-8,16 -5,10 0,4Z" fill="#fff3d1"/>`;
+      case 'frio': return `
+        <g stroke="#dceeff" stroke-width="3" stroke-linecap="round" fill="none"><g transform="rotate(0)"><path d="M0,-30 L0,30"/><path d="M-7,-22 L0,-15 L7,-22 M-7,22 L0,15 L7,22"/></g><g transform="rotate(60)"><path d="M0,-30 L0,30"/><path d="M-7,-22 L0,-15 L7,-22 M-7,22 L0,15 L7,22"/></g><g transform="rotate(120)"><path d="M0,-30 L0,30"/><path d="M-7,-22 L0,-15 L7,-22 M-7,22 L0,15 L7,22"/></g></g>
+        <circle r="5" fill="#dceeff"/>`;
+      case 'cinza': return `
+        <path d="M-6,-30 L18,-20 L26,4 L12,26 L-14,28 L-27,6 L-20,-20Z" fill="#5a5c63" stroke="${dark}" stroke-width="1.5"/>
+        <path d="M-4,-28 L2,-12 L-8,-2 L4,10 L-2,26" fill="none" stroke="#e05a3a" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M2,-12 L14,-14 M-8,-2 L-20,4" fill="none" stroke="#e05a3a" stroke-width="1.6"/>`;
+    }
+    return '';
+  }
+
+  let uidN = 0;
+  // Retratos que olham para a direita; os demais olham para a esquerda.
+  const OLHA_DIREITA = ['D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06', 'D-07', 'D-08', 'D-09', 'D-10', 'D-11', 'D-12', 'D-13', 'D-14', 'D-15', 'D-16', 'D-18', 'D-19', 'D-20', 'I-04', 'I-14', 'I-15'];
+  // side: 'me' (lado esquerdo da mesa, olha para a direita), 'ai' (olha para a esquerda) ou '' (galeria, imagem original).
+  function art(card, side) {
+    if (COM_IMAGEM.includes(card.code)) {
+      const right = OLHA_DIREITA.includes(card.code);
+      const flip = (side === 'me' && !right) || (side === 'ai' && right);
+      return `<img src="imagens/${card.code}.webp" alt="Retrato de ${esc(card.name)}"${flip ? ' class="vira"' : ''}>`;
+    }
+    const r = rng(card.code + card.name);
+    const uid = 'a' + (++uidN);
+    const [s0, s1, s2] = card.trunfo ? ['#140c10', '#3a1414', '#8a2a1c'] : SKY[card.era];
+    const col = ERA_HEX[card.era];
+    let stars = '';
+    for (let i = 0; i < 26; i++) stars += `<circle cx="${f1(r() * 300)}" cy="${f1(r() * 90)}" r="${f1(0.3 + r() * 0.9)}" fill="#fff" opacity="${f1(0.2 + r() * 0.6)}"/>`;
+    const bx = 40 + r() * 220;
+    let orb = '';
+    if (card.kind === 'seleni' || card.kind === 'morvane') orb = `<circle cx="${f1(bx)}" cy="34" r="16" fill="#eef1f6" opacity=".85"/><circle cx="${f1(bx + 6)}" cy="30" r="14" fill="${s0}" opacity=".9"/>`;
+    else if (card.kind === 'dragao') orb = `<circle cx="${f1(bx)}" cy="128" r="46" fill="${s2}" opacity=".55"/>`;
+    else orb = `<circle cx="${f1(bx)}" cy="120" r="30" fill="${s2}" opacity=".45"/>`;
+
+    let far, near;
+    switch (card.kind) {
+      case 'seleni': far = ridge(r, 140, 30, 24, false); near = forest(r, 196, 30, 70); break;
+      case 'ferro': far = ridge(r, 120, 60, 22, true); near = ridge(r, 196, 40, 18, true); break;
+      case 'astreno': far = ridge(r, 150, 25, 30, false); near = city(r, 196); break;
+      case 'dragao': far = ridge(r, 150, 40, 26, true); near = ridge(r, 200, 30, 40, false); break;
+      default: far = dunes(r, 150); near = dunes(r, 196);
+    }
+    let sparks = '';
+    const ash = card.kind === 'cinza' || card.trunfo;
+    for (let i = 0; i < 16; i++) sparks += `<circle cx="${f1(r() * 300)}" cy="${f1(60 + r() * 130)}" r="${f1(0.6 + r() * 1.6)}" fill="${ash ? '#b9b3ad' : '#f3a64e'}" opacity="${f1(0.3 + r() * 0.6)}"/>`;
+
+    const glow = card.viva ? `<circle r="56" fill="url(#gl${uid})"/>` : card.trunfo ? `<circle r="56" fill="url(#gr${uid})"/>` : '';
+    const tilt = f1((r() - 0.5) * 10);
+    return `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustração de ${esc(card.name)}">
+      <defs>
+        <linearGradient id="sk${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s0}"/><stop offset=".62" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient>
+        <radialGradient id="gl${uid}"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".95"/><stop offset=".45" stop-color="#e9a24c" stop-opacity=".45"/><stop offset="1" stop-color="#e9a24c" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gr${uid}"><stop offset="0" stop-color="#e05a3a" stop-opacity=".6"/><stop offset="1" stop-color="#e05a3a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="300" height="200" fill="url(#sk${uid})"/>
+      ${stars}${orb}
+      <path d="${far}" fill="#0e141d" opacity=".45"/>
+      <path d="${near}" fill="#0b1018" opacity=".92"/>
+      ${sparks}
+      <g transform="translate(150,96) rotate(${tilt})">
+        ${glow}
+        <circle r="44" fill="rgba(10,14,20,.6)" stroke="${card.trunfo ? '#c2412f' : col}" stroke-width="1.6"/>
+        <circle r="39" fill="none" stroke="${card.trunfo ? '#c2412f' : col}" stroke-opacity=".35"/>
+        ${emblem(card.kind, col, uid)}
+      </g>
+    </svg>`;
+  }
+
+  const BACK = `<svg viewBox="-60 -60 120 120" aria-hidden="true">
+    <defs><radialGradient id="bk"><stop offset="0" stop-color="#ffcf7a"/><stop offset=".5" stop-color="#e9a24c" stop-opacity=".5"/><stop offset="1" stop-color="#e9a24c" stop-opacity="0"/></radialGradient></defs>
+    <circle r="58" fill="url(#bk)" opacity=".35"/>
+    ${Array.from({ length: 7 }, (_, i) => { const a = i / 7 * Math.PI * 2 - Math.PI / 2; return `<circle cx="${f1(Math.cos(a) * 40)}" cy="${f1(Math.sin(a) * 40)}" r="5" fill="#e9a24c"/>`; }).join('')}
+    <circle r="40" fill="none" stroke="#e9a24c" stroke-opacity=".5"/>
+    <path d="M0,-24 C10,-12 18,-2 13,10 C10,18 4,22 0,22 C-4,22 -10,18 -13,10 C-18,-2 -10,-12 0,-24Z" fill="#e9a24c"/>
+    <path d="M0,-8 C5,-2 8,3 6,8 C4,12 2,13 0,13 C-2,13 -4,12 -6,8 C-8,3 -5,-2 0,-8Z" fill="#ffd894"/>
+  </svg>`;
+
+  /* ---------- Partida ---------- */
+  /* ---------- Partida: contra o computador ou online ----------
+     S guarda a partida do ponto de vista de quem a controla: "me" é este aparelho (ou o anfitrião da sala)
+     e "ai" é o oponente (o computador ou o amigo que entrou na sala).
+     view(p) monta o que cada jogador pode ver; o amigo recebe só a view dele, nunca as cartas escondidas. */
+  let S = null;
+  let aiTimer = null;
+  let CUR = null; // view que está na tela
+  const NET = { mode: 'local', role: null, peer: null, conn: null, code: '', era: 'all', names: { me: '', ai: '' }, score: { me: 0, ai: 0 }, V: null, playing: false, ended: '', lastSeen: 0, hb: null, joinTimer: null };
+  const isOnline = () => NET.mode === 'online';
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  /* Tempos da rodada: 10 s para escolher o atributo e 3 s antes de liberar "Próxima rodada".
+     O anfitrião (ou o próprio aparelho, contra o computador) é quem decide quando o tempo acaba. */
+  const TEMPO_ESCOLHA = 10000, TEMPO_PROXIMA = 3000, TEMPO_DISTRIBUIR = 1900;
+  let chooseTimer = null;
+  const TM = { key: '', deadline: 0, lockUntil: 0, tick: null, unlock: null };
+  function armChooseTimer() {
+    clearTimeout(chooseTimer); S.deadline = 0;
+    if (S.phase !== 'choose' || (!isOnline() && S.turn !== 'me')) return;
+    const extra = S.round === 1 ? TEMPO_DISTRIBUIR : 0; // na 1ª rodada, conta só depois da distribuição
+    S.deadline = Date.now() + TEMPO_ESCOLHA + extra;
+    chooseTimer = setTimeout(timeUp, TEMPO_ESCOLHA + extra + 150);
+  }
+  function timeUp() {
+    if (!S || S.phase !== 'choose') return;
+    // contra o computador, não escolhe por você enquanto a mesa não estiver na tela: o tempo recomeça
+    if (!isOnline() && ($('view-jogo').hidden || document.hidden)) { armChooseTimer(); render(); return; }
+    resolve(ATTRS[Math.floor(Math.random() * ATTRS.length)].k, true);
+  }
+
+  function newGame(era) {
+    clearTimeout(aiTimer); clearTimeout(chooseTimer);
+    era = era ?? $('era').value;
+    const pool = shuffle(CARDS.filter(c => era === 'all' || String(c.era) === era).map(c => c.code));
+    const half = Math.floor(pool.length / 2); // com número ímpar, o oponente fica com uma carta a mais
+    S = { era, me: pool.slice(0, half), ai: pool.slice(half), pot: [], turn: isOnline() ? (Math.random() < 0.5 ? 'me' : 'ai') : 'me', phase: 'choose', round: 0, cMe: null, cAi: null, attr: null, result: null, ev: null, log: [], rematch: { me: false, ai: false }, counted: false, gid: Date.now() % 1e9 };
+    startRound();
+  }
+
+  function startRound() {
+    if (S.me.length === 0 || S.ai.length === 0) {
+      S.phase = 'over'; S.cMe = S.cAi = null; S.ev = { type: 'over' };
+      if (isOnline() && !S.counted) {
+        if (S.me.length && !S.ai.length) NET.score.me++;
+        else if (S.ai.length && !S.me.length) NET.score.ai++;
+        S.counted = true;
+      }
+      render(); return;
+    }
+    S.round++;
+    S.cMe = S.me.shift(); S.cAi = S.ai.shift();
+    S.phase = 'choose'; S.attr = null; S.result = null; S.ev = { type: 'choose' };
+    armChooseTimer();
+    render();
+    if (!isOnline() && S.turn === 'ai') aiTimer = setTimeout(() => { if (S && !isOnline()) resolve(aiPick(byCode[S.cAi])); }, 1100);
+  }
+
+  function aiPick(card) {
+    const ranked = ATTRS.map(a => ({ k: a.k, v: a.low ? 100 - card[a.k] : card[a.k] })).sort((a, b) => b.v - a.v);
+    return Math.random() < 0.2 ? ranked[1].k : ranked[0].k;
+  }
+
+  function duel(a, b, k) {
+    if (a.trunfo && b.trunfo) {
+      // Morvane contra Solmar: os dois trunfos se enfrentam pelo atributo escolhido
+      const lowT = ATTRS.find(x => x.k === k).low;
+      return { r: Math.sign(lowT ? b[k] - a[k] : a[k] - b[k]), why: 'duplo' };
+    }
+    if (a.trunfo || b.trunfo) {
+      const sign = a.trunfo ? 1 : -1, other = a.trunfo ? b : a;
+      if (other.viva && (a.trunfo ? a : b).code === 'D-01') return { r: -sign, why: 'viva' }; // a Brasa Viva só queima Morvane
+      return { r: sign, why: 'trunfo' };
+    }
+    const low = ATTRS.find(x => x.k === k).low;
+    return { r: Math.sign(low ? b[k] - a[k] : a[k] - b[k]), why: 'attr' };
+  }
+
+  function resolve(k, auto) {
+    if (!S || S.phase !== 'choose') return;
+    clearTimeout(chooseTimer); S.deadline = 0;
+    const me = byCode[S.cMe], ai = byCode[S.cAi];
+    const { r, why } = duel(me, ai, k);
+    const chooser = S.turn;
+    const n = 2 + S.pot.length;
+    S.attr = k; S.phase = 'reveal';
+    if (r > 0) { S.result = 'win'; S.me.push(S.cMe, S.cAi, ...S.pot); S.pot = []; S.turn = 'me'; }
+    else if (r < 0) { S.result = 'lose'; S.ai.push(S.cAi, S.cMe, ...S.pot); S.pot = []; S.turn = 'ai'; }
+    else { S.result = 'tie'; S.pot.push(S.cMe, S.cAi); }
+    S.ev = { type: 'reveal', k, why, r, n, chooser, auto: !!auto };
+    const an = ATTRS.find(x => x.k === k);
+    S.log.unshift({ n: S.round, a: an.n, me: me.name, mv: me[k], ai: ai.name, av: ai[k], r: S.result, why, c: n, auto: !!auto });
+    if (S.log.length > 40) S.log.length = 40;
+    render();
+    $('next').focus({ preventScroll: true });
+    if (window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches) $('slot-ai').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  const INV = { win: 'lose', lose: 'win', tie: 'tie' };
+  const forjaTxt = t => `<span class="brasa-txt">${esc(t)}</span>`;
+  function view(p) {
+    const self = p === 'me', other = self ? 'ai' : 'me';
+    const mine = S[p], theirs = S[other];
+    const inHand = S.phase === 'choose' ? 1 : 0;
+    const ev = S.ev && { ...S.ev };
+    if (ev && ev.r !== undefined && !self) ev.r = -ev.r;
+    if (ev && ev.chooser) ev.chooser = ev.chooser === p ? 'me' : 'op';
+    return {
+      gid: S.gid, phase: S.phase, round: S.round, era: S.era, myTurn: S.turn === p,
+      nMe: mine.length + inHand, nOp: theirs.length + inHand, pot: S.pot.length,
+      cMe: self ? S.cMe : S.cAi, cOp: S.phase === 'reveal' ? (self ? S.cAi : S.cMe) : null,
+      attr: S.attr, result: S.result ? (self ? S.result : INV[S.result]) : null, ev,
+      log: self ? S.log : S.log.map(e => ({ ...e, me: e.ai, mv: e.av, ai: e.me, av: e.mv, r: INV[e.r] })),
+      winner: S.phase === 'over' ? (mine.length && !theirs.length ? 'me' : theirs.length && !mine.length ? 'op' : null) : null,
+      online: isOnline(), names: { me: NET.names[p], op: NET.names[other] }, score: { me: NET.score[p], op: NET.score[other] },
+      rematch: { me: S.rematch[p], op: S.rematch[other] }, ended: NET.ended,
+      chooseMs: S.phase === 'choose' && S.deadline ? Math.max(0, S.deadline - Date.now()) : 0
+    };
+  }
+
+  function textOf(V) {
+    const Op = V.online ? esc(V.names.op) : 'O oponente', op = V.online ? esc(V.names.op) : 'o oponente';
+    if (V.ended) return V.ended;
+    const ev = V.ev || {};
+    if (ev.type === 'choose') return V.myTurn ? 'Sua vez. Escolha o atributo da sua carta.' : `${Op} está escolhendo um atributo…`;
+    if (ev.type === 'over') {
+      if (V.winner === 'me') return '<strong class="w">Você venceu.</strong> Todas as cartas de Ysmera estão com você.';
+      if (V.winner === 'op') return `<strong class="l">${Op} venceu.</strong> Suas cartas acabaram.`;
+      return 'As duas pilhas acabaram num empate. A partida termina sem vencedor.';
+    }
+    if (ev.type === 'reveal') {
+      const me = byCode[V.cMe], ai = byCode[V.cOp], an = ATTRS.find(x => x.k === ev.k);
+      const who = ev.auto ? `<strong>Tempo esgotado.</strong> Por ${ev.chooser === 'me' ? 'você' : Op}, o jogo escolheu` : ev.chooser === 'me' ? 'Você escolheu' : `${Op} escolheu`;
+      let line = `${who} <strong>${an.n}</strong>${an.low ? ' (menor vence)' : ''}: ${esc(me.name)} ${me[ev.k]} × ${ai[ev.k]} ${esc(ai.name)}.`;
+      if (ev.why === 'trunfo') line = `<strong>${esc(ev.r > 0 ? me.name : ai.name)}</strong> é trunfo e vence qualquer atributo.`;
+      if (ev.why === 'duplo') line = `Os dois trunfos se enfrentam! ${line}`;
+      if (ev.why === 'viva') line = `A Brasa Viva de <strong>${esc(ev.r > 0 ? me.name : ai.name)}</strong> queima <strong>${esc(ev.r > 0 ? ai.name : me.name)}</strong>.`;
+      if (ev.r > 0) return `${line} <strong class="w">Você leva ${ev.n} cartas.</strong>`;
+      if (ev.r < 0) return `${line} <strong class="l">${Op} leva ${ev.n} cartas.</strong>`;
+      return `${line} <strong class="t">Empate.</strong> As cartas vão para o monte.`;
+    }
+    return '';
+  }
+
+  function cardHTML(card, self, interactive, gallery) {
+    const rows = ATTRS.map(a => {
+      const chosen = !gallery && CUR && CUR.attr === a.k && CUR.phase === 'reveal';
+      const res = chosen ? (self ? CUR.result : INV[CUR.result]) : '';
+      const cls = 'attr' + (chosen ? ' chosen ' + res : '');
+      const inner = `<span class="lbl">${a.n}${a.low ? ' <small>menor vence</small>' : ''}</span><span class="val">${card[a.k]}</span><span class="bar"><i style="width:${Math.min(card[a.k], 100)}%"></i></span>`;
+      return interactive
+        ? `<li><button type="button" class="${cls}" data-k="${a.k}" aria-label="${a.n}: ${card[a.k]}">${inner}</button></li>`
+        : `<li><div class="${cls}">${inner}</div></li>`;
+    }).join('');
+    const badge = card.trunfo ? '<span class="badge trunfo">Trunfo</span>' : card.viva ? '<span class="badge viva">Brasa Viva</span>' : card.era === 0 ? '<span class="badge prim">Primordial</span>' : '';
+    return `<article class="face${card.trunfo ? ' trunfo' : ''}${card.viva ? ' viva' : ''}${card.side ? ' lado-' + card.side : ''}" data-era="${card.era}" aria-label="Carta ${esc(card.name)}">
+      <div class="art">${art(card, gallery ? '' : (self ? 'me' : 'ai'))}<span class="code">${card.code}</span>${badge}</div>
+      <div class="ident">
+        <h3 class="name">${esc(card.name)}</h3>
+        <p class="epithet">${esc(card.title)}</p>
+        <div class="meta"><span>${esc(card.people)}</span><span>${ERAS[card.era]}</span></div>
+      </div>
+      <ul class="attrs">${rows}</ul>
+    </article>`;
+  }
+
+  let logShown = -1;
+  function renderLog(V) {
+    const log = V.log || [];
+    const op = V.online ? esc(V.names.op) : 'o oponente';
+    const html = log.length ? log.map((e, i) => {
+      const vs = e.why === 'attr' ? `${esc(e.me)} ${e.mv} × ${e.av} ${esc(e.ai)}` : `${esc(e.me)} × ${esc(e.ai)}`;
+      const how = (e.auto ? 'Tempo esgotado, ' : '') + (e.why === 'trunfo' ? 'Trunfo' : e.why === 'viva' ? 'Brasa Viva' : e.why === 'duplo' ? 'Trunfo contra trunfo: ' + esc(e.a) : esc(e.a));
+      const res = e.r === 'tie' ? 'empate, cartas no monte' : `${e.r === 'win' ? 'você levou' : op + ' levou'} ${e.c} cartas`;
+      return `<li class="${e.r}${i === 0 && log.length > logShown && logShown >= 0 ? ' new' : ''}"><span class="rn">${e.n}</span><span class="vs">${vs}</span><span class="res">${how}: <b>${res}</b></span></li>`;
+    }).join('') : '<li class="empty">As rodadas aparecem aqui conforme você joga.</li>';
+    $('log').innerHTML = html; $('log-m').innerHTML = html; $('log-d').innerHTML = html;
+    logShown = log.length;
+  }
+
+  function render() {
+    requestAnimationFrame(medirMesa);
+    const V = NET.role === 'guest' ? NET.V : (S ? view('me') : null);
+    if (NET.role === 'host' && NET.conn && NET.conn.open && S) send({ t: 'state', v: view('ai') });
+    if (!V) return;
+    CUR = V;
+    renderLog(V);
+    const total = V.nMe + V.nOp + V.pot || 1;
+    $('cnt-me').textContent = V.nMe; $('cnt-ai').textContent = V.nOp;
+    $('lbl-me').textContent = V.online ? `${V.names.me} (você)` : 'Você';
+    $('lbl-ai').textContent = V.online ? V.names.op : 'Oponente';
+    $('placar').hidden = !V.online;
+    if (V.online) $('placar').innerHTML = `<span>${esc(V.names.me)}</span> <b>${V.score.me} × ${V.score.op}</b> <span>${esc(V.names.op)}</span>`;
+    $('bar-me').style.width = (V.nMe / total * 100) + '%';
+    $('bar-pot').style.width = (V.pot / total * 100) + '%';
+    $('bar-them').style.width = (V.nOp / total * 100) + '%';
+    $('round').textContent = V.ended ? 'Partida encerrada' : V.phase === 'over' ? `Fim da partida, ${V.round} rodadas` : `Rodada ${V.round}`;
+    $('msg').innerHTML = textOf(V);
+    $('pot').textContent = V.pot && !V.ended ? `Monte do empate: ${V.pot} cartas` : '';
+    const next = $('next'), Op = V.online ? V.names.op : '';
+    next.disabled = false;
+    if (V.ended) { next.hidden = false; next.innerHTML = forjaTxt('Voltar para as salas'); }
+    else if (V.phase === 'reveal') {
+      next.hidden = false;
+      if (!V.online || V.myTurn) next.innerHTML = forjaTxt('Próxima rodada');
+      else { next.innerHTML = forjaTxt(`Aguardando ${Op}…`); next.disabled = true; }
+    } else if (V.phase === 'over') {
+      next.hidden = false;
+      if (!V.online) next.innerHTML = forjaTxt('Jogar de novo');
+      else if (V.rematch.me) { next.innerHTML = forjaTxt(`Aguardando ${Op} aceitar…`); next.disabled = true; }
+      else next.innerHTML = forjaTxt(V.rematch.op ? `${Op} quer revanche. Aceitar` : 'Revanche');
+    } else next.hidden = true;
+    timers(V);
+    if (V.ended || V.phase === 'over') {
+      const end = V.ended ? 'Partida encerrada' : null;
+      $('slot-me').innerHTML = `<div class="empty">${end || (V.nMe ? V.nMe + ' cartas na sua pilha' : 'Sem cartas')}</div>`;
+      $('slot-ai').innerHTML = `<div class="empty">${end || (V.nOp ? V.nOp + ' cartas na pilha ' + (V.online ? 'de ' + esc(Op) : 'do oponente') : 'Sem cartas')}</div>`;
+      return;
+    }
+    const canPick = V.phase === 'choose' && V.myTurn;
+    $('slot-me').innerHTML = `<div class="flipper">${cardHTML(byCode[V.cMe], true, true)}</div>`;
+    $('slot-me').querySelectorAll('button.attr').forEach(b => { b.disabled = !canPick; });
+    // carta do oponente: enquanto está virada, a frente usa a sua própria carta só para dar o tamanho (fica escondida)
+    const opCard = byCode[V.cOp || V.cMe];
+    $('slot-ai').innerHTML = `<div class="flipper down">${cardHTML(opCard, false, false)}<div class="back" aria-label="Carta do oponente virada">${BACK}</div></div>`;
+    if (V.phase === 'reveal') {
+      const f = $('slot-ai').querySelector('.flipper');
+      requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('down')));
+    }
+  }
+
+  /* Distribuição: um monte de cartas viradas no centro da mesa, e as cartas voam alternando para você e para o oponente */
+  function distribuir(V) {
+    const table = document.querySelector('.table');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || $('view-jogo').hidden || $('mesa').hidden || !table.getClientRects().length) return;
+    table.classList.add('dealing');
+    clearTimeout(distribuir.fim);
+    requestAnimationFrame(() => {
+      table.querySelector('.deal-layer')?.remove();
+      const tr = table.getBoundingClientRect();
+      const a = $('slot-me').getBoundingClientRect(), b = $('slot-ai').getBoundingClientRect();
+      const cw = Math.max(46, Math.min(78, tr.width * 0.075)), ch = cw * 1.4;
+      const layer = document.createElement('div'); layer.className = 'deal-layer';
+      layer.style.setProperty('--cw', cw + 'px');
+      const sx = tr.width / 2 - cw / 2, sy = Math.min(a.top + Math.min(a.height, 420) / 2, tr.top + tr.height / 2) - tr.top - ch / 2;
+      const alvo = r => ({ x: r.left - tr.left + r.width / 2 - cw / 2 - sx, y: r.top - tr.top + Math.min(r.height, 420) / 2 - ch / 2 - sy });
+      const pm = alvo(a), po = alvo(b);
+      // monte no centro
+      const monte = document.createElement('div'); monte.className = 'deal-monte';
+      monte.style.left = sx + 'px'; monte.style.top = sy + 'px';
+      monte.innerHTML = [0, 1, 2].map(i => `<div class="deal-card" style="transform: translate(${i * 2}px, ${-i * 2}px)">${BACK}</div>`).join('');
+      layer.appendChild(monte);
+      table.appendChild(layer);
+      const N = 14, gap = 85, dur = 480;
+      for (let i = 0; i < N; i++) {
+        const c = document.createElement('div'); c.className = 'deal-card voa'; c.innerHTML = BACK;
+        c.style.left = sx + 'px'; c.style.top = sy + 'px';
+        layer.appendChild(c);
+        const p = i % 2 === 0 ? pm : po, giro = (i % 2 === 0 ? -1 : 1) * (8 + Math.random() * 10);
+        c.animate([
+          { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 0 },
+          { opacity: 1, offset: 0.12 },
+          { transform: `translate(${p.x * 0.55}px, ${p.y * 0.55 - 26}px) rotate(${giro / 2}deg) scale(1.08)`, offset: 0.55 },
+          { transform: `translate(${p.x}px, ${p.y}px) rotate(${giro}deg) scale(1.15)`, opacity: 1, offset: 0.92 },
+          { transform: `translate(${p.x}px, ${p.y}px) rotate(${giro}deg) scale(1.15)`, opacity: 0 }
+        ], { duration: dur, delay: 120 + i * gap, easing: 'cubic-bezier(.25,.7,.3,1)', fill: 'both' });
+      }
+      monte.animate([{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 120 + N * gap + 120, fill: 'forwards' });
+      distribuir.fim = setTimeout(() => { layer.remove(); table.classList.remove('dealing'); }, 120 + (N - 1) * gap + dur + 60);
+    });
+  }
+
+  function timers(V) {
+    const key = V.ended ? 'fim' : V.gid + ':' + V.round + ':' + V.phase;
+    if (key !== TM.key) {
+      TM.key = key; clearTimeout(TM.unlock);
+      TM.deadline = 0; TM.lockUntil = 0;
+      if (!V.ended && V.phase === 'choose' && V.round === 1) distribuir(V);
+      if (!V.ended && V.phase === 'choose') {
+        const ms = NET.role === 'guest' ? V.chooseMs : (S && S.deadline ? S.deadline - Date.now() : 0);
+        if (ms > 0) TM.deadline = Date.now() + ms;
+      }
+      if (!V.ended && V.phase === 'reveal') {
+        TM.lockUntil = Date.now() + TEMPO_PROXIMA;
+        $('next').style.setProperty('--trava', TEMPO_PROXIMA + 'ms');
+        TM.unlock = setTimeout(() => { if (CUR) render(); }, TEMPO_PROXIMA + 30);
+      }
+    }
+    // botão "Próxima rodada" travado e quase apagado nos primeiros 3 segundos
+    const next = $('next');
+    const travado = !V.ended && V.phase === 'reveal' && (!V.online || V.myTurn) && Date.now() < TM.lockUntil;
+    next.classList.toggle('travado', travado);
+    if (travado) next.disabled = true;
+    // cronômetro no lugar do botão enquanto alguém escolhe
+    const crono = $('crono');
+    const show = !V.ended && V.phase === 'choose' && TM.deadline > 0;
+    crono.hidden = !show;
+    clearInterval(TM.tick);
+    if (!show) return;
+    const quem = V.myTurn ? 'Você tem' : (V.online ? esc(V.names.op) : 'O oponente') + ' tem';
+    const step = () => {
+      const left = Math.max(0, TM.deadline - Date.now());
+      const sec = Math.min(TEMPO_ESCOLHA / 1000, Math.ceil(left / 1000));
+      $('crono-txt').innerHTML = left > 0 ? `${quem} <b class="brasa-txt">${sec}</b> <small>s</small>` : '<b class="brasa-txt">Tempo esgotado</b>';
+      $('crono-bar').style.width = Math.min(100, left / TEMPO_ESCOLHA * 100) + '%';
+      crono.classList.toggle('pouco', left <= 3000);
+      if (left <= 0) {
+        clearInterval(TM.tick);
+        if (V.myTurn) $('slot-me').querySelectorAll('button.attr').forEach(b => { b.disabled = true; });
+      }
+    };
+    step(); TM.tick = setInterval(step, 200);
+  }
+
+  $('slot-me').addEventListener('click', e => {
+    const b = e.target.closest('button.attr');
+    if (!b || b.disabled || !CUR || CUR.phase !== 'choose' || !CUR.myTurn) return;
+    if (NET.role === 'guest') { send({ t: 'pick', k: b.dataset.k }); $('slot-me').querySelectorAll('button.attr').forEach(x => { x.disabled = true; }); }
+    else resolve(b.dataset.k);
+  });
+  $('next').addEventListener('click', () => {
+    if (!CUR) return;
+    if (CUR.ended) { leaveOnline(); return; }
+    if (CUR.phase === 'reveal' && Date.now() < TM.lockUntil) return;
+    if (!isOnline()) { if (S.phase === 'over') newGame(); else startRound(); return; }
+    if (CUR.phase === 'reveal' && CUR.myTurn) { if (NET.role === 'guest') send({ t: 'next' }); else startRound(); }
+    else if (CUR.phase === 'over' && !CUR.rematch.me) {
+      if (NET.role === 'guest') { send({ t: 'rematch' }); $('next').disabled = true; }
+      else { S.rematch.me = true; checkRematch(); }
+    }
+  });
+  $('new').addEventListener('click', () => newGame());
+  $('era').addEventListener('change', () => newGame());
+
+  /* Histórico em janela (celular deitado) */
+  $('ver-hist').addEventListener('click', () => { const d = $('hist-d'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
+  $('fechar-hist').addEventListener('click', () => { const d = $('hist-d'); if (d.close) d.close(); else d.removeAttribute('open'); });
+
+  /* Tela cheia e aviso para girar o celular */
+  const canFull = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+  document.querySelectorAll('.tela-cheia').forEach(b => {
+    b.hidden = !canFull;
+    b.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+        await document.documentElement.requestFullscreen();
+        await screen.orientation?.lock?.('landscape');
+      } catch (err) {}
+    });
+  });
+  try { if (localStorage.getItem('ysmera-gire') === '1') $('gire').hidden = true; } catch (err) {}
+  function medirMesa() { if ($('mesa').hidden) return; const t = $('mesa').getBoundingClientRect().top + window.scrollY; document.documentElement.style.setProperty('--mesa-top', Math.round(t) + 'px'); }
+  window.addEventListener('resize', medirMesa);
+  document.addEventListener('fullscreenchange', () => requestAnimationFrame(medirMesa));
+  if (window.ResizeObserver) new ResizeObserver(medirMesa).observe(document.querySelector('header'));
+  requestAnimationFrame(medirMesa);
+  $('gire-x').addEventListener('click', () => { $('gire').hidden = true; try { localStorage.setItem('ysmera-gire', '1'); } catch (err) {} });
+
+  /* ---------- Online: salas por código ----------
+     Quem cria a sala é o anfitrião: o aparelho dele embaralha, decide as rodadas e manda a cada jogada o que o amigo pode ver.
+     A conexão é direta entre os dois navegadores (WebRTC). O PeerJS só apresenta um ao outro no começo. */
+  const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  const PREFIX = 'brasas-ysmera-demo-v1-';
+  const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const genCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
+  const lobbyMsg = (t, bad) => { const m = $('lobby-msg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); };
+  function loadPeer() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((ok, bad) => {
+      const s = document.createElement('script'); s.src = PEER_JS; s.async = true;
+      s.onload = () => (window.Peer ? ok() : bad(new Error('peer'))); s.onerror = () => bad(new Error('peer'));
+      document.head.appendChild(s);
+    });
+  }
+  function send(m) { try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (err) {} }
+  function myName() {
+    const n = $('nome').value.trim().replace(/\s+/g, ' ').slice(0, 16);
+    if (!n) { lobbyMsg('Digite seu nome. Ele aparece no placar.', true); $('nome').focus(); return ''; }
+    try { localStorage.setItem('ysmera-nome', n); } catch (err) {}
+    return n;
+  }
+  function netError(e) {
+    const t = e && e.type;
+    if (t === 'peer-unavailable') return `Não encontrei a sala ${NET.code}. Confira o código ou peça um link novo.`;
+    if (t === 'browser-incompatible') return 'Este navegador não permite jogar online. Tente pelo Chrome, Edge, Firefox ou Safari atualizado.';
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') return 'Não consegui falar com o serviço de salas. Confira sua internet e tente de novo.';
+    return 'Não consegui conectar. Tente de novo em instantes.';
+  }
+  function setLobby(stage) {
+    // stage: 'form' (criar ou entrar), 'wait' (sala criada, esperando o amigo), 'busy' (conectando)
+    $('lobby-form').hidden = stage !== 'form';
+    $('espera').hidden = stage !== 'wait';
+    $('criar').disabled = $('entrar').disabled = stage === 'busy';
+    if (stage === 'busy') $('lobby-form').hidden = false;
+  }
+  function showOnlineUI() {
+    const playing = isOnline() && NET.playing;
+    $('lobby').hidden = !isOnline() || playing;
+    $('mesa').hidden = isOnline() && !playing;
+    $('era-wrap').hidden = $('new').hidden = isOnline();
+    document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === NET.mode)));
+    requestAnimationFrame(medirMesa);
+  }
+  function teardown() {
+    clearInterval(NET.hb); clearTimeout(NET.joinTimer); clearTimeout(aiTimer); clearTimeout(chooseTimer); clearInterval(TM.tick); TM.key = '';
+    try { NET.conn && NET.conn.close(); } catch (err) {}
+    try { NET.peer && NET.peer.destroy(); } catch (err) {}
+    Object.assign(NET, { role: null, peer: null, conn: null, V: null, playing: false, ended: '', hb: null, joinTimer: null });
+  }
+  function setMode(mode) {
+    if (mode === NET.mode) return;
+    if (NET.conn) send({ t: 'bye' });
+    teardown();
+    NET.mode = mode;
+    if (mode === 'local') {
+      if (/^#sala-/i.test(location.hash)) history.replaceState(null, '', '#jogar');
+      CUR = null; newGame();
+    } else { S = null; CUR = null; setLobby('form'); lobbyMsg(''); }
+    showOnlineUI();
+  }
+  document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
+
+  function startHeartbeat() {
+    NET.lastSeen = Date.now();
+    clearInterval(NET.hb);
+    NET.hb = setInterval(() => {
+      send({ t: 'ping' });
+      if (Date.now() - NET.lastSeen > 9000) peerLeft();
+    }, 2500);
+  }
+  function bindConn(c) {
+    NET.conn = c;
+    c.on('open', () => {
+      clearTimeout(NET.joinTimer);
+      startHeartbeat();
+      if (NET.role === 'guest') { send({ t: 'hello', name: NET.names.me }); lobbyMsg('Conectado. Começando a partida…'); }
+    });
+    c.on('data', onData);
+    c.on('close', peerLeft);
+    c.on('error', peerLeft);
+  }
+  function onData(m) {
+    if (!m || typeof m !== 'object') return;
+    NET.lastSeen = Date.now();
+    if (m.t === 'ping') return;
+    if (m.t === 'bye') { peerLeft(); return; }
+    if (NET.role === 'host') {
+      if (m.t === 'hello' && !NET.playing) {
+        NET.names = { me: NET.names.me, ai: String(m.name || 'Amigo').slice(0, 16) };
+        NET.score = { me: 0, ai: 0 }; NET.playing = true; NET.ended = '';
+        showOnlineUI(); newGame(NET.era);
+      } else if (!S) return;
+      else if (m.t === 'pick' && S.phase === 'choose' && S.turn === 'ai' && ATTRS.some(a => a.k === m.k)) resolve(m.k);
+      else if (m.t === 'next' && S.phase === 'reveal' && S.turn === 'ai') startRound();
+      else if (m.t === 'rematch' && S.phase === 'over') { S.rematch.ai = true; checkRematch(); }
+    } else {
+      if (m.t === 'state') {
+        NET.V = m.v; NET.names = { me: m.v.names.me, ai: m.v.names.op };
+        if (!NET.playing) { NET.playing = true; showOnlineUI(); }
+        render();
+      } else if (m.t === 'full') { lobbyMsg('Essa sala já está com dois jogadores. Peça para seu amigo criar outra.', true); teardown(); setLobby('form'); }
+    }
+  }
+  function checkRematch() { if (S.rematch.me && S.rematch.ai) newGame(NET.era); else render(); }
+  function peerLeft() {
+    if (!isOnline() || NET.ended) return;
+    if (!NET.playing) { // ainda na sala de espera
+      if (NET.role === 'guest') { teardown(); setLobby('form'); lobbyMsg('A conexão com a sala caiu. Tente entrar de novo.', true); }
+      return;
+    }
+    const op = esc(NET.names.ai || 'Seu amigo');
+    const over = CUR && CUR.phase === 'over';
+    NET.ended = over ? `<strong>${op}</strong> saiu da sala.` : `<strong>${op}</strong> saiu da partida. Ela foi encerrada e não conta para o placar.`;
+    clearTimeout(chooseTimer); clearInterval(TM.tick);
+    clearInterval(NET.hb);
+    try { NET.conn && NET.conn.close(); } catch (err) {}
+    NET.conn = null;
+    if (CUR) { CUR = { ...CUR, ended: NET.ended }; if (NET.role === 'guest') NET.V = CUR; }
+    render();
+  }
+  function leaveOnline() {
+    if (NET.conn) send({ t: 'bye' });
+    teardown(); S = null; CUR = null;
+    if (/^#sala-/i.test(location.hash)) history.replaceState(null, '', '#jogar');
+    setLobby('form'); lobbyMsg(''); showOnlineUI();
+  }
+
+  async function createRoom() {
+    const name = myName(); if (!name) return;
+    NET.names = { me: name, ai: '' }; NET.era = $('sala-era').value; NET.role = 'host';
+    setLobby('busy'); lobbyMsg('Criando a sala…');
+    try { await loadPeer(); } catch (err) { setLobby('form'); lobbyMsg('Não consegui carregar o modo online. Confira sua internet e tente de novo.', true); return; }
+    const tryOpen = (attempt) => {
+      NET.code = genCode();
+      const peer = new window.Peer(PREFIX + NET.code);
+      NET.peer = peer;
+      peer.on('open', () => {
+        const link = location.origin + location.pathname + '#sala-' + NET.code;
+        $('codigo-sala').textContent = NET.code; $('link-sala').textContent = link; $('link-sala').href = link;
+        $('espera-baralho').textContent = $('sala-era').selectedOptions[0].textContent;
+        setLobby('wait'); lobbyMsg('');
+      });
+      peer.on('connection', c => {
+        if (NET.conn) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 400); }); return; }
+        bindConn(c);
+      });
+      peer.on('error', e => {
+        if (e.type === 'unavailable-id' && attempt < 4) { peer.destroy(); tryOpen(attempt + 1); return; }
+        if (NET.playing) return;
+        teardown(); NET.role = null; setLobby('form'); lobbyMsg(netError(e), true);
+      });
+    };
+    tryOpen(0);
+  }
+  async function joinRoom() {
+    const name = myName(); if (!name) return;
+    const code = $('codigo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 4) { lobbyMsg('O código da sala tem 4 letras ou números.', true); $('codigo').focus(); return; }
+    NET.names = { me: name, ai: '' }; NET.code = code; NET.role = 'guest';
+    setLobby('busy'); lobbyMsg(`Procurando a sala ${code}…`);
+    try { await loadPeer(); } catch (err) { setLobby('form'); lobbyMsg('Não consegui carregar o modo online. Confira sua internet e tente de novo.', true); return; }
+    const peer = new window.Peer();
+    NET.peer = peer;
+    peer.on('open', () => {
+      bindConn(peer.connect(PREFIX + code, { reliable: true }));
+      NET.joinTimer = setTimeout(() => {
+        if (NET.playing) return;
+        teardown(); setLobby('form'); lobbyMsg(`Não consegui conectar na sala ${code}. Confira o código. Se estiver certo, a rede de um de vocês pode estar bloqueando a conexão direta.`, true);
+      }, 15000);
+    });
+    peer.on('error', e => { if (NET.playing) { peerLeft(); return; } teardown(); setLobby('form'); lobbyMsg(netError(e), true); });
+  }
+  $('criar').addEventListener('click', createRoom);
+  $('entrar').addEventListener('click', joinRoom);
+  $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+  $('cancelar').addEventListener('click', leaveOnline);
+  $('copiar').addEventListener('click', async () => {
+    const link = $('link-sala').href;
+    try { await navigator.clipboard.writeText(link); $('copiar').textContent = 'Link copiado'; }
+    catch (err) { const r = document.createRange(); r.selectNodeContents($('link-sala')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copiar').textContent = 'Selecionei o link: copie com Ctrl+C'; }
+    setTimeout(() => { $('copiar').textContent = 'Copiar link da sala'; }, 2500);
+  });
+  window.addEventListener('pagehide', () => { if (NET.conn) send({ t: 'bye' }); });
+  $('sala-era').innerHTML = $('era').innerHTML;
+  try { $('nome').value = localStorage.getItem('ysmera-nome') || ''; } catch (err) {}
+
+  /* ---------- Galeria de cartas ---------- */
+  let galleryEra = null;
+  function buildGallery(era) {
+    if (galleryEra === era) return;
+    galleryEra = era;
+    $('gallery').innerHTML = CARDS.filter(c => era === 'all' || String(c.era) === era).map(c => cardHTML(c, false, false, true)).join('');
+    $('chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.era === era)));
+  }
+  $('chips').addEventListener('click', e => { const b = e.target.closest('button[data-era]'); if (b) buildGallery(b.dataset.era); });
+
+  /* ---------- História (texto de livro) ---------- */
+  const BOOK = [
+    { k: 'Prólogo', t: 'O fogo do mundo', p: [
+      "Antes dos reis, antes das cidades e antes que alguém pensasse em contar os anos, Ysmera pertencia aos dragões. Eles dormiam nas montanhas de ferro, caçavam nas planícies de sal e cruzavam o céu em bandos tão grandes que, por um instante, escondiam o sol.",
+      "Acima de todos estava Vaelith, a maior das filhas de Ignaroth. Dizem que suas escamas tinham a cor do âmbar ao entardecer e que, quando ela respirava fundo, dava para ver o brilho do fogo através do peito. Aquele fogo não era só dela. Era o calor que aquecia a terra, derretia a neve na primavera e fazia o trigo crescer. Enquanto Vaelith vivesse, Ysmera não esfriaria.",
+      "Nas florestas sob a lua de prata viviam os Seléni. Vivem milhares de anos, mais do que qualquer outro povo que caminha sobre duas pernas, mas não para sempre. Um dia, a chama de cada Seléni começa a enfraquecer, devagar, como uma vela que chega ao fim. Eles chamam isso de Esmaecer, e a maioria o aceita como se aceita o inverno.",
+      "Nas matas mais velhas, onde nem os Seléni entravam, viviam os Arbóreos, gigantes de casca e raiz que dormiam de pé por séculos e só acordavam quando alguma coisa ameaçava suas árvores. E nos picos de pedra, acima das nuvens, os hipogrifos faziam ninho: metade águia, metade cavalo, orgulhosos demais para servir a quem quer que fosse.",
+      "Um dos Seléni não aceitou. Esta é a história dele e de tudo o que custou detê-lo. Quem a escreve sou eu, Daerys Valcor, que estive lá."
+    ] },
+    { k: 'Capítulo 1', t: 'O mestre e o aprendiz', p: [
+      "Na Lua Alta, a cidade-floresta dos Seléni, ninguém entendia o fogo como o príncipe Morvane. Ele acendia uma chama na palma da mão e a mantinha acesa por uma noite inteira apenas com a vontade. Os mais velhos o chamavam de gênio. Os mais jovens queriam ser como ele.",
+      "Entre esses jovens estava Aerion Talvesh, um aprendiz de cabelos claros que seguia o mestre por toda parte. Lembro de uma noite em que os dois estavam no salão das raízes, e Morvane segurava uma pequena chama dourada entre os dedos.",
+      "— A chama não obedece a quem pede, Aerion — disse ele. — Obedece a quem entende.",
+      "— E o senhor entende, mestre?",
+      "Morvane demorou a responder. Olhava para o fogo como quem olha para uma porta trancada.",
+      "— Ainda não. Mas Vaelith entende. E um dia ela vai me ensinar.",
+      "Poucos sabiam o que havia por trás daquela fome. Anos antes, Morvane tinha visto o pai esmaecer. Viu o rei dos Seléni perder o brilho dos olhos, depois a voz, depois a vontade de se levantar da cadeira. Desde então, só pensava numa coisa: ele não se apagaria. Se o fogo de Vaelith nunca acabava, talvez ele também não precisasse acabar. Dizia, nas noites mais frias, que ouvia uma voz vinda de muito longe e de muito antes, uma voz que prometia que nenhuma chama precisava se apagar. Ninguém acreditou nele. Hoje sei que dizia a verdade.",
+      "Sua irmã, Sereth, foi a primeira a perceber. Encontrou-o certa noite debruçado sobre mapas das montanhas onde os dragões dormiam.",
+      "— Irmão — disse ela —, os dragões não ensinam. Eles guardam.",
+      "Morvane sorriu e enrolou os mapas. Não respondeu. Muito tempo depois, Sereth me contou que aquele silêncio foi a coisa mais assustadora que ela já tinha ouvido.",
+      "Morvane tinha outros alunos. A mais fiel era uma jovem pálida chamada Nyssa, que falava pouco, nunca ria e seguia o mestre como a sombra segue o corpo. Aerion, por sua vez, tinha um amigo de verdade fora das aulas: Thalen, o caçador da rainha, que conhecia cada trilha da floresta e dizia que Nyssa tinha olhos de quem já escolheu de que lado vai ficar."
+    ] },
+    { k: 'Capítulo 2', t: 'A noite em que o céu partiu', p: [
+      "Na primavera seguinte, Morvane mandou uma mensagem a Vaelith. Pedia um encontro no Pico de Vel, a montanha mais alta do leste, para selar a paz entre os Seléni e os dragões. Prometia ir sozinho e desarmado.",
+      "Vaelith foi. Era velha e sábia, mas também generosa, e queria acreditar que os filhos da lua tinham aprendido alguma coisa. Pousou no cume ao entardecer, com o vento girando as nuvens ao seu redor, e olhou para a pequena figura de manto escuro que a esperava.",
+      "— Você veio sozinho, filho da lua. Por quê?",
+      "— Porque o que eu quero não se divide.",
+      "Ele não estava sozinho. Nas sombras do pico esperava Tirrash, um dragão de escamas negras e lisas como vidro vulcânico. Morvane lhe prometera uma parte do fogo, e Tirrash, que sempre invejara Vaelith, aceitara sem pensar duas vezes.",
+      "As correntes surgiram da pedra. Eram feitas de runas, a arte que Thrargrim criou no Despertar, gravadas por Morvane ao longo de anos, e brilhavam num vermelho doentio. Prenderam Vaelith pelas patas, pelas asas e por fim pelo peito, e começaram a puxar. O fogo dela passou a escorrer em direção às mãos erguidas de Morvane, como um rio que muda de curso.",
+      "Vaelith entendeu que não conseguiria se soltar. E entendeu também o que aconteceria com o mundo se aquele fogo caísse nas mãos de alguém que só queria guardá-lo para si.",
+      "— Você não vai levá-lo.",
+      "Então ela fez a única coisa que ele não tinha previsto. Partiu o próprio coração.",
+      "O estrondo foi ouvido em toda Ysmera. Do peito de Vaelith saíram sete Brasas, sete pedaços de fogo vivo, que cruzaram o céu noturno como cometas e caíram em lugares distantes uns dos outros. A primeira dragoa tombou sobre o cume e não se levantou mais.",
+      "Muito longe dali, numa caverna do sul, uma jovem dragoa cor de âmbar acordou gritando, com o peito queimando como se alguém o tivesse aberto. Era Coraxis, a filha de Vaelith. Ela soube, antes de qualquer mensageiro, que a mãe tinha morrido.",
+      "O ritual, sem ter o que puxar, voltou-se contra quem o lançara. A chama de Morvane foi arrastada junto com a de Vaelith e se apagou. Quando a luz sumiu, ele ainda estava de pé, mas a pele tinha rachado como barro seco, e os olhos já não tinham brilho nenhum.",
+      "— Frio — murmurou. — Por que está tão frio?",
+      "Os Seléni mais velhos dizem que, naquele instante, a chama do príncipe não apenas se apagou. Alguma coisa antiga entrou no lugar vazio, alguma coisa que esperava no escuro desde o Despertar. O irmão que Sereth conhecia morreu naquela noite. O que se levantou do chão usava o rosto dele.",
+      "Tirrash se aproximou devagar, as garras arranhando a pedra.",
+      "— As Brasas caíram longe, príncipe. E a minha parte?",
+      "Naquele instante, Morvane descobriu que só sentia algum calor perto de outra chama viva. E que, se a tomasse para si, o frio diminuía um pouco.",
+      "— Encontre-as — disse. — Todas. Até eu voltar a sentir calor.",
+      "Naquela noite, Morvane deixou de ser príncipe. Passou a ser o Sem-Chama."
+    ] },
+    { k: 'Capítulo 3', t: 'A caça às Brasas', p: [
+      "Morvane começou a caçar as Brasas. Onde passava, queimava aldeias para roubar o calor das fogueiras e das pessoas. E descobriu que podia erguer os mortos da cinza que deixava para trás. Eles voltavam como Cinzentos: criaturas de cinza viva, que obedeciam sem sentir dor, medo ou saudade.",
+      "O maior deles foi Gorvath. Morvane o ergueu da cinza de Ebra, uma cidade inteira que queimou numa só noite, e o que saiu dali era um gigante sem rosto, alto como uma torre, que arrancava muralhas com as mãos. Na mesma marcha, Morvane queimou a Mata de Carvalhar, a mais antiga de Ysmera. Foi um erro. Ali dormia o mais velho dos Arbóreos, e ele acordou.",
+      "O primeiro foi Velan Karr, escudeiro e amigo de infância de Brann, um chefe humano das terras da fronteira. Os dois tinham crescido juntos, aprendido a lutar juntos e jurado proteger a mesma aldeia. Velan morreu defendendo essa aldeia quando ela caiu. Da cinza voltou como Velkar, sem memória e sem piedade, e se tornou o general de Morvane. Brann só soube disso muito tempo depois.",
+      "Enquanto isso, uma rastreadora humana chamada Ashka seguia o rastro das Brasas. Dizia que sentia o calor delas na sola dos pés, como quem sente o sol numa pedra. Encontrou três antes de Morvane. Foi a única pessoa, em toda aquela guerra, a chegar antes dele.",
+      "O segredo dela tinha asas. Anos antes, Ashka salvara um filhote de hipogrifo preso numa armadilha, e o filhote cresceu até virar Grifalto, o maior e mais orgulhoso de todos, rei dos ninhos das montanhas. Ele não deixava ninguém montá-lo, exceto ela. Enquanto Morvane marchava, Ashka voava.",
+      "Morvane tomou duas Brasas. Ficou com uma e deu a outra a Tirrash, como tinha prometido. A feiticeira Nymeris encontrou a sexta e aprendeu a usá-la para tecer névoa e fogo, mas cada feitiço lhe custava um pouco da própria vida. Em um ano, metade do seu cabelo tinha ficado branca.",
+      "A sétima Brasa nunca foi encontrada. Ashka jurou até o fim da vida que sentiu o calor dela uma única vez, debaixo da neve, nas terras do norte.",
+      "— Eu senti — repetia, sempre que alguém duvidava. — Juro que senti.",
+      "Mas nunca conseguiu voltar ao lugar."
+    ] },
+    { k: 'Capítulo 4', t: 'O Pacto das Sete Chamas', p: [
+      "Foi Sereth quem fez o que ninguém esperava. Enquanto os reinos se trancavam atrás de muralhas, ela mandou mensageiros a todos os povos que Morvane ameaçava e os chamou à Lua Alta.",
+      "Vieram os Seléni, envergonhados. Vieram os anões de Ferrobruma, liderados pelo rei Kordrim Malho-Fundo, de barba ruiva e mãos sujas de forja. Vieram os chefes humanos, com Brann à frente. E vieram, por último, os poucos dragões que aceitaram ouvir. Pousaram nas árvores mais altas e olharam para os Seléni com desconfiança.",
+      "Vieram também os que ninguém tinha chamado. Carvalhar, o Ancião da Mata, atravessou a floresta em três passos, com as folhas ainda chamuscadas, e se sentou na clareira como uma colina que resolveu ouvir. Grifalto pousou no galho mais alto com Ashka nas costas, e atrás dele vieram cinquenta hipogrifos. E com o rei Kordrim veio sua filha, Brunna, que carregava o fole da forja real como outros carregam uma espada.",
+      "O maior deles era Ossyrax, o Dragão-Tempestade, de escamas azul-acinzentadas e relâmpagos correndo entre os chifres.",
+      "— Foi um Seléni que matou Vaelith — disse ele, e a floresta inteira ficou em silêncio. — Só luto ao lado de quem me vencer.",
+      "Ninguém se mexeu. Até que Aerion deu um passo à frente.",
+      "— Então lute comigo.",
+      "Lutaram do amanhecer até a noite, primeiro na clareira e depois no céu, porque Ossyrax o carregou para o alto tentando derrubá-lo. Aerion não tentou feri-lo de verdade. Só não desistiu. Quando a lua nasceu, Ossyrax estava exausto, e Aerion, com o braço quebrado, ainda estava de pé.",
+      "O dragão inclinou a cabeça. Ashka entregou uma das suas Brasas, e os dois dividiram uma lasca dela. Foi a primeira Partilha. A partir daquela noite, Aerion e Ossyrax sentiam o que o outro sentia, como se tivessem um só coração. Ali nasceu o primeiro Cavaleiro.",
+      "Então uma dragoa jovem desceu das árvores e pousou diante de Sereth. Era Coraxis.",
+      "— Minha mãe partiu o próprio coração para que ninguém o tivesse inteiro — disse. — Se ela confiou o fogo ao mundo, eu confio em quem vai guardá-lo.",
+      "Foi a primeira dragoa a dizer sim ao Pacto. Depois dela, os outros também disseram.",
+      "Coube a mim escrever o Pacto das Sete Chamas. Pensei nele por três dias e o escrevi numa noite. Dizia que as Brasas não pertenceriam a nenhum povo: nem aos Seléni, nem aos anões, nem aos homens, nem aos dragões. Pertenceriam apenas aos cavaleiros que as guardassem.",
+      "Sereth foi a primeira a assinar. Antes de pegar a pena, olhou para mim e disse:",
+      "— Assino primeiro. Mesmo sabendo contra quem.",
+      "Naquela mesma noite, enquanto a Lua Alta comemorava, uma sombra subiu pelas raízes até os aposentos da rainha. Era Nyssa, com duas adagas brancas nas mãos. Chegou a um passo da cama de Sereth. Não chegou ao segundo. Uma flecha de penas brancas atravessou seu ombro, disparada do escuro por Thalen, que nunca tinha confiado nela.",
+      "Nyssa fugiu pela janela, ferida, para se juntar ao mestre. Sereth ficou muito tempo olhando a flecha cravada na parede.",
+      "— Então meu irmão quer que eu morra — disse, sem chorar."
+    ] },
+    { k: 'Capítulo 5', t: 'A Batalha do Abismo de Cinza', p: [
+      "Morvane se fortificou no Abismo de Cinza, uma cratera onde a terra nunca deixou de queimar. Para chegar até ele, o exército do Pacto precisava atravessar o Desfiladeiro de Hesk, uma passagem tão estreita que dez homens lado a lado a enchiam de parede a parede.",
+      "Foi Thalen quem salvou a marcha. Na véspera da batalha, seguindo rastros de cabra, ele encontrou uma trilha escondida que contornava o desfiladeiro pelo alto. Por ela subiram os arqueiros Seléni, que dali atiraram sobre os Cinzentos durante os três dias seguintes.",
+      "Brann pediu para segurar o desfiladeiro. Ficou lá três dias e três noites, com os seus homens, contra os Cinzentos de Velkar. Os Cinzentos não cansavam e não recuavam. Os homens de Brann cansavam, mas também não recuavam. Entre eles corria Joran, um escudeiro de quinze anos que levava água e flechas de uma ponta à outra da passagem. No segundo dia, quando um Cinzento derrubou Brann de joelhos, foi Joran quem pôs o escudo de treino na frente do chefe e segurou o golpe até os outros chegarem.",
+      "No alto do desfiladeiro, Kordrim forjava as correntes que um dia fechariam o Abismo, usando uma das Brasas de Ashka. Durante aqueles três dias, foi Brunna quem manteve o fogo aceso. Não dormiu, não comeu e não largou o fole. Quando o pai bateu o último elo, ela desmaiou ao lado da bigorna, com as mãos em carne viva.",
+      "No terceiro dia, o próprio Velkar desceu para lutar. Quando os dois ficaram frente a frente, Brann viu, por baixo do elmo de chifres, um rosto que conhecia desde menino.",
+      "— Velan.",
+      "Velkar hesitou. Foi só um instante, o tempo de uma lembrança atravessar a cinza. Mas bastou para Brann quebrar o elmo dele com a borda do escudo. Velkar recuou para o Abismo, carregando no rosto uma rachadura que nunca mais fechou.",
+      "Na mesma hora, Gorvath avançou contra o flanco do exército, derrubando fileiras inteiras. Foi Carvalhar quem o enfrentou. Os dois gigantes se agarraram na beira da cratera, raiz contra cinza, e lutaram até a borda ceder. Caíram juntos no Abismo. Carvalhar não voltou.",
+      "No céu, enquanto os hipogrifos de Grifalto mantinham longe os corvos de cinza, Aerion e Ossyrax enfrentaram Tirrash. Os dois dragões se chocaram entre as nuvens com um barulho de trovão, até Ossyrax cravar os dentes no pescoço de obsidiana do inimigo. Tirrash caiu ferido no mar, e a Brasa que Morvane lhe dera afundou com ele. Seu corpo nunca foi encontrado.",
+      "Do convés do seu navio, ao largo da costa, o capitão Oren Vasto viu o dragão negro cair no mar. Viu também, e jurou isso até o fim da vida, a água ferver por um instante e uma sombra enorme nadar para o fundo. Ninguém acreditou nele.",
+      "Aerion desceu sozinho ao fundo do Abismo. Encontrou o antigo mestre sentado num trono de pedra rachada, cercado pelo calor roubado de cem aldeias. Morvane sorriu ao vê-lo.",
+      "— Fique ao meu lado, Aerion. Com as Brasas, ninguém mais vai esmaecer. Nem você, nem Sereth, nem ninguém que você ame.",
+      "Por um instante, Aerion pensou na oferta. Depois pensou em Vaelith.",
+      "— O senhor me ensinou a entender a chama — respondeu. — Esta é a minha resposta.",
+      "E ergueu a lança de brasa. O golpe atravessou o ombro de Morvane, que gritou pela primeira vez em muitos anos. Ferido, ele se lançou contra Ossyrax, tentando devorar a chama do dragão para se curar. Mas alguém ficou entre os dois.",
+      "Era Sereth.",
+      "— Acabou, irmão.",
+      "Nymeris gastou, numa só noite, metade da vida que ainda lhe restava para prender Morvane. Kordrim fechou o Abismo com as correntes que tinha forjado com uma das Brasas de Ashka. E eu gravei as palavras do Pacto na pedra, letra por letra, enquanto o chão tremia.",
+      "Morvane foi selado vivo no fundo do Abismo de Cinza, com Velkar ao seu lado. Nyssa, que tinha lutado até o fim, saltou para dentro atrás do mestre antes que as correntes se fechassem."
+    ] },
+    { k: 'Epílogo', t: 'O que ficou', p: [
+      "Do Pacto nasceu a Ordem da Chama Partilhada, e Aerion foi seu primeiro Grão-Mestre. Sereth governou a Lua Alta por mais mil anos e nunca falou do irmão em público. Nymeris voltou para casa com os cabelos inteiramente brancos. Brann ganhou o nome de Escudo-Cinzento, por causa do escudo coberto pela cinza do desfiladeiro, que ele nunca quis limpar.",
+      "Sereth voltou uma última vez à beira do Abismo e encontrou, entre as pedras, uma única semente de Carvalhar. Levou-a para a Lua Alta e a plantou com as próprias mãos. Brunna herdou o trono de Ferrobruma. Coraxis voou para o sul e nunca aceitou um cavaleiro, mas todo ano, no dia em que Vaelith morreu, pousava no Pico de Vel. E Oren Vasto passou o resto da vida contando nas tavernas do porto o que tinha visto debaixo das ondas.",
+      "Aerion escolheu um único aprendiz para a nova Ordem, e não foi um Seléni. Foi Joran, o escudeiro do desfiladeiro.",
+      "— Quem segura um escudo por outro já entendeu metade da Partilha — disse Aerion.",
+      "Joran foi o primeiro humano a fazer a Partilha. Por mil anos, todos os aprendizes da Ordem fizeram o juramento diante do escudo de treino dele, pendurado no salão de Alto Fulgor.",
+      "Escrevo estas linhas muitos anos depois, e ainda há três perguntas que não sei responder.",
+      "Onde está a sétima Brasa?",
+      "Tirrash morreu mesmo no mar?",
+      "E por quanto tempo as correntes de Kordrim vão segurar um ser que se alimenta de chama?"
+    ] }
+  ];
+
+  const BOOK0 = [
+    { k: 'Prólogo', t: 'O mundo sem chama', p: [
+      "Antes de tudo, havia o frio. Não a escuridão, que é só a falta de luz, mas o frio, que é a falta de tudo. Um silêncio sem fim, onde nada crescia, nada se movia e nada queria nada.",
+      "Quase nada. No meio daquele frio já existia alguém. Os Seléni o chamam de Morvane, o Frio Eterno. Ele não tinha corpo nem rosto, só uma vontade: que nada existisse. Porque tudo o que existe é quente, e o calor, para ele, era uma ferida.",
+      "Então, sem que ninguém saiba como, uma centelha se acendeu. Os mais velhos dizem que foi o próprio mundo, cansado de esperar. Era Solmar, a Chama Eterna. Ela abriu os olhos no meio do frio, e o frio, pela primeira vez, recuou.",
+      "É assim que começa a canção que os Seléni cantam na noite mais longa do ano. Eu a ouvi muitas vezes na Lua Alta e a escrevo aqui como a ouvi. Eles a chamam de Canção do Despertar."
+    ] },
+    { k: 'Capítulo 1', t: 'O fogo que acordou o mundo', p: [
+      "Solmar soprou, e do seu sopro nasceu Ignaroth, o Sol de Escamas, um dragão tão grande que suas asas cobriam o horizonte. Onde a sombra dele passava, a pedra esquentava. Onde ele pousava, a terra se lembrava de que estava viva.",
+      "Foi num desses lugares que despertou Ysmera, a Mãe Verde. Ela se levantou do chão morno, e atrás dela vieram a relva, os rios e o cheiro de chuva. Deu nome a cada coisa que tocava, e por isso a terra inteira se chama Ysmera. De uma semente que ela trazia na mão brotou Vethorn, a Raiz do Mundo, a primeira árvore, cujas raízes atravessaram o continente de uma ponta à outra.",
+      "As noites ainda eram frias demais. Então Solmar atirou uma centelha bem alto, e ela ficou lá em cima, prateada e calma. Era Selenna, a Lua de Prata. Sob a luz dela despertou Aelindor, o Manto de Luar, o primeiro dos Seléni, com roupas que brilhavam como a própria lua. Os reis da Lua Alta descendem dele.",
+      "Dentro da montanha, alguém já martelava antes mesmo de acordar. Era Thrargrim, o Rei da Runa. Quando abriu os olhos, uma marca queimava na sua testa, e ele entendeu o que era: a primeira palavra do fogo, escrita em pedra. Passou a gravar essas palavras em tudo o que forjava, e cada uma guardava um pouco de poder. Assim nasceram as runas. Os anões de Ferrobruma descendem dele e escondem, debaixo da coroa, a mesma marca.",
+      "Ao amanhecer, nas planícies, despertou Astren, o Andarilho da Aurora. Era o mais frágil de todos e o que menos tempo tinha, mas foi o primeiro a perguntar o que havia depois do horizonte, e começou a andar para descobrir. Os humanos descendem dele, e por isso andam tanto e vivem tão pouco.",
+      "No céu, Orovel, os Olhos do Céu, abriu os olhos de coruja e descobriu que enxergava no escuro. Ventara, a Senhora dos Ventos Altos, a grande águia, passou a levar o calor de um lado a outro do mundo debaixo das asas. Das filhas dela vieram os hipogrifos.",
+      "E Ignaroth, no lugar mais quente da terra, pôs um único ovo. Dele nasceu, muito tempo depois, a maior das suas filhas: Vaelith."
+    ] },
+    { k: 'Capítulo 2', t: 'O Frio responde', p: [
+      "Morvane sentiu cada despertar como uma queimadura. E, como o fogo tinha os seus filhos, o frio também tinha os dele.",
+      "Sarzeth, a Serpente do Abismo, deslizava sob a terra, tão fria que a geada saía das suas narinas, e engolia quem despertava perto demais do chão. Vesparra, a Rainha das Grutas Cegas, tecia teias de gelo nos lugares onde a luz nunca chegava. Gelvorn, o Lobo da Geada, congelava tudo onde pisava e caçava os seres quentes pelo cheiro. No fundo do mar, Thalassor, o Senhor das Profundezas, puxava o calor das ondas para baixo, para a escuridão gelada onde ele vivia.",
+      "E havia Cinara, a Senhora das Cinzas, a mais esperta de todos. Foi ela quem percebeu uma coisa que nem Morvane tinha percebido: todo fogo, um dia, vira cinza. E a cinza obedece ao frio.",
+      "Morvane reuniu os seus em volta de si e falou pela primeira vez.",
+      "— Tudo o que arde acaba — disse. — Eu sou o que fica."
+    ] },
+    { k: 'Capítulo 3', t: 'Os que não escolheram lado', p: [
+      "Nem todos os primordiais escolheram um lado. Korgath, o Titã da Montanha, era de pedra e de ferro e dormia um sono tão pesado que nenhum calor e nenhum frio o acordavam. Trovar, o Trovão Errante, era uma tempestade viva que ia aonde queria, e não ouvia nem o fogo nem o gelo. Salmora, a giganta das planícies, sentia a dor de todos e não conseguia odiar ninguém.",
+      "E havia Ysane, a Fiandeira do Tempo. Ela tecia um fio para cada chama que existia no mundo, e cada fio tinha um tamanho. Quando o fio acabava, a chama se apagava.",
+      "Morvane foi até ela primeiro.",
+      "— Corte todos os fios — pediu. — Deixe tudo acabar agora, e eu deixo você em paz.",
+      "Ysane não cortou. Depois foi Solmar quem veio.",
+      "— Então faça os fios sem fim. Que nenhuma chama precise se apagar.",
+      "Ysane também recusou.",
+      "— Uma chama sem fim deixa de ser chama — disse. — Vira fome.",
+      "Por isso as chamas do mundo têm tamanho. Os fios dos Seléni são longos, e eles esmaecem devagar depois de milhares de anos. Os fios dos humanos são curtos. Os dos dragões são os mais longos de todos. E ninguém, nem a Chama Eterna, pode mudar isso."
+    ] },
+    { k: 'Capítulo 4', t: 'A Guerra do Fogo e do Frio', p: [
+      "O Frio atacou primeiro. Gelvorn congelou os rios que Ysmera tinha acabado de fazer correr. Vesparra subiu das grutas e cobriu as raízes de Vethorn com teias de gelo, e a Raiz do Mundo perdeu metade das folhas numa só noite. Ysmera lutou para mantê-la viva, e Ventara voou sem parar, levando calor de onde ainda havia para onde já não havia.",
+      "Sarzeth cavou por baixo das planícies para engolir o povo de Astren. Mas, ao se enrolar no fundo da terra, rachou as costas de alguém que dormia ali havia muito tempo. Korgath acordou. Pela primeira vez, o Titã escolheu um lado: agarrou a Serpente com as mãos de pedra e a esmagou contra o chão. Onde o corpo dela se enrolou e morreu ficou uma cratera fumegante. Muito tempo depois, essa cratera ganharia o nome de Abismo de Cinza.",
+      "Korgath voltou a dormir logo depois, e desta vez para sempre. Seu corpo virou as montanhas de ferro e névoa onde os anões de Thrargrim fizeram suas casas. Ferrobruma é o Titã adormecido.",
+      "No mar, Thalassor puxava as ondas para o frio. Trovar, que não ajudava ninguém, gostava de mar quente para as suas tempestades, e despejou mil raios sobre o Leviatã. Thalassor mergulhou para o ponto mais fundo do oceano e nunca mais subiu. Os marinheiros dizem que ele ainda está lá e que tudo o que afunda no mar profundo vira dele.",
+      "Cinara erguia guerreiros da cinza dos que caíam. Thrargrim respondeu gravando runas de prisão em correntes de ferro e acorrentando as criaturas dela uma a uma. Foram as primeiras correntes rúnicas do mundo. Morvane, que observava tudo, aprendeu as runas naquela guerra. Muito tempo depois, usaria a arte de Thrargrim contra a filha de Ignaroth.",
+      "E Salmora, que não lutava, andava pelos campos de batalha chorando pelos mortos dos dois lados. Suas lágrimas secaram no chão e viraram as planícies de sal."
+    ] },
+    { k: 'Capítulo 5', t: 'A Chama Eterna', p: [
+      "Por fim, o próprio Morvane veio. Não atacou os menores. Foi direto até Ignaroth e começou a beber o calor do dragão, como quem bebe água de um rio. O Sol de Escamas foi ficando pálido, e o mundo inteiro esfriou com ele.",
+      "Solmar desceu para enfrentá-lo. Os dois lutaram no centro do mundo, e a canção diz que, durante aquela luta, não houve nem dia nem noite. Mas Solmar não conseguia acertá-lo. Morvane não tinha corpo, e o fogo atravessava o frio sem encontrar nada.",
+      "Foi Orovel quem viu. Com os olhos que enxergam no escuro, a coruja encontrou, no meio do Frio, um ponto ainda mais frio que todo o resto. Não era um coração. Era um vazio no lugar onde um coração deveria estar.",
+      "— Ali — gritou Orovel. — Ele guarda tudo ali.",
+      "Solmar atravessou o Frio e enfiou a própria chama naquele vazio. Morvane se partiu em mil fragmentos gelados, que Solmar espalhou no escuro além das estrelas.",
+      "— O frio não morre, Chama — disse Morvane, antes de se desfazer. — Ele espera.",
+      "Solmar tinha gastado quase todo o seu fogo. Subiu devagar ao céu e ficou lá, pequena e distante, mas acesa. Ainda está. É o sol. Por isso as canções o chamam de Chama Eterna."
+    ] },
+    { k: 'Epílogo', t: 'O sono dos primordiais', p: [
+      "Depois da guerra, os primordiais adormeceram ou se transformaram no próprio mundo. Korgath virou montanha. As lágrimas de Salmora viraram sal. Selenna ficou no céu, ao lado da Chama. Thrargrim deixou a coroa e a runa para os filhos e foi dormir no coração da montanha. Ventara deixou as filhas nos picos e sumiu entre as nuvens. Vethorn afundou as raízes tão fundo que ninguém mais a viu, mas toda árvore de Ysmera nasce de uma semente dela. Astren continuou andando em direção ao horizonte, e dizem que ainda anda.",
+      "Aelindor foi o primeiro a sentir o fio chegar ao fim. Os Seléni contam que ele não teve medo. Sentou-se sob a lua, olhou para Selenna e foi se apagando devagar, como uma vela que chega ao fim, até virar luar. Foi o primeiro Esmaecer, e foi bonito.",
+      "Ignaroth, ferido pelo Frio, sabia que não acordaria mais. Antes de dormir, chamou a filha e lhe deu o fogo que restava.",
+      "— Enquanto você viver, o mundo não esfria.",
+      "Do Frio, sobraram pouco mais que histórias. Vesparra se escondeu nas grutas mais fundas. A cinza de Cinara se espalhou pelo mundo. Gelvorn ainda uiva nos invernos mais duros do norte. E, em algum lugar no escuro além das estrelas, os fragmentos de Morvane esperam.",
+      "A canção termina sempre com o mesmo verso, que os Seléni cantam baixinho, quase com medo: o Frio procura sempre a mesma coisa. Um coração com medo de se apagar."
+    ] }
+  ];
+
+  const BOOKS = [
+    { key: '0', label: 'Prelúdio', kicker: 'Canção dos Seléni, registrada por Daerys Valcor', title: 'O Despertar', lede: 'Antes das Eras: o frio, a centelha que acordou o mundo e a guerra entre o Fogo e o Frio.', end: 'Aqui termina a Canção do Despertar. A história continua na Era das Brasas.', ch: BOOK0 },
+    { key: '1', label: 'Livro I', kicker: 'Crônica de Daerys Valcor', title: 'A Era das Brasas', lede: 'A história da Primeira Era de Ysmera: como Vaelith morreu, como Morvane virou o Sem-Chama e o que custou detê-lo.', end: 'Aqui termina a crônica da Era das Brasas. A história continua na Era dos Cavaleiros.', ch: BOOK },
+  ];
+  let bookIdx = 1; // abre no Livro I; O Despertar fica antes, como prelúdio
+
+  const ORN = '<div class="orn" aria-hidden="true"><svg viewBox="0 0 60 12" width="60" height="12"><circle cx="10" cy="6" r="2" fill="#e9a24c" opacity=".6"/><circle cx="30" cy="6" r="3.2" fill="#e9a24c"/><circle cx="50" cy="6" r="2" fill="#e9a24c" opacity=".6"/></svg></div>';
+  let storyBuilt = false;
+  function buildStory() {
+    const bk = BOOKS[bookIdx];
+    const toc = bk.ch.map((c, i) => `<li><button type="button" data-ch="${i}"><span>${esc(c.k)}</span> ${esc(c.t)}</button></li>`).join('');
+    const chapters = bk.ch.map((c, i) => `<section class="chapter" id="cap-${i}"><p class="kicker">${esc(c.k)}</p><h3>${esc(c.t)}</h3>${c.p.map((t, j) => `<p class="${j === 0 ? 'first' : t.startsWith('—') ? 'dlg' : ''}">${esc(t)}</p>`).join('')}</section>`).join(ORN);
+    const books = BOOKS.map((x, i) => `<button type="button" data-book="${i}" aria-pressed="${i === bookIdx}"><small>${esc(x.label)}</small>${esc(x.title)}</button>`).join('');
+    const next = BOOKS[bookIdx + 1] ? `<button type="button" class="primary" data-book="${bookIdx + 1}">Continuar: ${esc(BOOKS[bookIdx + 1].title)}</button>` : '<p class="demo-nota">Os Livros II e III fazem parte da Coleção completa, que chega em breve.</p>';
+    const st = $('story');
+    st.dataset.book = bk.key;
+    st.innerHTML = `<div class="books" role="group" aria-label="Escolha o livro">${books}</div>
+      <div class="book-head"><p class="kicker">${esc(bk.kicker)}</p><h2>${esc(bk.title)}</h2><p class="lede">${esc(bk.lede)}</p></div>
+      <nav class="toc" aria-label="Capítulos"><ol>${toc}</ol></nav>${chapters}
+      <div class="book-end">${ORN}<p>${esc(bk.end)}</p><div class="end-actions">${next}<a class="ghost" href="#jogar">Voltar ao jogo</a></div></div>`;
+    storyBuilt = true;
+  }
+  $('story').addEventListener('click', e => {
+    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const ch = e.target.closest('button[data-ch]');
+    if (ch) { document.getElementById('cap-' + ch.dataset.ch).scrollIntoView({ behavior: smooth }); return; }
+    const bb = e.target.closest('button[data-book]');
+    if (bb && Number(bb.dataset.book) !== bookIdx) {
+      bookIdx = Number(bb.dataset.book);
+      try { localStorage.setItem('ysmera-livro-v2', String(bookIdx)); } catch (err) {}
+      buildStory();
+      $('story').scrollIntoView({ behavior: 'auto' });
+      window.scrollTo(0, 0);
+    }
+  });
+  try { const raw = localStorage.getItem('ysmera-livro-v2'); if (raw !== null && BOOKS[Number(raw)]) bookIdx = Number(raw); } catch (err) {}
+
+  const viewOf = h => h === '#historia' ? 'historia' : h === '#cartas' ? 'cartas' : 'jogo';
+  function setView() {
+    const v = viewOf(location.hash);
+    $('view-jogo').hidden = v !== 'jogo';
+    $('view-cartas').hidden = v !== 'cartas';
+    $('view-historia').hidden = v !== 'historia';
+    $('controls').hidden = v !== 'jogo';
+    $('tab-jogar').setAttribute('aria-current', v === 'jogo' ? 'page' : 'false');
+    $('tab-cartas').setAttribute('aria-current', v === 'cartas' ? 'page' : 'false');
+    $('tab-historia').setAttribute('aria-current', v === 'historia' ? 'page' : 'false');
+    if (v === 'historia' && !storyBuilt) buildStory();
+    if (v === 'cartas') buildGallery(galleryEra || 'all');
+  }
+  let lastHash = location.hash;
+  window.addEventListener('hashchange', () => {
+    setView();
+    if (viewOf(location.hash) !== viewOf(lastHash)) window.scrollTo(0, 0);
+    lastHash = location.hash;
+  });
+  setView();
+
+  function start(data) {
+    const convite = location.hash.match(/^#sala-([A-Z0-9]{4})$/i);
+    if (convite) {
+      setMode('online');
+      $('codigo').value = convite[1].toUpperCase();
+      lobbyMsg(`Você foi convidado para a sala ${convite[1].toUpperCase()}. Confira seu nome e toque em Entrar.`);
+      ($('nome').value ? $('entrar') : $('nome')).focus({ preventScroll: true });
+      return;
+    }
+    if (data && data.S && data.S.me && data.S.log && data.S.rematch) {
+      S = data.S; $('era').value = S.era; render();
+      if (S.phase === 'choose' && S.turn === 'ai') aiTimer = setTimeout(() => { if (S && !isOnline()) resolve(aiPick(byCode[S.cAi])); }, 1100);
+    } else newGame();
+  }
+  try { window.claude?.hot?.snapshot?.(() => (isOnline() ? {} : { S })); } catch (e) {}
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+  else start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
