@@ -807,6 +807,7 @@ button.attr:disabled { cursor: default; }
       <button id="ir-inicio" type="button" hidden>Início</button>
       <label class="era-pick" for="era" id="era-wrap">Baralho
         <select id="era">
+          <option value="rapida">Partida rápida (20 cartas)</option>
           <option value="all">Todas as cartas (80)</option>
           <option value="0">O Despertar (20)</option>
           <option value="1">Era das Brasas (20)</option>
@@ -933,7 +934,7 @@ button.attr:disabled { cursor: default; }
         </details>
         <details name="regras">
           <summary>Como se vence a partida?</summary>
-          <div class="ans"><p>Vence quem ficar com todas as cartas. Na aba <strong>Cartas</strong> você pode estudar os atributos de cada uma antes de jogar.</p></div>
+          <div class="ans"><p>Vence quem ficar com todas as cartas. Se a partida chegar a <strong>100 rodadas</strong>, vence quem tiver mais cartas na pilha (o monte do empate não conta).</p><p>Na <strong>Partida rápida</strong>, cada um recebe 10 cartas sorteadas entre todas as Eras e O Despertar. Na aba <strong>Cartas</strong> você pode estudar os atributos de cada uma antes de jogar.</p></div>
         </details>
       </div>
     </div>
@@ -1264,6 +1265,8 @@ button.attr:disabled { cursor: default; }
   /* Tempos da rodada: 10 s para escolher o atributo e 3 s antes de liberar "Próxima rodada".
      O anfitrião (ou o próprio aparelho, contra o computador) é quem decide quando o tempo acaba. */
   const TEMPO_ESCOLHA = 10000, TEMPO_PROXIMA = 3000, TEMPO_DISTRIBUIR = 1900;
+  // Limite de rodadas (U4): ao chegar nele, vence quem tiver mais cartas na pilha. Partida rápida: 20 cartas sorteadas.
+  const LIMITE_RODADAS = 100, CARTAS_RAPIDA = 20;
   let chooseTimer = null;
   const TM = { key: '', deadline: 0, lockUntil: 0, tick: null, unlock: null };
   function armChooseTimer() {
@@ -1303,18 +1306,30 @@ button.attr:disabled { cursor: default; }
   function newGame(era) {
     clearTimeout(aiTimer); clearTimeout(chooseTimer);
     era = era ?? $('era').value;
-    const pool = shuffle(CARDS.filter(c => era === 'all' || String(c.era) === era).map(c => c.code));
+    const pool = era === 'rapida'
+      ? shuffle(CARDS.map(c => c.code)).slice(0, CARTAS_RAPIDA)
+      : shuffle(CARDS.filter(c => era === 'all' || String(c.era) === era).map(c => c.code));
     const half = Math.floor(pool.length / 2); // com número ímpar, o oponente fica com uma carta a mais
     S = { era, me: pool.slice(0, half), ai: pool.slice(half), pot: [], turn: isOnline() ? (Math.random() < 0.5 ? 'me' : 'ai') : 'me', phase: 'choose', round: 0, cMe: null, cAi: null, attr: null, result: null, ev: null, log: [], rematch: { me: false, ai: false }, counted: false, gid: Date.now() % 1e9, stats: novaEstatistica() };
     startRound();
   }
 
+  // Quem venceu a partida ('me', 'ai' ou null no empate): quem ficou com todas as cartas, ou, no limite de rodadas, quem tem mais
+  function vencedorFinal() {
+    const m = S.me.length, a = S.ai.length;
+    if (m && !a) return 'me';
+    if (a && !m) return 'ai';
+    if (S.limite && m !== a) return m > a ? 'me' : 'ai';
+    return null;
+  }
+
   function startRound() {
-    if (S.me.length === 0 || S.ai.length === 0) {
+    if (S.me.length === 0 || S.ai.length === 0 || S.round >= LIMITE_RODADAS) {
       S.phase = 'over'; S.cMe = S.cAi = null; S.ev = { type: 'over' };
+      S.limite = S.me.length > 0 && S.ai.length > 0; // terminou pelo limite de rodadas
+      const v = vencedorFinal();
       if (isOnline() && !S.counted) {
-        if (S.me.length && !S.ai.length) NET.score.me++;
-        else if (S.ai.length && !S.me.length) NET.score.ai++;
+        if (v) NET.score[v]++;
         S.counted = true;
       }
       render(); return;
@@ -1383,7 +1398,7 @@ button.attr:disabled { cursor: default; }
       cMe: self ? S.cMe : S.cAi, cOp: S.phase === 'reveal' ? (self ? S.cAi : S.cMe) : null,
       attr: S.attr, result: S.result ? (self ? S.result : INV[S.result]) : null, ev,
       log: self ? S.log : S.log.map(e => ({ ...e, me: e.ai, mv: e.av, ai: e.me, av: e.mv, r: INV[e.r] })),
-      winner: S.phase === 'over' ? (mine.length && !theirs.length ? 'me' : theirs.length && !mine.length ? 'op' : null) : null,
+      winner: S.phase === 'over' ? (v => v === p ? 'me' : v ? 'op' : null)(vencedorFinal()) : null, limite: !!S.limite,
       online: isOnline(), names: { me: NET.names[p], op: NET.names[other] }, score: { me: NET.score[p], op: NET.score[other] },
       rematch: { me: S.rematch[p], op: S.rematch[other] }, ended: NET.ended,
       chooseMs: S.phase === 'choose' && S.deadline ? Math.max(0, S.deadline - Date.now()) : 0,
@@ -1397,6 +1412,12 @@ button.attr:disabled { cursor: default; }
     const ev = V.ev || {};
     if (ev.type === 'choose') return V.myTurn ? 'Sua vez. Escolha o atributo da sua carta.' : `${Op} está escolhendo um atributo…`;
     if (ev.type === 'over') {
+      if (V.limite) {
+        const placar = `${V.nMe} × ${V.nOp} cartas`;
+        if (V.winner === 'me') return `<strong class="w">Você venceu.</strong> Limite de ${LIMITE_RODADAS} rodadas: ${placar}.`;
+        if (V.winner === 'op') return `<strong class="l">${Op} venceu.</strong> Limite de ${LIMITE_RODADAS} rodadas: ${placar}.`;
+        return `Limite de ${LIMITE_RODADAS} rodadas com as pilhas iguais. A partida termina empatada.`;
+      }
       if (V.winner === 'me') return '<strong class="w">Você venceu.</strong> Todas as cartas de Ysmera estão com você.';
       if (V.winner === 'op') return `<strong class="l">${Op} venceu.</strong> Suas cartas acabaram.`;
       return 'As duas pilhas acabaram num empate. A partida termina sem vencedor.';
@@ -1911,7 +1932,9 @@ button.attr:disabled { cursor: default; }
     const st = V.stats, venceu = V.winner === 'me', perdeu = V.winner === 'op';
     box.className = 'resultado ' + (venceu ? 'ganhou' : perdeu ? 'perdeu' : 'empatou');
     const titulo = venceu ? 'Vitória' : perdeu ? 'Derrota' : 'Empate';
-    const frase = venceu ? `Todas as cartas de Ysmera estão com você, depois de ${plural(V.round, 'rodada', 'rodadas')}.`
+    const frase = V.limite
+      ? `A partida chegou ao limite de ${LIMITE_RODADAS} rodadas. Você ficou com ${plural(V.nMe, 'carta', 'cartas')}, ${Op} com ${V.nOp}.`
+      : venceu ? `Todas as cartas de Ysmera estão com você, depois de ${plural(V.round, 'rodada', 'rodadas')}.`
       : perdeu ? `${OpM} ficou com todas as cartas em ${plural(V.round, 'rodada', 'rodadas')}.`
       : `As duas pilhas acabaram juntas em ${plural(V.round, 'rodada', 'rodadas')}.`;
     const m = st.mvp && byCode[st.mvp.code];
