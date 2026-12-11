@@ -990,7 +990,7 @@ button.attr:disabled { cursor: default; }
       <p>Quando Vaelith, a maior das filhas de Ignaroth, morreu, seu coração se partiu em sete <strong>Brasas</strong>. Quem segura uma ouve os dragões.</p>
       <p>Cavaleiro e dragão dividem uma lasca da mesma Brasa na <strong>Partilha</strong> e passam a sentir o que o outro sente.</p>
       <a class="read-link" href="#historia">Ler a história de Ysmera</a>
-      <p class="credito">Música da tela inicial: “The Bard’s Tale”, de RandomMind (<a href="https://opengameart.org/content/medieval-the-bards-tale" target="_blank" rel="noopener">OpenGameArt</a>), em domínio público (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.pt_BR" target="_blank" rel="noopener">CC0</a>).</p>
+      <p class="credito">Músicas de RandomMind (OpenGameArt), em domínio público (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.pt_BR" target="_blank" rel="noopener">CC0</a>): tela inicial, <a href="https://opengameart.org/content/medieval-the-bards-tale" target="_blank" rel="noopener">“The Bard’s Tale”</a>; na História, O Despertar, <a href="https://opengameart.org/content/fantasy-rising-moon" target="_blank" rel="noopener">“Rising Moon”</a>; Era das Brasas, <a href="https://opengameart.org/content/medieval-battle" target="_blank" rel="noopener">“Battle”</a>; Era dos Cavaleiros, <a href="https://opengameart.org/content/medieval-kings-feast" target="_blank" rel="noopener">“King’s Feast”</a>; Era do Exílio, <a href="https://opengameart.org/content/fantasy-lament-for-a-warriors-soul" target="_blank" rel="noopener">“Lament for a Warrior’s Soul”</a>.</p>
     </div>
   </section>
   </div>
@@ -1787,7 +1787,7 @@ button.attr:disabled { cursor: default; }
     requestAnimationFrame(medirMesa);
   }
 
-  /* ---------- Som: música da tela inicial e efeitos das cartas ----------
+  /* ---------- Som: música da tela inicial, música de cada livro na História e efeitos das cartas ----------
      Os navegadores só deixam tocar som depois de um toque na página, por isso existe o botão.
      Os efeitos são gerados na hora (Web Audio), sem arquivos. */
   const SOM = { on: false, ctx: null, fade: null, vol: 30 }; // vol de 0 a 100; 100 = volume máximo da música (0.35)
@@ -1828,16 +1828,32 @@ button.attr:disabled { cursor: default; }
     gelo: () => { if (SOM.on) { [1568, 2093, 2637].forEach((f, i) => tom(f, 0.5, 0.035, 'sine', i * 0.07)); ruido(0.6, 5200, 2, 0.1); } },
     vitoria: () => { if (SOM.on) [523, 659, 784].forEach((f, i) => tom(f, 0.35, 0.07, 'triangle', i * 0.12)); }
   };
-  function musicaAlvo() { return SOM.on && NET.inicio && !$('view-jogo').hidden && !document.hidden; }
-  function ajustarMusica() {
-    const alvo = musicaAlvo() ? 0.35 * SOM.vol / 100 : 0;
+  /* Qual música toca: a da tela inicial, a do livro aberto na aba História (SOM.livro, 0 a 3) ou nenhuma.
+     Ao trocar de faixa, a atual desce o volume aos poucos antes de a nova entrar. */
+  SOM.livro = 1;
+  function faixaAlvo() {
+    if (!SOM.on || document.hidden) return null;
+    const h = location.hash;
+    if (h === '#historia') return 'audio/livro-' + SOM.livro + '.mp3';
+    if (h !== '#cartas' && NET.inicio) return 'audio/musica-inicio.mp3';
+    return null;
+  }
+  function fadeMusica(alvo, depois) {
     clearInterval(SOM.fade);
-    if (alvo > 0 && musica.paused) { musica.play().catch(() => {}); }
     SOM.fade = setInterval(() => {
       const v = musica.volume, passo = 0.01;
-      if (Math.abs(v - alvo) <= passo) { musica.volume = alvo; clearInterval(SOM.fade); if (alvo === 0 && !musica.paused) musica.pause(); return; }
+      if (Math.abs(v - alvo) <= passo) { musica.volume = alvo; clearInterval(SOM.fade); if (depois) depois(); return; }
       musica.volume = v < alvo ? v + passo : v - passo;
     }, 60);
+  }
+  function ajustarMusica() {
+    const faixa = faixaAlvo(), alvo = faixa ? 0.35 * SOM.vol / 100 : 0;
+    if (faixa && musica.getAttribute('src') !== faixa) {
+      if (!musica.paused && musica.volume > 0) { fadeMusica(0, () => { musica.pause(); ajustarMusica(); }); return; }
+      musica.src = faixa; musica.volume = 0;
+    }
+    if (alvo > 0 && musica.paused) { musica.play().catch(() => {}); }
+    fadeMusica(alvo, alvo === 0 ? () => { if (!musica.paused) musica.pause(); } : null);
   }
   function pintarSom() { $('vol').hidden = !SOM.on; $('vol').value = SOM.vol; const b = $('som'); b.setAttribute('aria-pressed', String(SOM.on)); b.setAttribute('aria-label', SOM.on ? 'Desligar o som' : 'Ligar o som'); }
   $('som').addEventListener('click', () => {
@@ -1853,7 +1869,7 @@ button.attr:disabled { cursor: default; }
   $('vol').addEventListener('input', e => {
     SOM.vol = +e.target.value;
     try { localStorage.setItem('ysmera-vol', String(SOM.vol)); } catch (err) {}
-    if (musicaAlvo()) { clearInterval(SOM.fade); musica.volume = 0.35 * SOM.vol / 100; }
+    if (faixaAlvo() && faixaAlvo() === musica.getAttribute('src') && !musica.paused) { clearInterval(SOM.fade); musica.volume = 0.35 * SOM.vol / 100; }
   });
   pintarSom();
 
@@ -2771,12 +2787,13 @@ button.attr:disabled { cursor: default; }
     if (bb && Number(bb.dataset.book) !== bookIdx) {
       bookIdx = Number(bb.dataset.book);
       try { localStorage.setItem('ysmera-livro-v2', String(bookIdx)); } catch (err) {}
-      buildStory();
+      buildStory(); SOM.livro = bookIdx; ajustarMusica(); // cada livro tem a sua música
       $('story').scrollIntoView({ behavior: 'auto' });
       window.scrollTo(0, 0);
     }
   });
   try { const raw = localStorage.getItem('ysmera-livro-v2'); if (raw !== null && BOOKS[Number(raw)]) bookIdx = Number(raw); } catch (err) {}
+  SOM.livro = bookIdx;
 
   const viewOf = h => h === '#historia' ? 'historia' : h === '#cartas' ? 'cartas' : 'jogo';
   function setView() {
