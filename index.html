@@ -789,6 +789,39 @@ button.attr:disabled { cursor: default; }
   .ini-campos { grid-template-columns: 1fr; gap: 4px; }
   .res-acoes .res-baralho { flex: 0 1 130px; }
 }
+
+/* ---------- Tutorial (U1) ----------
+   A dica ocupa o lugar da carta virada do oponente, num painel escuro com borda de brasa;
+   o atributo sugerido pulsa devagar. O aviso do fim aparece no alto da mesa por alguns segundos. */
+.dica {
+  position: absolute; z-index: 6; display: grid; align-content: center; gap: 10px; overflow: auto;
+  padding: 18px 20px; border-radius: 16px; border: 1px solid rgba(240, 138, 44, .6);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(233, 162, 76, .12), transparent 60%), linear-gradient(175deg, #1f2533, #151a25);
+  box-shadow: 0 0 30px rgba(240, 110, 40, .18), 0 18px 40px rgba(3, 6, 12, .6);
+  animation: dica-entra .4s ease-out both;
+}
+.dica p { margin: 0; font-size: 1.02rem; line-height: 1.5; max-width: 34ch; }
+.dica .dica-titulo { font-family: var(--f-display); font-weight: 700; font-size: 1.3rem; color: var(--ember); }
+.dica .link-btn { justify-self: start; }
+@keyframes dica-entra { from { opacity: 0; transform: translateY(6px); } }
+.link-btn { background: none; border: 0; padding: 4px 2px; color: var(--muted); font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: var(--ember); border: 0; }
+.attr.destaque { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember), 0 0 16px rgba(240, 138, 44, .45); animation: destaque 1.6s ease-in-out infinite; }
+@keyframes destaque { 50% { box-shadow: 0 0 0 1px var(--ember), 0 0 4px rgba(240, 138, 44, .2); } }
+.aviso-tutorial {
+  position: absolute; z-index: 9; left: 50%; top: 8px; transform: translateX(-50%); max-width: min(90%, 440px);
+  padding: 10px 16px; border-radius: 10px; text-align: center; font-weight: 600;
+  background: #241109; border: 1px solid rgba(240, 138, 44, .75); box-shadow: 0 10px 24px rgba(3, 6, 12, .6);
+  animation: dica-entra .4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) { .dica, .aviso-tutorial, .attr.destaque { animation: none; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .dica { padding: 10px 12px; gap: 5px; border-radius: 12px; }
+  .dica p { font-size: .8rem; line-height: 1.38; }
+  .dica .dica-titulo { font-size: 1rem; }
+  .dica .link-btn { font-size: .76rem; padding: 0; }
+  .aviso-tutorial { font-size: .82rem; padding: 6px 12px; }
+}
 </style>
 </head>
 <body>
@@ -844,6 +877,7 @@ button.attr:disabled { cursor: default; }
       </div>
       <button class="forja-btn" id="ini-local" type="button"><span class="brasa-txt">Contra o computador</span></button>
       <button class="forja-btn alt" id="ini-online" type="button"><span class="brasa-txt">Online com um amigo</span></button>
+      <button class="link-btn" id="ini-tutorial" type="button">Como jogar</button>
     </div>
     <button class="vitrine-pilha" id="vitrine-pilha" type="button" aria-label="Ver a próxima carta"></button>
   </section>
@@ -907,6 +941,8 @@ button.attr:disabled { cursor: default; }
       <div class="card-slot" id="slot-ai"></div>
     </div>
     <div class="resultado" id="resultado" hidden role="region" aria-label="Resultado da partida"></div>
+    <aside class="dica" id="dica" hidden aria-live="polite"></aside>
+    <div class="aviso-tutorial" id="aviso-tutorial" hidden role="status"></div>
   </section>
 
   <section class="log-m" aria-label="Histórico de rodadas">
@@ -1282,7 +1318,7 @@ button.attr:disabled { cursor: default; }
   const TM = { key: '', deadline: 0, lockUntil: 0, tick: null, unlock: null };
   function armChooseTimer() {
     clearTimeout(chooseTimer); S.deadline = 0;
-    if (S.phase !== 'choose' || (!isOnline() && S.turn !== 'me')) return;
+    if (S.phase !== 'choose' || (!isOnline() && S.turn !== 'me') || S.tutorial) return; // no tutorial não há pressa
     const extra = S.round === 1 ? TEMPO_DISTRIBUIR : 0; // na 1ª rodada, conta só depois da distribuição
     S.deadline = Date.now() + TEMPO_ESCOLHA + extra;
     chooseTimer = setTimeout(timeUp, TEMPO_ESCOLHA + extra + 150);
@@ -1335,6 +1371,7 @@ button.attr:disabled { cursor: default; }
   }
 
   function startRound() {
+    if (S.tutorial && S.round >= TUTORIAL.length) { fimTutorial(true); return; }
     if (S.me.length === 0 || S.ai.length === 0 || S.round >= LIMITE_RODADAS) {
       S.phase = 'over'; S.cMe = S.cAi = null; S.ev = { type: 'over' };
       S.limite = S.me.length > 0 && S.ai.length > 0; // terminou pelo limite de rodadas
@@ -1406,6 +1443,7 @@ button.attr:disabled { cursor: default; }
     if (r > 0) { S.result = 'win'; S.me.push(S.cMe, S.cAi, ...S.pot); S.pot = []; S.turn = 'me'; }
     else if (r < 0) { S.result = 'lose'; S.ai.push(S.cAi, S.cMe, ...S.pot); S.pot = []; S.turn = 'ai'; }
     else { S.result = 'tie'; S.pot.push(S.cMe, S.cAi); }
+    if (S.tutorial) S.turn = 'me'; // no tutorial, quem escolhe é sempre o jogador
     S.ev = { type: 'reveal', k, why, r, n, chooser, auto: !!auto };
     anotarRodada(S.result, n);
     const an = ATTRS.find(x => x.k === k);
@@ -1431,7 +1469,7 @@ button.attr:disabled { cursor: default; }
       cMe: self ? S.cMe : S.cAi, cOp: S.phase === 'reveal' ? (self ? S.cAi : S.cMe) : null,
       attr: S.attr, result: S.result ? (self ? S.result : INV[S.result]) : null, ev,
       log: self ? S.log : S.log.map(e => ({ ...e, me: e.ai, mv: e.av, ai: e.me, av: e.mv, r: INV[e.r] })),
-      dif: S.dif || null,
+      dif: S.dif || null, tutorial: S.tutorial ? S.round : 0,
       winner: S.phase === 'over' ? (v => v === p ? 'me' : v ? 'op' : null)(vencedorFinal()) : null, limite: !!S.limite,
       online: isOnline(), names: { me: NET.names[p], op: NET.names[other] }, score: { me: NET.score[p], op: NET.score[other] },
       rematch: { me: S.rematch[p], op: S.rematch[other] }, ended: NET.ended,
@@ -1544,6 +1582,7 @@ button.attr:disabled { cursor: default; }
     } else next.hidden = true;
     timers(V);
     mostrarResultado(V);
+    mostrarDica(V);
     if (V.ended || V.phase === 'over') {
       const end = V.ended ? 'Partida encerrada' : null;
       $('slot-me').innerHTML = `<div class="empty">${end || (V.nMe ? V.nMe + ' cartas na sua pilha' : 'Sem cartas')}</div>`;
@@ -2040,6 +2079,59 @@ button.attr:disabled { cursor: default; }
     $('pilha-pot').hidden = !V.pot;
     desenharPilha('pilha-pot', 'pot', V.pot || 0);
   }
+
+  /* ---------- Tutorial (U1) ----------
+     Na primeira partida contra o computador, 3 rodadas com cartas escolhidas: os atributos, a Sombra e
+     trunfo contra Brasa Viva. Uma dica aparece sobre a carta virada do oponente; não há cronômetro e a vez
+     fica sempre com o jogador. Depois começa a partida de verdade, com o baralho escolhido.
+     "Como jogar", na tela inicial, mostra o tutorial de novo. */
+  const TUTORIAL = [
+    { eu: 'I-06', op: 'II-14', k: 'p', titulo: '1 de 3: os atributos',
+      texto: 'Cada carta tem seis atributos. Você escolhe um, e a carta do oponente é comparada no mesmo atributo: o maior valor vence e leva as duas cartas. O Poder de Ossyrax é 95. Toque nele.' },
+    { eu: 'II-16', op: 'III-12', k: 'x', titulo: '2 de 3: a Sombra',
+      texto: 'A Sombra mede quanto a cinza tomou conta do personagem, e nela vence o menor valor. A Sombra de Mãe Orla é só 2. Toque em Sombra.' },
+    { eu: 'I-01', op: 'D-01', k: '', titulo: '3 de 3: trunfo e Brasa Viva',
+      texto: 'Morvane e Solmar são trunfos: vencem qualquer carta, seja qual for o atributo. Só a Brasa Viva (Vaelith, Lirra e Ivra) vence Morvane. O oponente tem Morvane, e você tem Vaelith: escolha qualquer atributo.' }
+  ];
+  const tutorialVisto = () => { try { return localStorage.getItem('ysmera-tutorial') === '1'; } catch (err) { return true; } };
+  function novoTutorial() {
+    clearTimeout(aiTimer); clearTimeout(chooseTimer);
+    S = {
+      era: $('era').value, me: TUTORIAL.map(t => t.eu), ai: TUTORIAL.map(t => t.op), pot: [], turn: 'me', phase: 'choose', round: 0,
+      cMe: null, cAi: null, attr: null, result: null, ev: null, log: [], rematch: { me: false, ai: false }, counted: false,
+      gid: Date.now() % 1e9, stats: novaEstatistica(), dif: DIF, tutorial: true
+    };
+    startRound();
+  }
+  function fimTutorial(concluido) {
+    try { localStorage.setItem('ysmera-tutorial', '1'); } catch (err) {}
+    $('dica').hidden = true;
+    newGame();
+    const aviso = $('aviso-tutorial');
+    aviso.textContent = concluido ? 'Pronto, você já sabe jogar. Agora a partida é de verdade.' : 'Tutorial pulado. As regras ficam embaixo da mesa, e "Como jogar" está na tela inicial.';
+    aviso.hidden = false; clearTimeout(fimTutorial.t);
+    fimTutorial.t = setTimeout(() => { aviso.hidden = true; }, 4200);
+  }
+  function mostrarDica(V) {
+    const dica = $('dica');
+    const passo = V && V.tutorial && !V.online && V.phase === 'choose' && !V.ended ? TUTORIAL[V.tutorial - 1] : null;
+    if (!passo) { dica.hidden = true; return; }
+    dica.innerHTML = `<p class="dica-titulo">${passo.titulo}</p><p>${passo.texto}</p><button type="button" class="link-btn" id="pular-tutorial">Pular tutorial</button>`;
+    dica.hidden = false;
+    // a dica fica por cima da carta virada do oponente; o atributo sugerido pulsa
+    requestAnimationFrame(() => {
+      const t = document.querySelector('.table').getBoundingClientRect(), s = $('slot-ai').getBoundingClientRect();
+      const h = Math.min(s.height, innerHeight - s.top - 8);
+      Object.assign(dica.style, { left: (s.left - t.left) + 'px', top: (s.top - t.top) + 'px', width: s.width + 'px', maxHeight: Math.max(140, h) + 'px' });
+      const alvo = passo.k && $('slot-me').querySelector(`button.attr[data-k="${passo.k}"]`);
+      if (alvo) {
+        alvo.classList.add('destaque');
+        // no computador a carta é alta: rola só o necessário para o atributo sugerido aparecer
+        if (alvo.getBoundingClientRect().bottom > innerHeight) alvo.scrollIntoView({ block: 'nearest', behavior: movimentoReduzido() ? 'auto' : 'smooth' });
+      }
+    });
+  }
+  $('dica').addEventListener('click', e => { if (e.target.id === 'pular-tutorial') fimTutorial(false); });
   /* ---------- Tela inicial ---------- */
   const VIT = { q: [], timer: null, busy: false };
   function vitrineCarta(card, lado, cls) {
@@ -2091,7 +2183,12 @@ button.attr:disabled { cursor: default; }
   $('ini-dif').value = DIF;
   $('ini-local').addEventListener('click', () => {
     sairDoInicio(); NET.mode = 'local'; $('era').value = $('ini-era').value; escolherDificuldade($('ini-dif').value); CUR = null;
-    showOnlineUI(); newGame();
+    showOnlineUI();
+    if (tutorialVisto()) newGame(); else novoTutorial(); // na primeira vez, o tutorial (U1)
+  });
+  $('ini-tutorial').addEventListener('click', () => {
+    sairDoInicio(); NET.mode = 'local'; $('era').value = $('ini-era').value; escolherDificuldade($('ini-dif').value); CUR = null;
+    showOnlineUI(); novoTutorial();
   });
   $('ini-online').addEventListener('click', () => {
     sairDoInicio(); $('sala-era').value = $('ini-era').value; NET.mode = 'local';
