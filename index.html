@@ -901,6 +901,34 @@ button.attr:disabled { cursor: default; }
   .ajuda-d .ficha-topo { padding: 4px 10px; }
   .ajuda-d .rules { padding: 10px 14px; max-height: calc(96vh - 40px); }
 }
+
+/* ---------- Acessibilidade (T2) ----------
+   .so-leitor: texto lido pelo leitor de tela e invisível na tela. <main> não cria caixa (o layout segue igual).
+   Em telas de toque, todo botão, link de ação e campo tem pelo menos 40 px de altura; os botões de ícone, 40×40. */
+.so-leitor { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.vistas { display: contents; }
+@media (pointer: coarse) {
+  button, select, input, .tabs a, a.link-btn { min-height: 40px; }
+  .tabs a, a.link-btn, .link-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .som, #gire-x { min-width: 40px; width: auto; height: 40px; }
+  .ficha-btn { min-height: 0; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+  .som { width: 40px; height: 40px; }
+  .tabs { padding: 0; }
+  .tabs a { padding: 0 10px; }
+  .controls button, .controls select { padding: 0 9px; }
+  #next { min-height: 40px; }
+  .deitado-acoes button { padding: 0 10px; }
+  .ini-campos select, .inicio-acoes .forja-btn { min-height: 40px; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+  .ini-atalhos a { display: none !important; }
+  .inicio-t { font-size: 1.12rem; white-space: nowrap; }
+  .inicio-acoes { gap: 6px; }
+  .inicio-acoes .field { gap: 2px; font-size: .8rem; }
+  .table .attrs { gap: 1px; }
+}
 </style>
 </head>
 <body>
@@ -940,6 +968,7 @@ button.attr:disabled { cursor: default; }
     </div>
   </header>
 
+  <main class="vistas" id="conteudo">
   <div id="view-jogo" class="wrap" style="padding:0">
   <div class="gire" id="gire" role="note">
     <span>Para jogar melhor, gire o celular.</span>
@@ -1001,6 +1030,7 @@ button.attr:disabled { cursor: default; }
 
   <div id="mesa">
   <section class="table" aria-label="Mesa de jogo">
+    <h2 class="so-leitor">Mesa de jogo</h2>
     <div class="side">
       <div class="side-label"><span id="lbl-me">Você</span>, <b id="cnt-me">0</b> cartas</div>
       <div class="card-slot" id="slot-me"></div>
@@ -1115,6 +1145,7 @@ button.attr:disabled { cursor: default; }
   <section id="view-historia" aria-label="História de Ysmera" hidden>
     <div class="story" id="story"></div>
   </section>
+  </main>
 </div>
 
 <script>
@@ -1603,7 +1634,7 @@ button.attr:disabled { cursor: default; }
     const Op = V.online ? esc(V.names.op) : 'O oponente', op = V.online ? esc(V.names.op) : 'o oponente';
     if (V.ended) return V.ended;
     const ev = V.ev || {};
-    if (ev.type === 'choose') return V.myTurn ? 'Sua vez. Escolha o atributo da sua carta.' : `${Op} está escolhendo um atributo…`;
+    if (ev.type === 'choose') return (V.cMe ? `<span class="so-leitor">Sua carta: ${esc(byCode[V.cMe].name)}. </span>` : '') + (V.myTurn ? 'Sua vez. Escolha o atributo da sua carta.' : `${Op} está escolhendo um atributo…`);
     if (ev.type === 'over') {
       if (V.limite) {
         const placar = `${V.nMe} × ${V.nOp} cartas`;
@@ -1640,7 +1671,7 @@ button.attr:disabled { cursor: default; }
       const mais = card.partilha ? `<small class="mais">${a.low ? '−' : '+'}${BONUS_PARTILHA}</small>` : '';
       const inner = `<span class="lbl">${ICONE[a.k]}<span class="nome-attr">${a.n}</span>${a.low ? ' <small>menor vence</small>' : ''}</span><span class="val">${v}${mais}</span><span class="bar${a.low ? ' baixo' : ''}"><i class="${v > 100 ? 'alem' : ''}" style="width:${Math.min(v, 100)}%"></i></span>`;
       return interactive
-        ? `<li><button type="button" class="${cls}" data-k="${a.k}" aria-label="${a.n}: ${card[a.k]}">${inner}</button></li>`
+        ? `<li><button type="button" class="${cls}" data-k="${a.k}" aria-label="${a.n}: ${card[a.k]}${a.low ? ', menor vence' : ''}${card.partilha ? ', com Partilha' : ''}">${inner}</button></li>`
         : `<li><div class="${cls}">${inner}</div></li>`;
     }).join('');
     const badge = badgeOf(card) + (card.partilha ? `<span class="badge partilha" title="${esc(card.partilha)} está na mesma pilha: +${BONUS_PARTILHA} em todos os atributos">Partilha com ${esc(card.partilha)}</span>` : '');
@@ -1721,7 +1752,7 @@ button.attr:disabled { cursor: default; }
     const opCard = V.cOp ? comPartilha(byCode[V.cOp], V.partOp) : byCode[V.cMe];
     // a carta só vira na primeira vez que a revelação aparece; ao redesenhar a mesma revelação, ela já vem virada
     const jaVirada = V.phase === 'reveal' && !REV.nova;
-    $('slot-ai').innerHTML = `<div class="flipper${jaVirada ? '' : ' down'}">${cardHTML(opCard, false, false)}<div class="back" aria-label="Carta do oponente virada">${BACK}</div></div>`;
+    $('slot-ai').innerHTML = `<div class="flipper${jaVirada ? '' : ' down'}">${V.phase === 'reveal' ? cardHTML(opCard, false, false) : cardHTML(opCard, false, false).replace('<article ', '<article aria-hidden="true" ')}<div class="back" role="img" aria-label="Carta do oponente virada"${V.phase === 'reveal' ? ' aria-hidden="true"' : ''}>${BACK}</div></div>`;
     marcarResultado(V);
     if (V.phase === 'reveal' && REV.nova) {
       REV.nova = false;
@@ -1780,6 +1811,10 @@ button.attr:disabled { cursor: default; }
       TM.deadline = 0; TM.lockUntil = 0;
       if (!V.ended && V.phase === 'choose' && V.round === 1) distribuir(V);
       if (!V.ended && V.phase === 'over' && V.winner === 'me') efeito.vitoria();
+      if (!V.ended && V.phase === 'choose' && V.myTurn) requestAnimationFrame(() => {
+        const a = $('slot-me').querySelector('button.attr:not([disabled])'), f = document.activeElement;
+        if (a && (!f || f === document.body || f === $('next') || f.closest('#resultado'))) a.focus({ preventScroll: true });
+      });
       if (!V.ended && V.phase === 'choose') {
         const ms = NET.role === 'guest' ? V.chooseMs : (S && S.deadline ? S.deadline - Date.now() : 0);
         if (ms > 0) TM.deadline = Date.now() + ms;
