@@ -822,6 +822,13 @@ button.attr:disabled { cursor: default; }
   .dica .link-btn { font-size: .76rem; padding: 0; }
   .aviso-tutorial { font-size: .82rem; padding: 6px 12px; }
 }
+
+/* ---------- Partilha (D2) ----------
+   Selo dourado no canto esquerdo da arte e o +10 ao lado de cada valor. */
+.art .badge.partilha { right: auto; left: 8px; background: linear-gradient(90deg, #ffd27a, #e9a24c); color: #1a1208; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attr .val .mais { margin-left: 3px; font-size: .72em; font-weight: 700; color: #ffd27a; }
+.nota-partilha { display: block; font-size: .9em; color: #ffd27a; }
+@media (orientation: landscape) and (max-height: 540px) { .art .badge.partilha { left: 4px; top: 22px; font-size: .58rem; padding: 0 4px; } }
 </style>
 </head>
 <body>
@@ -980,6 +987,10 @@ button.attr:disabled { cursor: default; }
           <div class="ans"><p>Há dois trunfos: <strong>Morvane, o Frio Eterno</strong>, e <strong>Solmar, a Chama Eterna</strong>. Um trunfo vence qualquer carta, seja qual for o atributo. Morvane só perde para as cartas com <strong>Brasa Viva</strong> (Vaelith, Lirra e Ivra), que o queimam por dentro. Quando os dois trunfos se encontram, vence o atributo escolhido, como numa rodada normal.</p><p>Quem escolhe tem <strong>10 segundos</strong>. Se o tempo acabar, o jogo escolhe um atributo ao acaso. Depois de cada revelação, o botão de próxima rodada só libera após 3 segundos, para os dois verem o resultado.</p><p>No modo <strong>Online</strong>, um jogador cria uma sala e manda o código ou o link para o outro. Quem cria escolhe o baralho. O placar vale enquanto os dois estiverem na sala, e se alguém sair no meio, a partida é encerrada sem contar vitória.</p><p>As 20 cartas do <strong>Despertar</strong> são os seres primordiais, de antes das Eras. O atributo mais forte de cada uma chega a 110, mas todas têm pelo menos um ponto fraco.</p></div>
         </details>
         <details name="regras">
+          <summary>O que é a Partilha?</summary>
+          <div class="ans"><p>Cavaleiro e dragão que dividem uma Brasa sentem um ao outro. Quando a carta da vez tem o seu par na <strong>sua pilha</strong>, ela joga com <strong>+10 em todos os atributos</strong> (e −10 na Sombra, onde o menor vence). Os pares: Aerion e Ossyrax, Caelan e Umbrys, Miren e Sirel, Aelora e Solveth, Lirra e Ivra, Edrik e Ventoleve.</p></div>
+        </details>
+        <details name="regras">
           <summary>Como se vence a partida?</summary>
           <div class="ans"><p>Vence quem ficar com todas as cartas. Se a partida chegar a <strong>100 rodadas</strong>, vence quem tiver mais cartas na pilha (o monte do empate não conta).</p><p>Na <strong>Partida rápida</strong>, cada um recebe 10 cartas sorteadas entre todas as Eras e O Despertar. Na aba <strong>Cartas</strong> você pode estudar os atributos de cada uma antes de jogar.</p></div>
         </details>
@@ -1114,6 +1125,8 @@ button.attr:disabled { cursor: default; }
   // Fase 2: códigos que já têm imagem em imagens/<código>.webp (ex.: 'I-01')
   // Cartas do Despertar ainda sem imagem (usam a ilustração em código até a imagem chegar)
   const SEM_IMAGEM = [];
+  // Partilha (D2): cada cavaleiro com o seu dragão, nos dois sentidos
+  const PARES = { 'I-02': 'I-06', 'I-06': 'I-02', 'II-01': 'II-02', 'II-02': 'II-01', 'II-03': 'II-07', 'II-07': 'II-03', 'II-08': 'II-12', 'II-12': 'II-08', 'III-01': 'III-02', 'III-02': 'III-01', 'III-04': 'III-15', 'III-15': 'III-04' };
   const COM_IMAGEM = RAW.map(r => r[0]).filter(c => !SEM_IMAGEM.includes(c));
 
   const CARDS = RAW.map(r => ({
@@ -1370,6 +1383,18 @@ button.attr:disabled { cursor: default; }
     return null;
   }
 
+  /* Partilha (D2): se a carta da vez tem o seu par (cavaleiro ou dragão) na pilha do mesmo jogador, os dois estão
+     ligados pela Brasa e a carta joga com +10 em todos os atributos (−10 na Sombra, onde o menor vence).
+     A Partilha é medida no começo da rodada (S.part) e vale até a revelação, mesmo que o par mude de pilha nela. */
+  const BONUS_PARTILHA = 10;
+  function partilhaDe(lado) { const par = PARES[lado === 'me' ? S.cMe : S.cAi]; return par && S[lado].includes(par) ? par : null; }
+  function comPartilha(card, par) {
+    if (!card || !par) return card;
+    const c = { ...card, partilha: byCode[par].name };
+    for (const a of ATTRS) c[a.k] = a.low ? Math.max(0, card[a.k] - BONUS_PARTILHA) : card[a.k] + BONUS_PARTILHA;
+    return c;
+  }
+
   function startRound() {
     if (S.tutorial && S.round >= TUTORIAL.length) { fimTutorial(true); return; }
     if (S.me.length === 0 || S.ai.length === 0 || S.round >= LIMITE_RODADAS) {
@@ -1384,6 +1409,7 @@ button.attr:disabled { cursor: default; }
     }
     S.round++;
     S.cMe = S.me.shift(); S.cAi = S.ai.shift();
+    S.part = { me: partilhaDe('me'), ai: partilhaDe('ai') };
     S.phase = 'choose'; S.attr = null; S.result = null; S.ev = { type: 'choose' };
     armChooseTimer();
     render();
@@ -1401,6 +1427,7 @@ button.attr:disabled { cursor: default; }
   try { const d = localStorage.getItem('ysmera-dificuldade'); if (DIFICULDADES[d]) DIF = d; } catch (err) {}
   function escolherDificuldade(d) { if (!DIFICULDADES[d]) return; DIF = d; try { localStorage.setItem('ysmera-dificuldade', d); } catch (err) {} }
   function aiPick(card) {
+    card = comPartilha(card, S && S.part && S.part.ai);
     const forca = k => ATTRS.find(a => a.k === k).low ? 100 - card[k] : card[k];
     const ranked = ATTRS.map(a => a.k).sort((a, b) => forca(b) - forca(a));
     const dif = (S && S.dif) || DIF;
@@ -1435,7 +1462,8 @@ button.attr:disabled { cursor: default; }
   function resolve(k, auto) {
     if (!S || S.phase !== 'choose') return;
     clearTimeout(chooseTimer); S.deadline = 0;
-    const me = byCode[S.cMe], ai = byCode[S.cAi];
+    const part = S.part || {};
+    const me = comPartilha(byCode[S.cMe], part.me), ai = comPartilha(byCode[S.cAi], part.ai);
     const { r, why } = duel(me, ai, k);
     const chooser = S.turn;
     const n = 2 + S.pot.length;
@@ -1469,7 +1497,7 @@ button.attr:disabled { cursor: default; }
       cMe: self ? S.cMe : S.cAi, cOp: S.phase === 'reveal' ? (self ? S.cAi : S.cMe) : null,
       attr: S.attr, result: S.result ? (self ? S.result : INV[S.result]) : null, ev,
       log: self ? S.log : S.log.map(e => ({ ...e, me: e.ai, mv: e.av, ai: e.me, av: e.mv, r: INV[e.r] })),
-      dif: S.dif || null, tutorial: S.tutorial ? S.round : 0,
+      dif: S.dif || null, partMe: (S.part && S.part[p]) || null, partOp: S.phase === 'reveal' && S.part ? S.part[other] || null : null, tutorial: S.tutorial ? S.round : 0,
       winner: S.phase === 'over' ? (v => v === p ? 'me' : v ? 'op' : null)(vencedorFinal()) : null, limite: !!S.limite,
       online: isOnline(), names: { me: NET.names[p], op: NET.names[other] }, score: { me: NET.score[p], op: NET.score[other] },
       rematch: { me: S.rematch[p], op: S.rematch[other] }, ended: NET.ended,
@@ -1495,12 +1523,14 @@ button.attr:disabled { cursor: default; }
       return 'As duas pilhas acabaram num empate. A partida termina sem vencedor.';
     }
     if (ev.type === 'reveal') {
-      const me = byCode[V.cMe], ai = byCode[V.cOp], an = ATTRS.find(x => x.k === ev.k);
+      const me = comPartilha(byCode[V.cMe], V.partMe), ai = comPartilha(byCode[V.cOp], V.partOp), an = ATTRS.find(x => x.k === ev.k);
       const who = ev.auto ? `<strong>Tempo esgotado.</strong> Por ${ev.chooser === 'me' ? 'você' : Op}, o jogo escolheu` : ev.chooser === 'me' ? 'Você escolheu' : `${Op} escolheu`;
       let line = `${who} <strong>${an.n}</strong>${an.low ? ' (menor vence)' : ''}: ${esc(me.name)} ${me[ev.k]} × ${ai[ev.k]} ${esc(ai.name)}.`;
       if (ev.why === 'trunfo') line = `<strong>${esc(ev.r > 0 ? me.name : ai.name)}</strong> é trunfo e vence qualquer atributo.`;
       if (ev.why === 'duplo') line = `Os dois trunfos se enfrentam! ${line}`;
       if (ev.why === 'viva') line = `A Brasa Viva de <strong>${esc(ev.r > 0 ? me.name : ai.name)}</strong> queima <strong>${esc(ev.r > 0 ? ai.name : me.name)}</strong>.`;
+      const parts = [V.partMe && `${esc(me.name)} com ${esc(byCode[V.partMe].name)}`, V.partOp && `${esc(ai.name)} com ${esc(byCode[V.partOp].name)}`].filter(Boolean);
+      if (parts.length && ev.why !== 'trunfo' && ev.why !== 'viva') line += ` <span class="nota-partilha">Partilha: ${parts.join(' e ')}, +${BONUS_PARTILHA}.</span>`;
       if (ev.r > 0) return `${line} <strong class="w">Você leva ${ev.n} cartas.</strong>`;
       if (ev.r < 0) return `${line} <strong class="l">${Op} leva ${ev.n} cartas.</strong>`;
       return `${line} <strong class="t">Empate.</strong> As cartas vão para o monte.`;
@@ -1514,12 +1544,13 @@ button.attr:disabled { cursor: default; }
       const res = chosen ? (self ? CUR.result : INV[CUR.result]) : '';
       const cls = 'attr' + (chosen ? ' chosen ' + res : '');
       const v = card[a.k];
-      const inner = `<span class="lbl">${ICONE[a.k]}<span class="nome-attr">${a.n}</span>${a.low ? ' <small>menor vence</small>' : ''}</span><span class="val">${v}</span><span class="bar${a.low ? ' baixo' : ''}"><i class="${v > 100 ? 'alem' : ''}" style="width:${Math.min(v, 100)}%"></i></span>`;
+      const mais = card.partilha ? `<small class="mais">${a.low ? '−' : '+'}${BONUS_PARTILHA}</small>` : '';
+      const inner = `<span class="lbl">${ICONE[a.k]}<span class="nome-attr">${a.n}</span>${a.low ? ' <small>menor vence</small>' : ''}</span><span class="val">${v}${mais}</span><span class="bar${a.low ? ' baixo' : ''}"><i class="${v > 100 ? 'alem' : ''}" style="width:${Math.min(v, 100)}%"></i></span>`;
       return interactive
         ? `<li><button type="button" class="${cls}" data-k="${a.k}" aria-label="${a.n}: ${card[a.k]}">${inner}</button></li>`
         : `<li><div class="${cls}">${inner}</div></li>`;
     }).join('');
-    const badge = badgeOf(card);
+    const badge = badgeOf(card) + (card.partilha ? `<span class="badge partilha" title="${esc(card.partilha)} está na mesma pilha: +${BONUS_PARTILHA} em todos os atributos">Partilha com ${esc(card.partilha)}</span>` : '');
     return `<article class="face${card.trunfo ? ' trunfo' : ''}${card.viva ? ' viva' : ''}${card.side ? ' lado-' + card.side : ''}" data-era="${card.era}" aria-label="Carta ${esc(card.name)}">
       <div class="art">${art(card, gallery ? '' : (self ? 'me' : 'ai'))}${badge}</div>
       <div class="ident">
@@ -1591,10 +1622,10 @@ button.attr:disabled { cursor: default; }
       return;
     }
     const canPick = V.phase === 'choose' && V.myTurn;
-    $('slot-me').innerHTML = `<div class="flipper">${cardHTML(byCode[V.cMe], true, true)}</div>`;
+    $('slot-me').innerHTML = `<div class="flipper">${cardHTML(comPartilha(byCode[V.cMe], V.partMe), true, true)}</div>`;
     $('slot-me').querySelectorAll('button.attr').forEach(b => { b.disabled = !canPick; });
     // carta do oponente: enquanto está virada, a frente usa a sua própria carta só para dar o tamanho (fica escondida)
-    const opCard = byCode[V.cOp || V.cMe];
+    const opCard = V.cOp ? comPartilha(byCode[V.cOp], V.partOp) : byCode[V.cMe];
     // a carta só vira na primeira vez que a revelação aparece; ao redesenhar a mesma revelação, ela já vem virada
     const jaVirada = V.phase === 'reveal' && !REV.nova;
     $('slot-ai').innerHTML = `<div class="flipper${jaVirada ? '' : ' down'}">${cardHTML(opCard, false, false)}<div class="back" aria-label="Carta do oponente virada">${BACK}</div></div>`;
