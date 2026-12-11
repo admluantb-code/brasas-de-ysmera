@@ -1110,7 +1110,7 @@ button.attr:disabled { cursor: default; }
         </details>
         <details name="regras">
           <summary>Como se vence a partida?</summary>
-          <div class="ans"><p>Vence quem ficar com todas as cartas. Se a partida chegar a <strong>100 rodadas</strong>, vence quem tiver mais cartas na pilha (o monte do empate não conta).</p><p>Na <strong>Partida rápida</strong>, cada um recebe 10 cartas sorteadas entre todas as Eras e O Despertar. Na aba <strong>Cartas</strong> você pode estudar os atributos de cada uma antes de jogar.</p></div>
+          <div class="ans"><p>Vence quem ficar com todas as cartas. Se a partida chegar a <strong>100 rodadas</strong>, vence quem tiver mais cartas na pilha (o monte do empate não conta).</p><p>Na <strong>Partida rápida</strong>, cada um recebe 10 cartas sorteadas entre todas as Eras e O Despertar, e entre elas sempre há um cavaleiro e o seu dragão (veja a Partilha). Na aba <strong>Cartas</strong> você pode estudar os atributos de cada uma antes de jogar.</p></div>
         </details>
       </div>
     </div>
@@ -1455,7 +1455,7 @@ button.attr:disabled { cursor: default; }
   /* Tempos da rodada: 10 s para escolher o atributo e 3 s antes de liberar "Próxima rodada".
      O anfitrião (ou o próprio aparelho, contra o computador) é quem decide quando o tempo acaba. */
   const TEMPO_ESCOLHA = 10000, TEMPO_PROXIMA = 3000, TEMPO_DISTRIBUIR = 1900;
-  // Limite de rodadas (U4): ao chegar nele, vence quem tiver mais cartas na pilha. Partida rápida: 20 cartas sorteadas.
+  // Limite de rodadas (U4): ao chegar nele, vence quem tiver mais cartas na pilha. Partida rápida: 20 cartas sorteadas, com um par garantido.
   const LIMITE_RODADAS = 100, CARTAS_RAPIDA = 20;
   let chooseTimer = null;
   const TM = { key: '', deadline: 0, lockUntil: 0, tick: null, unlock: null };
@@ -1493,11 +1493,19 @@ button.attr:disabled { cursor: default; }
     return { venci: st.vitorias[p], perdi: st.vitorias[o], empates: st.empates, maiorMonte: st.maiorMonte, mvp: melhor(p), mvpOp: melhor(o) };
   }
 
+  // Partida rápida: 20 cartas sorteadas, sempre com um cavaleiro e o seu dragão (um par da Partilha, sorteado entre os pares)
+  function sortearRapida() {
+    const pares = [...new Set(Object.keys(PARES).filter(c => byCode[c] && byCode[PARES[c]]).map(c => [c, PARES[c]].sort().join('|')))].map(s => s.split('|'));
+    const par = pares.length ? pares[Math.floor(Math.random() * pares.length)] : [];
+    const resto = shuffle(CARDS.map(c => c.code).filter(c => !par.includes(c))).slice(0, CARTAS_RAPIDA - par.length);
+    return shuffle([...par, ...resto]);
+  }
+
   function newGame(era) {
     clearTimeout(aiTimer); clearTimeout(chooseTimer);
     era = era ?? $('era').value;
     const pool = era === 'rapida'
-      ? shuffle(CARDS.map(c => c.code)).slice(0, CARTAS_RAPIDA)
+      ? sortearRapida()
       : shuffle(CARDS.filter(c => era === 'all' || String(c.era) === era).map(c => c.code));
     const half = Math.floor(pool.length / 2); // com número ímpar, o oponente fica com uma carta a mais
     S = { era, me: pool.slice(0, half), ai: pool.slice(half), pot: [], turn: isOnline() ? (Math.random() < 0.5 ? 'me' : 'ai') : 'me', phase: 'choose', round: 0, cMe: null, cAi: null, attr: null, result: null, ev: null, log: [], rematch: { me: false, ai: false }, counted: false, gid: Date.now() % 1e9, stats: novaEstatistica(), dif: isOnline() ? null : DIF };
