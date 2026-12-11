@@ -17,7 +17,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Almendra:wght@400;700&family=Almendra+SC&family=Alegreya:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Grenze:ital,wght@0,400;0,600;0,700;0,800;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturMaguntia&display=swap">
 <style>
 /* Layout: mesa de brasas; sua carta, placar ao centro, carta do oponente. No celular as cartas empilham e o placar fica preso no rodapé. */
 :root {
@@ -34,18 +34,20 @@
   --win: #7fd19f;
   --lose: #ee8b77;
   --tie: #cdb8f2;
-  /* Papéis das fontes (G6):
-     --f-gotica  Grenze Gotisch: só o título do jogo, as abas do alto, o desfecho da partida (Vitória/Derrota), os botões de ação
-                 (Próxima rodada, Jogar, Criar sala, Entrar…) e os números grandes (cronômetro, código da sala).
-     --f-display Almendra: nomes (cartas, personagens) e títulos de seção.
-     --f-sc      Almendra SC: rótulos curtos da mesa (Você, Rodada, Histórico).
-     --f-body    Source Sans 3: todo o resto do texto, números das cartas e botões comuns.
-     --f-livro   Alegreya: só o texto dos livros, na aba História. */
-  --f-gotica: "Grenze Gotisch", "Almendra", Georgia, serif;
-  --f-display: "Almendra", "Palatino Linotype", Georgia, serif;
-  --f-sc: "Almendra SC", "Almendra", Georgia, serif;
-  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
-  --f-livro: "Alegreya", "Palatino Linotype", Georgia, serif;
+  /* Papéis das fontes (G6, revistos em 11/12 para um ar mais medieval):
+     --f-gotica    Grenze Gotisch: o título do jogo, as abas do alto, os filtros da galeria, o desfecho da partida, os botões de ação,
+                   os números grandes (cronômetro, código da sala) e, na História, os títulos dos livros e dos capítulos.
+     --f-display   IM Fell English SC: nomes (cartas, personagens) e títulos de seção, em versalete de livro antigo.
+     --f-sc        IM Fell English SC: rótulos curtos da mesa (Você, Rodada, Histórico).
+     --f-body      Grenze: todo o resto do texto, números das cartas e botões comuns (serifa medieval, legível em tamanho pequeno).
+     --f-livro     IM Fell English: o texto dos livros, na aba História, como uma página impressa antiga.
+     --f-capitular UnifrakturMaguntia: só a letra capitular do início de cada capítulo. */
+  --f-gotica: "Grenze Gotisch", "Grenze", Georgia, serif;
+  --f-display: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  --f-sc: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  --f-body: "Grenze", "Palatino Linotype", Georgia, serif;
+  --f-livro: "IM Fell English", "Palatino Linotype", Georgia, serif;
+  --f-capitular: "UnifrakturMaguntia", "Grenze Gotisch", Georgia, serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -1155,6 +1157,66 @@ body:has(#story[data-book="3"]) .paisagem-livro, .story[data-book="3"] .frontisp
   .paisagem-livro::after { background: rgba(18, 26, 38, .55); }
 }
 @media (prefers-reduced-motion: reduce) { .paisagem-livro { transition: none; } }
+
+/* ---------- Cabeçalho com o título em duas linhas, centralizado (11/12) ----------
+   Computador: abas à esquerda, título no meio, ajuda e som à direita. Telas médias e celular em pé: título em cima, abas e som embaixo.
+   Celular deitado: continua numa linha só, título pequeno (regras do bloco "Celular deitado"). */
+header {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "abas titulo som" "ctrl ctrl ctrl"; align-items: center; gap: 12px 24px;
+}
+header .titulo { grid-area: titulo; text-align: center; }
+header .tabs { grid-area: abas; justify-self: start; }
+header .som-box { grid-area: som; justify-self: end; margin-left: 0; }
+header .controls { grid-area: ctrl; }
+h1 { font-size: clamp(3rem, 8.4vw, 5.4rem); line-height: .9; }
+h1 .forja { display: block; }
+h1 .forja + .forja { margin-top: -.06em; }
+h1::before { left: 22%; } h1::after { left: 40%; }
+.sub { max-width: 27em; margin: 10px auto 0; text-wrap: balance; }
+@media (max-width: 1000px) {
+  header { grid-template-columns: auto auto; grid-template-areas: "titulo titulo" "abas som" "ctrl ctrl"; justify-content: space-between; }
+  header .tabs { justify-self: start; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  header { display: flex; }
+  header .titulo { text-align: left; }
+  h1 { font-size: 1.4rem; line-height: .95; }
+  h1 .forja { display: inline-block; }
+  h1 .forja + .forja { margin-top: 0; }
+  header .som-box { margin-left: auto; }
+}
+
+/* ---------- Fontes medievais: ajustes de tamanho ----------
+   IM Fell tem letras mais miúdas que as anteriores; o texto dos livros sobe um pouco. */
+.story { font-size: 1.24rem; line-height: 1.72; }
+.manuscrito .book-head h2, .manuscrito .chapter h3 { font-family: var(--f-gotica); font-weight: 700; letter-spacing: .01em; }
+.manuscrito .book-head h2 { font-size: clamp(2.3rem, 6.6vw, 3.3rem); }
+.manuscrito .chapter h3 { font-size: clamp(1.6rem, 4.6vw, 2.1rem); }
+.manuscrito .chapter p.first::first-letter { font-family: var(--f-capitular); font-weight: 400; font-size: 4.1em; line-height: .8; padding: .05em .08em 0 0; }
+.manuscrito .toc button { font-size: 1.12rem; }
+
+/* ---------- O Despertar: dourado celeste ----------
+   Títulos, capitular e ornamentos do Prelúdio em ouro com brilho, como luz de estrela sobre o pergaminho. */
+.story[data-book="0"] { --acc: #ffe7a3; --tinta: #9a6f12; }
+.story[data-book="0"] .manuscrito .book-head h2, .story[data-book="0"] .manuscrito .chapter h3 {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #6d4a08 0%, #a77a18 24%, #d9a93a 40%, #f6d77c 48%, #fff4cf 50%, #f6d77c 52%, #d9a93a 60%, #a77a18 76%, #6d4a08 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+  filter: drop-shadow(0 0 .5px rgba(80, 52, 6, .8)) drop-shadow(0 0 10px rgba(255, 214, 120, .55));
+  animation: forja 9s ease-in-out infinite;
+}
+.story[data-book="0"] .manuscrito .chapter p.first::first-letter { color: #a8791a; text-shadow: 0 0 10px rgba(255, 214, 120, .75), 0 0 2px rgba(120, 80, 10, .5); }
+.story[data-book="0"] .manuscrito .orn circle { fill: #c8962a; filter: drop-shadow(0 0 3px rgba(255, 220, 130, .9)); }
+.story[data-book="0"] .books button[data-book="0"][aria-pressed="true"] { color: #ffe7a3; text-shadow: 0 0 12px rgba(255, 220, 140, .7); }
+@media (prefers-reduced-motion: reduce) { .story[data-book="0"] .manuscrito .book-head h2, .story[data-book="0"] .manuscrito .chapter h3 { animation: none; background-position: 50% 0; } }
+/* Durante a partida o título fica numa linha só e menor, para a mesa caber inteira. */
+@media not ((orientation: landscape) and (max-height: 540px)) {
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) h1 .forja { display: inline-block; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) h1 .forja + .forja { margin-top: 0; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) .sub { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1163,8 +1225,8 @@ body:has(#story[data-book="3"]) .paisagem-livro, .story[data-book="3"] .frontisp
 <div class="paisagem-livro" aria-hidden="true"></div>
 <div class="wrap">
   <header>
-    <div>
-      <h1><span class="forja">Brasas de Ysmera</span></h1>
+    <div class="titulo">
+      <h1 aria-label="Brasas de Ysmera"><span class="forja">Brasas de</span> <span class="forja">Ysmera</span></h1>
       <p class="sub">Seres primordiais, cavaleiros e dragões. Escolha um atributo e vença a carta do oponente.</p>
     </div>
     <div class="som-box">
