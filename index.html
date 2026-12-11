@@ -837,6 +837,53 @@ button.attr:disabled { cursor: default; }
 .attr .val .mais { margin-left: 3px; font-size: .72em; font-weight: 700; color: #ffd27a; }
 .nota-partilha { display: block; font-size: .9em; color: #ffd27a; }
 @media (orientation: landscape) and (max-height: 540px) { .art .badge.partilha { left: 4px; top: 22px; font-size: .58rem; padding: 0 4px; } }
+
+/* ---------- Galeria detalhada (G7) ----------
+   Filtros numa linha sob os botões das Eras. A carta da galeria vira um botão que abre a ficha: a carta grande
+   à esquerda e o texto à direita (no celular em pé, um embaixo do outro). O trecho do livro usa a fonte dos livros. */
+.gal-filtros { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-top: 14px; }
+.gal-filtros .field { min-width: 160px; }
+.gal-filtros .gal-busca { flex: 1 1 200px; max-width: 320px; }
+.gal-conta { margin: 0 0 9px auto; color: var(--muted); font-size: .92rem; }
+.gal-vazia { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 40px 10px; }
+.ficha-btn { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: 16px; cursor: pointer; }
+.ficha-btn:hover { border: 0; }
+.ficha-btn:hover .face { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(3, 6, 12, .55), 0 0 0 1px rgba(240, 138, 44, .35); }
+.ficha-btn .face { transition: transform .2s ease, box-shadow .2s ease; }
+.ficha-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
+.ficha-d { width: min(96vw, 1000px); max-height: 92vh; padding: 0; border: 1px solid rgba(240, 138, 44, .45); border-radius: 16px; background: linear-gradient(175deg, var(--card), var(--night-2)); color: var(--text); box-shadow: 0 30px 60px rgba(3, 6, 12, .7); overflow: hidden; }
+.ficha-d::backdrop { background: rgba(5, 8, 14, .78); }
+.ficha-topo { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--edge); }
+.ficha-topo button { min-width: 40px; font-size: 1.2rem; line-height: 1; padding: 6px 10px; }
+.ficha-topo button:disabled { opacity: .35; cursor: default; }
+.ficha-topo .ficha-fechar { margin-left: auto; font-size: .95rem; }
+.ficha-pos { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.ficha-corpo { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 26px; padding: 20px 22px 24px; max-height: calc(92vh - 58px); overflow: auto; }
+.ficha-carta .face { box-shadow: 0 14px 30px rgba(3, 6, 12, .6); }
+.ficha-texto { display: grid; gap: 8px; align-content: start; max-width: 60ch; }
+.ficha-texto h2 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 2rem; line-height: 1.05; color: var(--ember); }
+.ficha-titulo { margin: 0 0 6px; color: var(--muted); }
+.ficha-texto h3 { margin: 10px 0 0; font-family: var(--f-sc); font-size: 1rem; color: var(--muted); font-weight: 400; }
+.ficha-texto p { margin: 0; line-height: 1.55; }
+.ficha-texto blockquote { margin: 4px 0 0; padding: 4px 0 4px 16px; border-left: 2px solid var(--ember); font-family: var(--f-livro); font-style: italic; font-size: 1.1rem; line-height: 1.6; color: #ebe5da; }
+.ficha-fonte { color: var(--muted); font-size: .88rem; }
+.ficha-par { padding: 8px 12px; border-radius: 10px; background: rgba(233, 162, 76, .1); border: 1px solid rgba(233, 162, 76, .3); font-size: .95rem; }
+.ficha-texto .link-btn { justify-self: start; color: var(--ember); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .ficha-btn .face { transition: none; } .ficha-btn:hover .face { transform: none; } }
+@media (max-width: 760px) and (orientation: portrait) {
+  .ficha-corpo { grid-template-columns: 1fr; gap: 18px; padding: 14px; }
+  .ficha-carta { max-width: 300px; justify-self: center; width: 100%; }
+  .gal-filtros .field { flex: 1 1 140px; min-width: 0; }
+  .gal-conta { margin: 0; width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .ficha-d { max-height: 96vh; width: 96vw; }
+  .ficha-topo { padding: 4px 10px; }
+  .ficha-topo button { padding: 2px 10px; }
+  .ficha-corpo { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 16px; padding: 10px 14px; max-height: calc(96vh - 40px); }
+  .ficha-texto h2 { font-size: 1.4rem; }
+  .ficha-texto p, .ficha-texto blockquote { font-size: .88rem; }
+}
 </style>
 </head>
 <body>
@@ -1019,7 +1066,7 @@ button.attr:disabled { cursor: default; }
     <div class="gallery-head">
       <div>
         <h2>As 80 cartas</h2>
-        <p>Todos os personagens de Ysmera e seus atributos.</p>
+        <p>Todos os personagens de Ysmera e seus atributos. Toque numa carta para ver a ficha e o trecho da história.</p>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por Era">
         <button type="button" data-era="all" aria-pressed="true">Todas</button>
@@ -1029,7 +1076,14 @@ button.attr:disabled { cursor: default; }
         <button type="button" data-era="3" aria-pressed="false">Era do Exílio</button>
       </div>
     </div>
+    <div class="gal-filtros">
+      <label class="field">Povo <select id="gal-povo"></select></label>
+      <label class="field">Ordenar <select id="gal-ordem"><option value="">Número da carta</option><option value="p">Poder</option><option value="m">Magia</option><option value="c">Coragem</option><option value="s">Sabedoria</option><option value="v">Vínculo</option><option value="x">Sombra (menor primeiro)</option></select></label>
+      <label class="field gal-busca">Buscar <input id="gal-busca" type="search" placeholder="Nome do personagem" autocomplete="off"></label>
+      <p class="gal-conta" id="gal-conta" aria-live="polite"></p>
+    </div>
     <div class="gallery" id="gallery"></div>
+    <dialog class="ficha-d" id="ficha" aria-labelledby="ficha-nome"></dialog>
   </section>
 
   <section id="view-historia" aria-label="História de Ysmera" hidden>
@@ -1136,6 +1190,8 @@ button.attr:disabled { cursor: default; }
   const SEM_IMAGEM = [];
   // Partilha (D2): cada cavaleiro com o seu dragão, nos dois sentidos
   const PARES = { 'I-02': 'I-06', 'I-06': 'I-02', 'II-01': 'II-02', 'II-02': 'II-01', 'II-03': 'II-07', 'II-07': 'II-03', 'II-08': 'II-12', 'II-12': 'II-08', 'III-01': 'III-02', 'III-02': 'III-01', 'III-04': 'III-15', 'III-15': 'III-04' };
+  // Galeria (G7): "Quem é" e "Ligações" de cada personagem, para a ficha da carta
+  const FICHAS = {"D-01":["A força do Frio, que existia antes de tudo e odeia o calor. Disperso por Solmar no fim do Despertar.","Seus fragmentos ocupam o príncipe da Lua Alta no Livro I e sussurram para Caelan no Livro II."],"D-02":["A centelha que acordou o mundo. Venceu Morvane e subiu ao céu como o sol.","Rival eterno de Morvane. O segundo trunfo do jogo."],"D-03":["O dragão colossal nascido do sopro de Solmar. Sua sombra aqueceu a terra.","Pai de Vaelith. Antes de dormir, deu a ela o fogo que restava."],"D-04":["A natureza desperta pelo fogo de Ignaroth. Fez nascer a relva, os rios e as florestas.","O continente leva o nome dela."],"D-05":["A árvore colossal que brotou da mão de Ysmera. Suas raízes atravessam o continente.","Das sementes dela vieram os Arbóreos, como Carvalhar e Brotânea."],"D-06":["O primeiro dos Seléni, desperto sob a luz de Selenna. Foi o primeiro a esmaecer, e aceitou.","Ancestral dos reis da Lua Alta, e portanto de Sereth e de seu irmão."],"D-07":["Despertou martelando dentro da montanha, com a primeira runa queimando na testa. Inventou as runas.","Ancestral dos Ferrobrumos. Morvane aprendeu as runas observando-o, e as usou contra Vaelith."],"D-08":["A coruja colossal que enxerga no escuro. Mostrou a Solmar onde ficava o vazio de Morvane.","Guia dos Seléni nas noites sem lua."],"D-09":["O primeiro humano, desperto ao amanhecer. Nunca parou de andar.","Astrena leva o nome dele, e Edrik descende dele."],"D-10":["A centelha que Solmar atirou ao alto para iluminar as noites. Virou a lua.","Os Seléni levam o nome dela."],"D-11":["A águia colossal que leva o calor de um lado a outro do céu.","Mãe dos hipogrifos, ancestral de Grifalto e Ventoleve."],"D-12":["A serpente colossal que cavava sob a terra para engolir os que despertavam.","Seu corpo enrolado abriu a cratera que virou o Abismo de Cinza."],"D-13":["A aranha gigante que tece teias de geada onde a luz nunca chega.","Ainda vive nas grutas mais fundas de Ysmera."],"D-14":["Descobriu que todo fogo deixa cinza, e que a cinza obedece ao frio. Ergueu os primeiros seres de cinza.","Origem dos Cinzentos que Morvane ergue no Livro I."],"D-15":["O lobo colossal que congela tudo onde pisa. Fiel a Morvane até o fim.","Ainda uiva nos invernos mais duros do norte."],"D-16":["O leviatã que puxa o calor das ondas para o fundo gelado do mar.","Mergulhou para o fundo e nunca mais subiu. Tirrash caiu no mar dele no Livro I."],"D-17":["O gigante de pedra que só acordou quando a Serpente rachou suas costas.","Seu corpo virou as montanhas de Ferrobruma."],"D-18":["A tempestade viva, que vai aonde quer e não obedece a ninguém.","Ancestral dos raios que correm nos chifres de Ossyrax."],"D-19":["A giganta que chorou pelos mortos dos dois lados da guerra.","Suas lágrimas formaram as planícies de sal, onde vive Ysra."],"D-20":["Tece um fio para cada chama, e cada fio tem um tamanho. Recusou-se a cortar todos e a fazer algum sem fim.","Origem do Esmaecer dos Seléni e da vida curta dos humanos."],"I-01":["A maior das filhas de Ignaroth. Partiu o próprio coração para que Morvane não tomasse seu fogo.","Vítima de Morvane. As Brasas são o que restou dela."],"I-02":["Aluno de Morvane, venceu Ossyrax em duelo e se tornou o Primeiro Cavaleiro.","Aluno de Morvane, Partilha com Ossyrax."],"I-03":["Rainha da Lua Alta. Reuniu os povos e assinou primeiro o Pacto contra o próprio irmão.","Irmã de Morvane."],"I-04":["Rei dos anões de Ferrobruma. Forjou as correntes que fecham o Abismo de Cinza.","Guarda a Brasa usada nas correntes."],"I-05":["Chefe humano que segurou o Desfiladeiro de Hesk por três dias.","Amigo de infância de Velan, o homem que virou Velkar."],"I-06":["Dragão selvagem que exigiu um duelo antes de aceitar o Pacto.","Partilha com Aerion, rival de Tirrash."],"I-07":["Feiticeira humana que gastou metade da vida para selar Morvane.","Usou a sexta Brasa."],"I-08":["O primeiro Cinzento. Antes de morrer, era Velan Karr.","Antigo amigo de Brann, general de Morvane."],"I-09":["Rastreadora que encontrou três Brasas e sentiu o calor da sétima.","Deu a Brasa da primeira Partilha."],"I-10":["Dragão que traiu Vaelith em troca de uma Brasa e caiu no mar.","Aliado de Morvane, rival de Ossyrax."],"I-11":["Erudito Seléni que escreveu o Pacto e a crônica desta Era.","O narrador do quadrinho."],"I-12":["O mais velho dos Arbóreos. Morvane queimou sua floresta, e ele marchou para a guerra pela primeira vez em mil anos.","Inimigo de Gorvath. Sua semente vira Brotânea (III-14)."],"I-13":["Senhor dos hipogrifos das montanhas. Levou Ashka pelos céus na caça às Brasas.","Montaria de Ashka. Ancestral de Ventoleve (III-15)."],"I-14":["Caçador de Sereth e amigo de Aerion. Achou a trilha escondida do Desfiladeiro de Hesk.","Amigo de Aerion. Salvou Sereth de Nyssa."],"I-15":["Aluna e seguidora fiel de Morvane. Tentou matar Sereth na noite do Pacto.","Aluna de Morvane. Saltou no Abismo atrás dele."],"I-16":["Gigante erguido da cinza de uma cidade inteira. Caiu no Abismo lutando contra Carvalhar.","Criação de Morvane. Caiu no Abismo com Carvalhar."],"I-17":["Filha de Vaelith. Foi a primeira dragoa a aceitar o Pacto.","Filha de Vaelith."],"I-18":["Capitão que viu Tirrash cair no mar e jurou que o dragão se mexeu debaixo das ondas.","Viu a queda de Tirrash. Gancho da sombra sob as ondas."],"I-19":["Filha de Kordrim. Manteve a forja acesa por três dias enquanto o pai forjava as correntes.","Filha de Kordrim. Herdou o trono de Ferrobruma."],"I-20":["Escudeiro de quinze anos que protegeu Brann em Hesk. Primeiro aprendiz da Ordem.","Escudeiro de Brann, aprendiz de Aerion. Primeiro humano a fazer a Partilha."],"II-01":["Filho de um barqueiro de Astrena. Melhor cavaleiro da Ordem, abriu o Abismo por medo de envelhecer.","Partilha com Umbrys, amigo de infância de Miren, aprendiz de Aelora, aluno de Fennick."],"II-02":["Dragoa cor de chumbo. Seguiu Caelan porque não conseguiu deixá-lo sozinho no medo.","Partilha com Caelan. Está de luto pelo menino que ele era."],"II-03":["Grã-Mestra por quase quatro séculos. Demorou a acreditar na traição do aprendiz.","Parceira de Solveth, mestra de Caelan."],"II-04":["Rei cansado da Ordem. Negou os soldados e abriu os portões para Morvane.","Convencido em segredo por Caelan. Ancestral de Edrik."],"II-05":["Mestra forjadora, do sangue de Kordrim. Percebeu os quatro encaixes da sela.","Forjou a sela usada no roubo. Ancestral de Gundar."],"II-06":["Guardião dos Anais e narrador desta Era. Escondeu o último exemplar.","Ensinou Caelan a ler, deu a Miren a pista da sétima Brasa."],"II-07":["O dragão mais velho da Ordem, de escamas brancas como sal.","Partilha com Aelora. Foi o primeiro a sentir o Abismo respirar."],"II-08":["Cavaleira Seléni que fugiu do Ninho com três ovos.","Partilha com Sirel, que morreu na fuga. Amiga de Caelan."],"II-09":["Dupla de artistas de estrada: Faísca salta, Fio toca a viela. Levaram Miren até Fennick e espalharam a história da queda.","Levaram Miren até Fennick."],"II-10":["Mestre de magia da Ordem. Ergueu um escudo de luz sobre o Ninho para Miren fugir.","Professor de Caelan. Morreu protegendo o Ninho."],"II-11":["Estudioso do Abismo. Ajudou Caelan a decifrar o feitiço de Nymeris, achando que conhecimento não tem lado.","Ajudou Caelan. Levou os livros para Astrena, onde Sarvek (III-17) os estudou."],"II-12":["Dragoa de Miren, pequena e veloz. Morreu depois de tirar Miren e os ovos de Alto Fulgor.","Partilha com Miren."],"II-13":["Treinou Caelan e Miren desde crianças. Segurou o portão de Alto Fulgor na Noite das Asas Caídas.","Mestre de Caelan e Miren. Morreu no portão."],"II-14":["Pai de Caelan. Envelheceu remando no porto de Astrena e morreu sem saber o que o filho fez.","Pai de Caelan."],"II-15":["Conselheiro do rei Oswin. Ajudou Caelan na corte e depois fundou a Inquisição do Rei Cinzento.","Aliado de Caelan na corte. Fundou a Inquisição de Sabel Vorn (III-07)."],"II-16":["Cuidou dos ovos da Ordem por cinquenta anos. Escolheu os três que Miren levou.","Escolheu os três ovos, um deles o de Ivra."],"II-17":["Cavaleira de guarda em Hesk com Caelan. Foi a primeira a enfrentar Morvane quando o Abismo se abriu.","De guarda com Caelan em Hesk."],"II-18":["Formado dos ossos dos dragões caídos na Noite das Asas Caídas. Ancestral de todos os wyverns cinzentos.","Seus ossos serviram a Sarvek para criar Rasgador (III-08)."],"II-19":["Esposa de Oswin. Fugiu para o norte com o príncipe no colo na noite em que Astrena caiu.","Mulher de Oswin. Ancestral de Edrik."],"II-20":["Capitã da guarda de Astrena. Desobedeceu ao rei para escoltar a rainha e o príncipe.","Escoltou a rainha e o príncipe."],"III-01":["Pastora que encontrou o ovo de Ivra.","Partilha com Ivra, aluna de Tobrin."],"III-02":["Dragoa que nasceu com a sétima Brasa no peito.","Partilha com Lirra. Um dos três ovos de Miren."],"III-03":["Narrador. Achou os Anais na cabana onde Fennick se despediu de Miren.","Mestre de Lirra."],"III-04":["Príncipe exilado, coroado no fim.","Descendente de Oswin, vence Garran."],"III-05":["Senhora dos Seléni da Floresta Velada. Muda de ideia e decide a batalha.",""],"III-06":["Anão forjador, descendente de Dorna.","Forja a sela de Lirra e o escudo de Edrik."],"III-07":["Inquisidora do norte, desarmada por Kessa.","Montava Rasgador."],"III-08":["Wyvern de cinza e ossos, derrubado por Malgrath.","Montaria de Sabel."],"III-09":["Ladra meio-Seléni. Entrou por dinheiro e ficou por amizade.","Liberta Malgrath, salva Lirra."],"III-10":["Dragão acorrentado em Astrena, libertado pela rebelião.","Volta a voar livre."],"III-11":["Vidente cega das planícies de sal.","Profecia da neve do norte, segredo da Brasa viva."],"III-12":["General do Rei, com um braço de cinza viva.","Vencido por Edrik."],"III-13":["Bardo de taverna. Suas canções sobre Lirra fizeram o povo de Astrena abrir os portões.","Suas canções abrem os portões de Astrena."],"III-14":["Nasceu da semente de Carvalhar, plantada por Sereth. Guardiã da Floresta Velada.","Nascida da semente de Carvalhar (I-12)."],"III-15":["Descendente de Grifalto. Escolheu Edrik como cavaleiro.","Montaria de Edrik. Descendente de Grifalto (I-13)."],"III-16":["Curandeira da Floresta Velada. Curou a asa de Ivra e convenceu Nisael a voltar à guerra.","Curou Ivra e convenceu Nisael."],"III-17":["Feiticeiro da corte do Rei Cinzento. Cria os wyverns e prende Malgrath com feitiços.","Estudou os livros de Cassien (II-11). Mantinha Malgrath preso."],"III-18":["Tenente de Edrik e descendente de Brann. Carrega um escudo cinzento como o do antepassado.","Descendente de Brann (I-05)."],"III-19":["Contrabandista dos esgotos de Astrena. Ensinou Kessa a roubar.","Mestre de Kessa."],"III-20":["Tio de Lirra. Ficou em Valebruma para atrasar a Inquisidora.","Tio de Lirra."]};
   const COM_IMAGEM = RAW.map(r => r[0]).filter(c => !SEM_IMAGEM.includes(c));
 
   const CARDS = RAW.map(r => ({
@@ -2412,16 +2468,125 @@ button.attr:disabled { cursor: default; }
   $('sala-era').innerHTML = $('era').innerHTML;
   try { $('nome').value = localStorage.getItem('ysmera-nome') || ''; } catch (err) {}
 
-  /* ---------- Galeria de cartas ---------- */
+  /* ---------- Galeria de cartas (G7) ----------
+     Filtros por Era (botões), por povo e por nome, e ordem por número ou por atributo. Tocar numa carta abre a ficha:
+     a carta grande, quem é o personagem, as ligações (do LORE.md) e o trecho do livro em que ele aparece, com
+     "Ler no livro", que abre a aba História no capítulo. Na ficha, as setas (e o teclado) passam para a carta vizinha. */
+  const GAL = { era: 'all', povo: '', ordem: '', busca: '', lista: [], aberta: -1 };
   let galleryEra = null;
-  function buildGallery(era) {
-    if (galleryEra === era) return;
-    galleryEra = era;
-    $('gallery').innerHTML = CARDS.filter(c => era === 'all' || String(c.era) === era).map(c => cardHTML(c, false, false, true)).join('');
+  const POVOS = [
+    ['fogo', 'Primordiais do Fogo'], ['frio', 'Primordiais do Frio'], ['neutro', 'Primordiais neutros'],
+    ['dragao', 'Dragões'], ['seleni', 'Seléni'], ['humano', 'Humanos'], ['ferro', 'Ferrobrumos'],
+    ['cinza', 'Cinzentos'], ['arboreo', 'Arbóreos'], ['hipogrifo', 'Hipogrifos']
+  ];
+  function povoDe(c) {
+    if (c.era === 0) return c.side; // O Despertar: o lado (fogo, frio ou neutro)
+    const p = c.people;
+    if (/Dragão/.test(p)) return 'dragao';
+    if (/Seléni/.test(p)) return 'seleni';
+    if (/Human/.test(p)) return 'humano';
+    if (/Ferrobrum/.test(p)) return 'ferro';
+    if (/Cinzento/.test(p)) return 'cinza';
+    if (/Arbóre/.test(p)) return 'arboreo';
+    if (/Hipogrifo/.test(p)) return 'hipogrifo';
+    return '';
+  }
+  const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  $('gal-povo').innerHTML = '<option value="">Todos</option>' + POVOS.filter(([k]) => CARDS.some(c => povoDe(c) === k)).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+
+  function buildGallery(era, forcar) {
+    if (era === galleryEra && !forcar) return;
+    galleryEra = era; GAL.era = era;
+    const busca = semAcento(GAL.busca.trim());
+    let lista = CARDS.filter(c => (era === 'all' || String(c.era) === era) && (!GAL.povo || povoDe(c) === GAL.povo) && (!busca || semAcento(c.name + ' ' + c.title).includes(busca)));
+    if (GAL.ordem) {
+      const low = ATTRS.find(a => a.k === GAL.ordem).low;
+      lista = lista.slice().sort((a, b) => low ? a[GAL.ordem] - b[GAL.ordem] : b[GAL.ordem] - a[GAL.ordem]);
+    }
+    GAL.lista = lista.map(c => c.code);
+    $('gallery').innerHTML = lista.length
+      ? lista.map(c => `<button type="button" class="ficha-btn" data-code="${c.code}" aria-label="Abrir a ficha de ${esc(c.name)}">${cardHTML(c, false, false, true)}</button>`).join('')
+      : '<p class="gal-vazia">Nenhuma carta com esses filtros. Tente outro povo ou apague a busca.</p>';
+    $('gal-conta').textContent = lista.length === 1 ? '1 carta' : `${lista.length} cartas`;
     $('chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.era === era)));
   }
   $('chips').addEventListener('click', e => { const b = e.target.closest('button[data-era]'); if (b) buildGallery(b.dataset.era); });
+  $('gal-povo').addEventListener('change', e => { GAL.povo = e.target.value; buildGallery(GAL.era, true); });
+  $('gal-ordem').addEventListener('change', e => { GAL.ordem = e.target.value; buildGallery(GAL.era, true); });
+  $('gal-busca').addEventListener('input', e => { GAL.busca = e.target.value; buildGallery(GAL.era, true); });
 
+  // Trecho do livro: primeiro o livro da Era da carta, depois os outros; procura o nome inteiro e, se não achar, o nome principal
+  const TITULOS = /^(Rei|Rainha|Mãe|Tio|Mestre|Senhora|Senhor)$/;
+  function trechoDe(c) {
+    const chave = c.name.split(' ').find(w => !TITULOS.test(w) && w.length >= 4) || c.name;
+    const ordem = [c.era, ...BOOKS.map((_, i) => i).filter(i => i !== c.era)].filter(i => BOOKS[i]);
+    for (const termo of [c.name, chave]) {
+      const re = new RegExp(`(^|[^\\p{L}])${termo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u');
+      for (const b of ordem) {
+        const caps = BOOKS[b].ch;
+        for (let ci = 0; ci < caps.length; ci++) {
+          const p = caps[ci].p.find(t => re.test(t));
+          if (!p) continue;
+          // começa na frase em que o nome aparece e corta em umas 320 letras
+          const i = p.search(re), ini = Math.max(0, p.lastIndexOf('. ', i) + (p.lastIndexOf('. ', i) >= 0 ? 2 : 0));
+          let t = p.slice(ini);
+          if (t.length > 320) t = t.slice(0, t.lastIndexOf(' ', 320)) + '…';
+          return { texto: (ini > 0 ? '…' : '') + t, livro: b, cap: ci };
+        }
+      }
+    }
+    return null;
+  }
+
+  function abrirFicha(i) {
+    const code = GAL.lista[i]; if (!code) return;
+    GAL.aberta = i;
+    const c = byCode[code], f = FICHAS[code] || [], tr = trechoDe(c);
+    const carta = cardHTML(c, false, false, true).replace(/imagens\/mini\//g, 'imagens/').replace(/ loading="lazy" decoding="async"/g, '');
+    const fonte = tr ? `${BOOKS[tr.livro].label}, ${BOOKS[tr.livro].title}. ${BOOKS[tr.livro].ch[tr.cap].k}: ${BOOKS[tr.livro].ch[tr.cap].t}` : '';
+    $('ficha').innerHTML = `
+      <div class="ficha-topo">
+        <button type="button" data-ficha="ant" aria-label="Carta anterior"${i === 0 ? ' disabled' : ''}>‹</button>
+        <span class="ficha-pos">${i + 1} de ${GAL.lista.length}</span>
+        <button type="button" data-ficha="prox" aria-label="Próxima carta"${i === GAL.lista.length - 1 ? ' disabled' : ''}>›</button>
+        <button type="button" data-ficha="fechar" class="ficha-fechar">Fechar</button>
+      </div>
+      <div class="ficha-corpo">
+        <div class="ficha-carta">${carta}</div>
+        <div class="ficha-texto">
+          <h2 id="ficha-nome">${esc(c.name)}</h2>
+          <p class="ficha-titulo">${esc(c.title)}</p>
+          ${f[0] ? `<h3>Quem é</h3><p>${esc(f[0])}</p>` : ''}
+          ${f[1] ? `<h3>Ligações</h3><p>${esc(f[1])}</p>` : ''}
+          ${PARES[code] ? `<p class="ficha-par">Partilha com <strong>${esc(byCode[PARES[code]].name)}</strong>: com o par na mesma pilha, +10 em todos os atributos.</p>` : ''}
+          ${tr ? `<h3>Na história</h3><blockquote>${esc(tr.texto)}</blockquote><p class="ficha-fonte">${esc(fonte)}</p>
+            <button type="button" class="link-btn" data-ler="${tr.livro}:${tr.cap}">Ler no livro</button>` : ''}
+        </div>
+      </div>`;
+    if (!$('ficha').open) $('ficha').showModal();
+    $('ficha').querySelector('.ficha-corpo').scrollTop = 0;
+  }
+  $('gallery').addEventListener('click', e => { const b = e.target.closest('.ficha-btn'); if (b) abrirFicha(GAL.lista.indexOf(b.dataset.code)); });
+  $('ficha').addEventListener('click', e => {
+    if (e.target === $('ficha')) { $('ficha').close(); return; } // toque fora da ficha
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ficha === 'ant') abrirFicha(GAL.aberta - 1);
+    else if (b.dataset.ficha === 'prox') abrirFicha(GAL.aberta + 1);
+    else if (b.dataset.ficha === 'fechar') $('ficha').close();
+    else if (b.dataset.ler) {
+      const [livro, cap] = b.dataset.ler.split(':').map(Number);
+      $('ficha').close();
+      bookIdx = livro; SOM.livro = livro;
+      try { localStorage.setItem('ysmera-livro-v2', String(livro)); } catch (err) {}
+      buildStory();
+      location.hash = '#historia';
+      setTimeout(() => document.getElementById('cap-' + cap)?.scrollIntoView({ block: 'start' }), 60);
+    }
+  });
+  $('ficha').addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' && GAL.aberta > 0) abrirFicha(GAL.aberta - 1);
+    if (e.key === 'ArrowRight' && GAL.aberta < GAL.lista.length - 1) abrirFicha(GAL.aberta + 1);
+  });
   /* ---------- História (texto de livro) ---------- */
   const BOOK = [
     { k: 'Prólogo', t: 'O fogo do mundo', p: [
