@@ -740,6 +740,37 @@ button.attr:disabled { cursor: default; }
   .table .face[data-era="1"]::after, .table .face[data-era="2"]::after, .table .face[data-era="3"]::after { --canto: 22px; }
 }
 .pilha-slot .face::after, .vitrine-voa::after { --canto: 22px; }
+
+/* ---------- Pilhas na mesa (G5) ----------
+   Os montes ficam no lugar da barra de proporção: cartas viradas empilhadas, cada camada um pouco acima da
+   anterior, com o número embaixo. Sua pilha tem borda de brasa; a do oponente, borda fria; o monte do empate, lilás. */
+.tally { display: none; }
+.pilhas { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding: 2px 6px 0; --pw: 34px; --passo: 1.6px; }
+.pilha { display: grid; justify-items: center; gap: 3px; }
+.pilha-cartas { position: relative; width: var(--pw); height: calc(var(--pw) * 1.4 + 13 * var(--passo)); }
+.pilha-cartas i {
+  position: absolute; left: 0; bottom: calc(var(--i) * var(--passo)); width: 100%; aspect-ratio: 5 / 7;
+  border-radius: 4px; border: 1px solid rgba(240, 138, 44, .5);
+  background: radial-gradient(circle at 50% 45%, #2a2e3a 0%, #121822 75%);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .55); display: grid; place-items: center;
+}
+.pilha-cartas i:last-child { box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 10px rgba(240, 110, 40, .22); }
+.pilha-cartas i svg { width: 70%; height: auto; }
+#pilha-ai .pilha-cartas i { border-color: rgba(170, 192, 218, .42); }
+#pilha-ai .pilha-cartas i:last-child { box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 10px rgba(170, 192, 218, .16); }
+.pilha.monte .pilha-cartas i { border-color: rgba(205, 184, 242, .6); }
+.pilha b { font-variant-numeric: tabular-nums; font-size: .9rem; line-height: 1; color: var(--text); }
+#pilha-ai b { color: var(--muted); }
+.pilha.monte b { color: var(--tie); }
+.pilha.vazia .pilha-cartas { border: 1px dashed var(--edge); border-radius: 4px; height: calc(var(--pw) * 1.4); align-self: end; }
+.pilha.cresce .pilha-cartas i:last-child, .pilha.recebe .pilha-cartas i:last-child { animation: pilha-cresce .5s ease-out; }
+.pilha.encolhe .pilha-cartas { animation: pilha-encolhe .35s ease-out; }
+.pilha.recebe b, .pilha.cresce b { animation: recebe .6s ease-out; display: inline-block; }
+@keyframes pilha-cresce { from { transform: translateY(-8px); opacity: .4; } }
+@keyframes pilha-encolhe { 40% { transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) { .pilha .pilha-cartas, .pilha .pilha-cartas i, .pilha b { animation: none !important; } }
+@media (max-width: 760px) and (orientation: portrait) { .pilhas { --pw: 22px; --passo: 1px; padding: 0 4px; } .pilha b { font-size: .78rem; } }
+@media (orientation: landscape) and (max-height: 540px) { .pilhas { --pw: 24px; --passo: 1.1px; padding: 0 2px; } .pilha b { font-size: .72rem; } }
 </style>
 </head>
 <body>
@@ -837,6 +868,11 @@ button.attr:disabled { cursor: default; }
       <div class="placar" id="placar" hidden></div>
       <div class="round" id="round"></div>
       <div class="tally" aria-hidden="true"><span class="me" id="bar-me"></span><span class="pot-bar" id="bar-pot"></span><span class="them" id="bar-them"></span></div>
+      <div class="pilhas" aria-hidden="true">
+        <div class="pilha" id="pilha-me"><div class="pilha-cartas"></div><b></b></div>
+        <div class="pilha monte" id="pilha-pot" hidden><div class="pilha-cartas"></div><b></b></div>
+        <div class="pilha" id="pilha-ai"><div class="pilha-cartas"></div><b></b></div>
+      </div>
       <div class="msg" id="msg" aria-live="polite"></div>
       <div class="pot" id="pot"></div>
       <div class="crono" id="crono" hidden role="timer" aria-live="off"><i id="crono-bar"></i><span id="crono-txt"></span></div>
@@ -1424,6 +1460,7 @@ button.attr:disabled { cursor: default; }
     $('bar-me').style.width = (V.nMe / total * 100) + '%';
     $('bar-pot').style.width = (V.pot / total * 100) + '%';
     $('bar-them').style.width = (V.nOp / total * 100) + '%';
+    atualizarPilhas(V);
     $('round').textContent = V.ended ? 'Partida encerrada' : V.phase === 'over' ? `Fim da partida, ${V.round} rodadas` : `Rodada ${V.round}`;
     $('msg').innerHTML = textOf(V);
     $('pot').textContent = V.pot && !V.ended ? `Monte do empate: ${V.pot} cartas` : '';
@@ -1808,7 +1845,8 @@ button.attr:disabled { cursor: default; }
 
     // As cartas da rodada voam para a pilha de quem venceu (no empate, para o monte no centro)
     depois(1250, () => {
-      const alvoEl = empate ? document.querySelector('.tally') : $(V.result === 'win' ? 'cnt-me' : 'cnt-ai');
+      // as cartas pousam na pilha de quem venceu (G5); no empate, no monte do centro
+      const alvoEl = empate ? $('pilha-pot') : $(V.result === 'win' ? 'pilha-me' : 'pilha-ai');
       if (!alvoEl || !alvoEl.getClientRects().length) return;
       const a = alvoEl.getBoundingClientRect();
       const ax = a.left - tr.left + a.width / 2, ay = a.top - tr.top + a.height / 2;
@@ -1905,6 +1943,34 @@ button.attr:disabled { cursor: default; }
       $('era').value = $('res-era').value; newGame();
     } else if (b.id === 'res-inicio') $('ir-inicio').click();
   });
+
+  /* ---------- Pilhas na mesa (G5) ----------
+     Três montes de cartas viradas no centro da mesa: a sua pilha, o monte do empate (só quando existe) e a pilha
+     do oponente. Cada monte ganha uma camada a cada 3 cartas, até 14 camadas; o número fica embaixo. */
+  const PILHA = { me: -1, pot: -1, ai: -1 };
+  function desenharPilha(id, chave, n) {
+    const el = $(id);
+    if (PILHA[chave] === n) return;
+    const camadas = n > 0 ? Math.min(14, Math.ceil(n / 3)) : 0;
+    const antes = PILHA[chave];
+    PILHA[chave] = n;
+    el.style.setProperty('--camadas', camadas);
+    el.querySelector('.pilha-cartas').innerHTML = Array.from({ length: camadas }, (_, i) =>
+      `<i style="--i:${i}">${i === camadas - 1 ? BACK : ''}</i>`).join('');
+    el.querySelector('b').textContent = n;
+    el.classList.toggle('vazia', n === 0);
+    if (antes >= 0 && antes !== n && !movimentoReduzido()) {
+      el.classList.remove('cresce', 'encolhe'); void el.offsetWidth;
+      el.classList.add(n > antes ? 'cresce' : 'encolhe');
+    }
+  }
+  function atualizarPilhas(V) {
+    if (!V) return;
+    desenharPilha('pilha-me', 'me', V.nMe);
+    desenharPilha('pilha-ai', 'ai', V.nOp);
+    $('pilha-pot').hidden = !V.pot;
+    desenharPilha('pilha-pot', 'pot', V.pot || 0);
+  }
   /* ---------- Tela inicial ---------- */
   const VIT = { q: [], timer: null, busy: false };
   function vitrineCarta(card, lado, cls) {
