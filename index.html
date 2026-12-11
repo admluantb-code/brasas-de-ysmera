@@ -934,10 +934,33 @@ button.attr:disabled { cursor: default; }
 .conexao { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .conexao.lenta { color: var(--lose); }
 @media (orientation: landscape) and (max-height: 540px) { .conexao { font-size: .68rem; line-height: 1.2; } }
+
+/* ---------- Paisagem de Ysmera atrás da tela inicial ----------
+   Só aparece com a tela inicial aberta (aba Jogar). Fica fixa atrás de tudo, bem apagada:
+   o véu escurece o meio, onde ficam as cartas e o menu, e deixa o solo e o céu aparecerem nas bordas.
+   Duas versões: larga (computador e celular deitado) e em pé (celular em pé). */
+.paisagem {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity .9s ease;
+  background-position: 50% 100%; background-size: cover; background-repeat: no-repeat;
+}
+.paisagem::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 46%, rgba(18, 26, 38, .62), rgba(18, 26, 38, .18) 70%, transparent),
+    linear-gradient(to bottom, rgba(18, 26, 38, .55), rgba(18, 26, 38, .2) 30%, rgba(18, 26, 38, .15) 75%, rgba(18, 26, 38, .45));
+}
+body { isolation: isolate; }
+body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { opacity: .72; background-image: url('imagens/fundo/ysmera-paisagem.webp'); }
+@media (orientation: portrait) {
+  body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { background-image: url('imagens/fundo/ysmera-paisagem-em-pe.webp'); }
+}
+@media (prefers-reduced-motion: reduce) { .paisagem { transition: none; } }
 </style>
 </head>
 <body>
 
+<div class="paisagem" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <div>
