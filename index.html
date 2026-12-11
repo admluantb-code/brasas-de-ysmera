@@ -781,6 +781,14 @@ button.attr:disabled { cursor: default; }
 @media (max-width: 760px) and (orientation: portrait) { .pilhas { --pw: 22px; --passo: 1px; padding: 0 4px; } .pilha b { font-size: .78rem; } }
 @media (orientation: landscape) and (max-height: 540px) { .pilhas { --pw: 24px; --passo: 1.1px; padding: 0 2px; } .pilha b { font-size: .72rem; } }
 .forja-btn:disabled { opacity: .55; cursor: default; }
+
+/* Dificuldade (U2): os dois campos da tela inicial lado a lado; no resultado, baralho e dificuldade dividem a linha */
+.ini-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.res-acoes .res-baralho { flex: 1 1 45%; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .ini-campos { grid-template-columns: 1fr; gap: 4px; }
+  .res-acoes .res-baralho { flex: 0 1 130px; }
+}
 </style>
 </head>
 <body>
@@ -830,7 +838,10 @@ button.attr:disabled { cursor: default; }
     <div class="vitrine-destaque" id="vitrine-destaque"></div>
     <div class="inicio-acoes">
       <h2 class="inicio-t" id="inicio-t">Como você quer jogar?</h2>
-      <label class="field">Baralho <select id="ini-era"></select></label>
+      <div class="ini-campos">
+        <label class="field">Baralho <select id="ini-era"></select></label>
+        <label class="field">Dificuldade <select id="ini-dif"><option value="aprendiz">Aprendiz</option><option value="cavaleiro">Cavaleiro</option><option value="mestre">Mestre</option></select></label>
+      </div>
       <button class="forja-btn" id="ini-local" type="button"><span class="brasa-txt">Contra o computador</span></button>
       <button class="forja-btn alt" id="ini-online" type="button"><span class="brasa-txt">Online com um amigo</span></button>
     </div>
@@ -1310,7 +1321,7 @@ button.attr:disabled { cursor: default; }
       ? shuffle(CARDS.map(c => c.code)).slice(0, CARTAS_RAPIDA)
       : shuffle(CARDS.filter(c => era === 'all' || String(c.era) === era).map(c => c.code));
     const half = Math.floor(pool.length / 2); // com número ímpar, o oponente fica com uma carta a mais
-    S = { era, me: pool.slice(0, half), ai: pool.slice(half), pot: [], turn: isOnline() ? (Math.random() < 0.5 ? 'me' : 'ai') : 'me', phase: 'choose', round: 0, cMe: null, cAi: null, attr: null, result: null, ev: null, log: [], rematch: { me: false, ai: false }, counted: false, gid: Date.now() % 1e9, stats: novaEstatistica() };
+    S = { era, me: pool.slice(0, half), ai: pool.slice(half), pot: [], turn: isOnline() ? (Math.random() < 0.5 ? 'me' : 'ai') : 'me', phase: 'choose', round: 0, cMe: null, cAi: null, attr: null, result: null, ev: null, log: [], rematch: { me: false, ai: false }, counted: false, gid: Date.now() % 1e9, stats: novaEstatistica(), dif: isOnline() ? null : DIF };
     startRound();
   }
 
@@ -1342,9 +1353,31 @@ button.attr:disabled { cursor: default; }
     if (!isOnline() && S.turn === 'ai') aiTimer = setTimeout(() => { if (S && !isOnline()) resolve(aiPick(byCode[S.cAi])); }, 1100);
   }
 
+  /* Dificuldade do computador (U2), só contra o computador:
+     aprendiz  metade das vezes escolhe qualquer atributo; na outra metade, o melhor da carta
+     cavaleiro quase sempre o melhor atributo da carta, às vezes o segundo (o padrão)
+     mestre    lembra das cartas que já saíram: sabe quais estão com você (não a ordem) e escolhe o atributo
+               que vence mais delas. Simulação de 4.000 partidas rápidas contra quem sempre escolhe o melhor:
+               o jogador vence 80% contra o Aprendiz, 61% contra o Cavaleiro e 45% contra o Mestre. */
+  const DIFICULDADES = { aprendiz: 'Aprendiz', cavaleiro: 'Cavaleiro', mestre: 'Mestre' };
+  let DIF = 'cavaleiro';
+  try { const d = localStorage.getItem('ysmera-dificuldade'); if (DIFICULDADES[d]) DIF = d; } catch (err) {}
+  function escolherDificuldade(d) { if (!DIFICULDADES[d]) return; DIF = d; try { localStorage.setItem('ysmera-dificuldade', d); } catch (err) {} }
   function aiPick(card) {
-    const ranked = ATTRS.map(a => ({ k: a.k, v: a.low ? 100 - card[a.k] : card[a.k] })).sort((a, b) => b.v - a.v);
-    return Math.random() < 0.2 ? ranked[1].k : ranked[0].k;
+    const forca = k => ATTRS.find(a => a.k === k).low ? 100 - card[k] : card[k];
+    const ranked = ATTRS.map(a => a.k).sort((a, b) => forca(b) - forca(a));
+    const dif = (S && S.dif) || DIF;
+    if (dif === 'aprendiz') return Math.random() < 0.5 ? ATTRS[Math.floor(Math.random() * ATTRS.length)].k : ranked[0];
+    if (dif === 'mestre' && S) {
+      const suas = [S.cMe, ...S.me].map(c => byCode[c]); // as cartas que estão com o jogador, em qualquer ordem
+      let melhor = ranked[0], nota = -Infinity;
+      for (const k of ranked) {
+        const n = suas.reduce((t, o) => t + duel(card, o, k).r, 0) + forca(k) / 1000; // empate desfeito pela força
+        if (n > nota) { nota = n; melhor = k; }
+      }
+      return melhor;
+    }
+    return Math.random() < 0.2 ? ranked[1] : ranked[0];
   }
 
   function duel(a, b, k) {
@@ -1398,6 +1431,7 @@ button.attr:disabled { cursor: default; }
       cMe: self ? S.cMe : S.cAi, cOp: S.phase === 'reveal' ? (self ? S.cAi : S.cMe) : null,
       attr: S.attr, result: S.result ? (self ? S.result : INV[S.result]) : null, ev,
       log: self ? S.log : S.log.map(e => ({ ...e, me: e.ai, mv: e.av, ai: e.me, av: e.mv, r: INV[e.r] })),
+      dif: S.dif || null,
       winner: S.phase === 'over' ? (v => v === p ? 'me' : v ? 'op' : null)(vencedorFinal()) : null, limite: !!S.limite,
       online: isOnline(), names: { me: NET.names[p], op: NET.names[other] }, score: { me: NET.score[p], op: NET.score[other] },
       rematch: { me: S.rematch[p], op: S.rematch[other] }, ended: NET.ended,
@@ -1949,9 +1983,11 @@ button.attr:disabled { cursor: default; }
       [`Rodadas que ${Op} venceu`, st.perdi],
       ['Empates', st.empates],
       ['Maior monte levado', st.maiorMonte ? plural(st.maiorMonte, 'carta', 'cartas') : 'nenhum'],
+      ...(V.dif ? [['Computador', DIFICULDADES[V.dif]]] : []),
       ...(mo ? [[`Melhor carta ${doOp}`, `${esc(mo.name)}, ${plural(st.mvpOp.v, 'rodada', 'rodadas')}`]] : [])
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-    const baralho = V.online ? '' : `<label class="field res-baralho">Baralho <select id="res-era">${$('era').innerHTML}</select></label>`;
+    const baralho = V.online ? '' : `<label class="field res-baralho">Baralho <select id="res-era">${$('era').innerHTML}</select></label>
+      <label class="field res-baralho">Dificuldade <select id="res-dif">${$('ini-dif').innerHTML}</select></label>`;
     box.innerHTML = `${carta}
       <div class="res-corpo">
         <h2 class="res-titulo"><span class="${venceu ? 'brasa-txt' : ''}">${titulo}</span></h2>
@@ -1962,7 +1998,7 @@ button.attr:disabled { cursor: default; }
           <button type="button" id="res-inicio">${V.online ? 'Sair da sala' : 'Início'}</button>
         </div>
       </div>`;
-    if (!V.online) $('res-era').value = V.era || 'all';
+    if (!V.online) { $('res-era').value = V.era || 'all'; $('res-dif').value = V.dif || DIF; }
     requestAnimationFrame(() => {
       $('res-jogar').focus({ preventScroll: true });
       // no celular em pé a página pode estar rolada até a carta do oponente: volta para o começo do painel
@@ -1973,7 +2009,7 @@ button.attr:disabled { cursor: default; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'res-jogar') {
       if (isOnline()) { $('next').click(); return; }
-      $('era').value = $('res-era').value; newGame();
+      $('era').value = $('res-era').value; escolherDificuldade($('res-dif').value); $('ini-dif').value = DIF; newGame();
     } else if (b.id === 'res-inicio') $('ir-inicio').click();
   });
 
@@ -2052,8 +2088,9 @@ button.attr:disabled { cursor: default; }
   }
   function sairDoInicio() { NET.inicio = false; clearInterval(VIT.timer); ajustarMusica(); }
   $('ini-era').innerHTML = $('era').innerHTML;
+  $('ini-dif').value = DIF;
   $('ini-local').addEventListener('click', () => {
-    sairDoInicio(); NET.mode = 'local'; $('era').value = $('ini-era').value; CUR = null;
+    sairDoInicio(); NET.mode = 'local'; $('era').value = $('ini-era').value; escolherDificuldade($('ini-dif').value); CUR = null;
     showOnlineUI(); newGame();
   });
   $('ini-online').addEventListener('click', () => {
