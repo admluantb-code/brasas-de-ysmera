@@ -1247,11 +1247,13 @@ button.attr:disabled { cursor: default; }
   // Retratos que olham para a direita; os demais olham para a esquerda.
   const OLHA_DIREITA = ['D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06', 'D-07', 'D-08', 'D-09', 'D-10', 'D-11', 'D-12', 'D-13', 'D-14', 'D-15', 'D-16', 'D-18', 'D-19', 'D-20', 'I-04', 'I-14', 'I-15', 'II-12', 'II-18', 'III-13', 'III-15'];
   // side: 'me' (lado esquerdo da mesa, olha para a direita), 'ai' (olha para a esquerda) ou '' (galeria, imagem original).
-  function art(card, side) {
+  // mini = true usa a miniatura (imagens/mini/, 360×540), carregada só quando aparece na tela (E4); a mesa usa a imagem grande
+  function art(card, side, mini) {
     if (COM_IMAGEM.includes(card.code)) {
       const right = OLHA_DIREITA.includes(card.code);
       const flip = (side === 'me' && !right) || (side === 'ai' && right);
-      return `<img src="imagens/${card.code}.webp" alt="Retrato de ${esc(card.name)}"${flip ? ' class="vira"' : ''}>`;
+      const src = mini ? `imagens/mini/${card.code}.webp` : `imagens/${card.code}.webp`;
+      return `<img src="${src}" alt="Retrato de ${esc(card.name)}"${mini ? ' loading="lazy" decoding="async"' : ''}${flip ? ' class="vira"' : ''}>`;
     }
     const r = rng(card.code + card.name);
     const uid = 'a' + (++uidN);
@@ -1561,7 +1563,7 @@ button.attr:disabled { cursor: default; }
     }).join('');
     const badge = badgeOf(card) + (card.partilha ? `<span class="badge partilha" title="${esc(card.partilha)} está na mesma pilha: +${BONUS_PARTILHA} em todos os atributos">Partilha com ${esc(card.partilha)}</span>` : '');
     return `<article class="face${card.trunfo ? ' trunfo' : ''}${card.viva ? ' viva' : ''}${card.side ? ' lado-' + card.side : ''}" data-era="${card.era}" aria-label="Carta ${esc(card.name)}">
-      <div class="art">${art(card, gallery ? '' : (self ? 'me' : 'ai'))}${badge}</div>
+      <div class="art">${art(card, gallery ? '' : (self ? 'me' : 'ai'), gallery)}${badge}</div>
       <div class="ident">
         <h3 class="name">${esc(card.name)}</h3>
         <p class="epithet">${esc(card.title)}</p>
@@ -2068,7 +2070,7 @@ button.attr:disabled { cursor: default; }
       : `As duas pilhas acabaram juntas em ${plural(V.round, 'rodada', 'rodadas')}.`;
     const m = st.mvp && byCode[st.mvp.code];
     const carta = m
-      ? `<figure class="res-carta"><figcaption class="res-rotulo">Sua carta da partida</figcaption><div class="art">${art(m, '')}${badgeOf(m)}</div>
+      ? `<figure class="res-carta"><figcaption class="res-rotulo">Sua carta da partida</figcaption><div class="art">${art(m, '', true)}${badgeOf(m)}</div>
           <p class="res-nome"><b>${esc(m.name)}</b> ${esc(m.title)}</p>
           <p class="res-feito">Venceu ${plural(st.mvp.v, 'rodada', 'rodadas')} e trouxe ${plural(st.mvp.c, 'carta', 'cartas')}.</p></figure>`
       : `<figure class="res-carta vazia"><p>Nenhuma carta sua venceu uma rodada desta vez.</p></figure>`;
@@ -2194,7 +2196,7 @@ button.attr:disabled { cursor: default; }
   const VIT = { q: [], timer: null, busy: false };
   function vitrineCarta(card, lado, cls) {
     const ident = cls.startsWith('destaque') ? `<div class="ident"><h3 class="name">${esc(card.name)}</h3><p class="epithet">${esc(card.title)}</p><div class="meta"><span>${esc(card.people)}</span><span>${ERAS[card.era]}</span></div></div>` : '';
-    return `<article class="face ${cls}${card.trunfo ? ' trunfo' : ''}${card.viva ? ' viva' : ''}${card.side ? ' lado-' + card.side : ''}" data-era="${card.era}" aria-label="Carta ${esc(card.name)}"><div class="art">${art(card, lado)}${badgeOf(card)}</div>${ident}</article>`;
+    return `<article class="face ${cls}${card.trunfo ? ' trunfo' : ''}${card.viva ? ' viva' : ''}${card.side ? ' lado-' + card.side : ''}" data-era="${card.era}" aria-label="Carta ${esc(card.name)}"><div class="art">${art(card, lado, cls === 'pilha')}${badgeOf(card)}</div>${ident}</article>`;
   }
   function montarVitrine(nova) {
     if (!VIT.q.length) VIT.q = shuffle(CARDS.map(c => c.code));

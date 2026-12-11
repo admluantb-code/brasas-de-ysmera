@@ -1,9 +1,9 @@
 // Gerado por ferramentas/publicar.mjs. Não edite à mão.
-const NUCLEO = 'brasas-nucleo-1e8325507e';
-const IMAGENS = 'brasas-imagens-6f5aa9c2d1';
+const NUCLEO = 'brasas-nucleo-58d7378e1f';
+const IMAGENS = 'brasas-imagens-30ee348868';
 const FONTES = 'brasas-fontes';
 const ARQ_NUCLEO = ['./', 'index.html', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png'];
-const ARQ_IMAGENS = ['imagens/D-01.webp', 'imagens/D-02.webp', 'imagens/D-03.webp', 'imagens/D-04.webp', 'imagens/D-05.webp', 'imagens/D-06.webp', 'imagens/D-07.webp', 'imagens/D-08.webp', 'imagens/D-09.webp', 'imagens/D-10.webp', 'imagens/D-11.webp', 'imagens/D-12.webp', 'imagens/D-13.webp', 'imagens/D-14.webp', 'imagens/D-15.webp', 'imagens/D-16.webp', 'imagens/D-17.webp', 'imagens/D-18.webp', 'imagens/D-19.webp', 'imagens/D-20.webp', 'imagens/I-01.webp', 'imagens/I-02.webp', 'imagens/I-03.webp', 'imagens/I-04.webp', 'imagens/I-05.webp', 'imagens/I-06.webp', 'imagens/I-07.webp', 'imagens/I-08.webp', 'imagens/I-09.webp', 'imagens/I-10.webp', 'imagens/I-11.webp', 'imagens/I-12.webp', 'imagens/I-13.webp', 'imagens/I-14.webp', 'imagens/I-15.webp', 'imagens/I-16.webp', 'imagens/I-17.webp', 'imagens/I-18.webp', 'imagens/I-19.webp', 'imagens/I-20.webp', 'imagens/II-01.webp', 'imagens/II-02.webp', 'imagens/II-03.webp', 'imagens/II-04.webp', 'imagens/II-05.webp', 'imagens/II-06.webp', 'imagens/II-07.webp', 'imagens/II-08.webp', 'imagens/II-09.webp', 'imagens/II-10.webp', 'imagens/II-11.webp', 'imagens/II-12.webp', 'imagens/II-13.webp', 'imagens/II-14.webp', 'imagens/II-15.webp', 'imagens/II-16.webp', 'imagens/II-17.webp', 'imagens/II-18.webp', 'imagens/II-19.webp', 'imagens/II-20.webp', 'imagens/III-01.webp', 'imagens/III-02.webp', 'imagens/III-03.webp', 'imagens/III-04.webp', 'imagens/III-05.webp', 'imagens/III-06.webp', 'imagens/III-07.webp', 'imagens/III-08.webp', 'imagens/III-09.webp', 'imagens/III-10.webp', 'imagens/III-11.webp', 'imagens/III-12.webp', 'imagens/III-13.webp', 'imagens/III-14.webp', 'imagens/III-15.webp', 'imagens/III-16.webp', 'imagens/III-17.webp', 'imagens/III-18.webp', 'imagens/III-19.webp', 'imagens/III-20.webp'];
+const ARQ_MINIS = ['imagens/mini/D-01.webp', 'imagens/mini/D-02.webp', 'imagens/mini/D-03.webp', 'imagens/mini/D-04.webp', 'imagens/mini/D-05.webp', 'imagens/mini/D-06.webp', 'imagens/mini/D-07.webp', 'imagens/mini/D-08.webp', 'imagens/mini/D-09.webp', 'imagens/mini/D-10.webp', 'imagens/mini/D-11.webp', 'imagens/mini/D-12.webp', 'imagens/mini/D-13.webp', 'imagens/mini/D-14.webp', 'imagens/mini/D-15.webp', 'imagens/mini/D-16.webp', 'imagens/mini/D-17.webp', 'imagens/mini/D-18.webp', 'imagens/mini/D-19.webp', 'imagens/mini/D-20.webp', 'imagens/mini/I-01.webp', 'imagens/mini/I-02.webp', 'imagens/mini/I-03.webp', 'imagens/mini/I-04.webp', 'imagens/mini/I-05.webp', 'imagens/mini/I-06.webp', 'imagens/mini/I-07.webp', 'imagens/mini/I-08.webp', 'imagens/mini/I-09.webp', 'imagens/mini/I-10.webp', 'imagens/mini/I-11.webp', 'imagens/mini/I-12.webp', 'imagens/mini/I-13.webp', 'imagens/mini/I-14.webp', 'imagens/mini/I-15.webp', 'imagens/mini/I-16.webp', 'imagens/mini/I-17.webp', 'imagens/mini/I-18.webp', 'imagens/mini/I-19.webp', 'imagens/mini/I-20.webp', 'imagens/mini/II-01.webp', 'imagens/mini/II-02.webp', 'imagens/mini/II-03.webp', 'imagens/mini/II-04.webp', 'imagens/mini/II-05.webp', 'imagens/mini/II-06.webp', 'imagens/mini/II-07.webp', 'imagens/mini/II-08.webp', 'imagens/mini/II-09.webp', 'imagens/mini/II-10.webp', 'imagens/mini/II-11.webp', 'imagens/mini/II-12.webp', 'imagens/mini/II-13.webp', 'imagens/mini/II-14.webp', 'imagens/mini/II-15.webp', 'imagens/mini/II-16.webp', 'imagens/mini/II-17.webp', 'imagens/mini/II-18.webp', 'imagens/mini/II-19.webp', 'imagens/mini/II-20.webp', 'imagens/mini/III-01.webp', 'imagens/mini/III-02.webp', 'imagens/mini/III-03.webp', 'imagens/mini/III-04.webp', 'imagens/mini/III-05.webp', 'imagens/mini/III-06.webp', 'imagens/mini/III-07.webp', 'imagens/mini/III-08.webp', 'imagens/mini/III-09.webp', 'imagens/mini/III-10.webp', 'imagens/mini/III-11.webp', 'imagens/mini/III-12.webp', 'imagens/mini/III-13.webp', 'imagens/mini/III-14.webp', 'imagens/mini/III-15.webp', 'imagens/mini/III-16.webp', 'imagens/mini/III-17.webp', 'imagens/mini/III-18.webp', 'imagens/mini/III-19.webp', 'imagens/mini/III-20.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(NUCLEO).then(c => c.addAll(ARQ_NUCLEO)).then(() => self.skipWaiting()));
@@ -13,9 +13,9 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('brasas-') && ![NUCLEO, IMAGENS, FONTES].includes(k)) await caches.delete(k);
     await self.clients.claim();
-    // as imagens das cartas, em segundo plano, para jogar sem internet
+    // as miniaturas das cartas, em segundo plano, para jogar sem internet
     const c = await caches.open(IMAGENS);
-    for (const u of ARQ_IMAGENS) { if (!(await c.match(u))) { try { await c.add(u); } catch (err) {} } }
+    for (const u of ARQ_MINIS) { if (!(await c.match(u))) { try { await c.add(u); } catch (err) {} } }
   })());
 });
 
@@ -31,7 +31,10 @@ self.addEventListener('fetch', e => {
       return;
     }
     if (url.pathname.includes('/imagens/')) {
-      e.respondWith(caches.open(IMAGENS).then(c => c.match(req).then(r => r || fetch(req).then(n => { if (n.ok) c.put(req, n.clone()); return n; }))));
+      // guardada primeiro; senão, rede (e guarda); sem internet, a miniatura no lugar da grande
+      const mini = url.pathname.includes('/imagens/mini/') ? null : url.pathname.replace('/imagens/', '/imagens/mini/');
+      e.respondWith(caches.open(IMAGENS).then(c => c.match(req).then(r => r || fetch(req).then(n => { if (n.ok) c.put(req, n.clone()); return n; })
+        .catch(() => (mini ? c.match(mini) : undefined).then(m => m || Response.error())))));
       return;
     }
     if (url.pathname.includes('/audio/')) return; // músicas: só pela rede
