@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Jogo de cartas de comparar atributos num mundo próprio de seres primordiais, cavaleiros e dragões. Jogue contra o computador ou online com um amigo.">
+<meta name="theme-color" content="#121a26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brasas">
 <title>Brasas de Ysmera</title>
 <!-- Arquivo gerado por ferramentas/montar.mjs a partir das partes em src/. Não edite à mão: edite src/ e rode o montador. -->
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -885,6 +893,7 @@ button.attr:disabled { cursor: default; }
       <button class="forja-btn" id="ini-local" type="button"><span class="brasa-txt">Contra o computador</span></button>
       <button class="forja-btn alt" id="ini-online" type="button"><span class="brasa-txt">Online com um amigo</span></button>
       <button class="link-btn" id="ini-tutorial" type="button">Como jogar</button>
+      <button class="link-btn" id="ini-instalar" type="button" hidden>Instalar o jogo</button>
     </div>
     <button class="vitrine-pilha" id="vitrine-pilha" type="button" aria-label="Ver a próxima carta"></button>
   </section>
@@ -2235,6 +2244,16 @@ button.attr:disabled { cursor: default; }
     showOnlineUI();
     if (tutorialVisto()) newGame(); else novoTutorial(); // na primeira vez, o tutorial (U1)
   });
+  // App instalável (T1): quando o navegador avisa que o jogo pode ser instalado, aparece "Instalar o jogo"
+  let pedidoInstalar = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; $('ini-instalar').hidden = false; });
+  addEventListener('appinstalled', () => { pedidoInstalar = null; $('ini-instalar').hidden = true; });
+  $('ini-instalar').addEventListener('click', async () => {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    try { await pedidoInstalar.userChoice; } catch (err) {}
+    pedidoInstalar = null; $('ini-instalar').hidden = true;
+  });
   $('ini-tutorial').addEventListener('click', () => {
     sairDoInicio(); NET.mode = 'local'; $('era').value = $('ini-era').value; escolherDificuldade($('ini-dif').value); CUR = null;
     showOnlineUI(); novoTutorial();
@@ -2869,6 +2888,9 @@ button.attr:disabled { cursor: default; }
   if (window.claude?.hot?.ready) window.claude.hot.ready(start);
   else start(window.claude?.hot?.data ?? {});
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 </script>
 </body>
 </html>
