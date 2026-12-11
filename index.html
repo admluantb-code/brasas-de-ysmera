@@ -2030,7 +2030,6 @@ button.attr:disabled { cursor: default; }
         Object.assign(voa.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: '0', zIndex: '40', pointerEvents: 'none' });
         document.body.appendChild(voa); topo.style.visibility = 'hidden';
         const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = b.width / a.width;
-        efeito.carta();
         await voa.animate([{ transform: 'translate(0, 0) rotateY(0deg) scale(1)' }, { transform: `translate(${dx / 2}px, ${dy / 2 - 30}px) rotateY(90deg) scale(${(1 + k) / 2})` }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished;
         const img = voa.querySelector('.art img'); if (img) img.classList.toggle('vira');
         await voa.animate([{ transform: `translate(${dx / 2}px, ${dy / 2 - 30}px) rotateY(90deg) scale(${(1 + k) / 2})` }, { transform: `translate(${dx}px, ${dy}px) rotateY(0deg) scale(${k})` }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).finished;
