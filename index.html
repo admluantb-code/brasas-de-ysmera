@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Jogo de cartas de comparar atributos num mundo próprio de seres primordiais, cavaleiros e dragões. Jogue contra o computador ou online com um amigo.">
 <title>Brasas de Ysmera</title>
+<!-- Arquivo gerado por ferramentas/montar.mjs a partir das partes em src/. Não edite à mão: edite src/ e rode o montador. -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -500,6 +501,105 @@ button.attr:disabled { cursor: default; }
   .table .center .placar { font-size: .74rem; line-height: 1.2; gap: 4px; min-height: 1.2em; }
   .table .center .placar b { font-size: .86rem; }
   .table .side-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-align: center; }
+}
+
+/* ---------- Revelação (G4) ----------
+   Marcas que ficam até a próxima rodada: a carta vencedora acesa, a perdedora fria e afundada,
+   o atributo vencedor em brasa. A classe .anim só existe nos primeiros 2,3 s e toca as entradas uma vez. */
+.card-slot { position: relative; }
+.card-slot .face { transition: none; }
+.card-slot.vence .face { box-shadow: 0 0 0 1px rgba(255, 214, 140, .85), 0 0 34px rgba(233, 162, 76, .5), 0 18px 40px rgba(3, 6, 12, .55); }
+.card-slot.perde .face { filter: grayscale(.8) brightness(.58); transform: translateY(6px) scale(.965); }
+.card-slot.perde-fogo .face { filter: sepia(.85) saturate(1.7) hue-rotate(-22deg) brightness(.5); }
+.card-slot.perde-gelo .face { filter: grayscale(.9) brightness(.68) contrast(1.05); }
+.card-slot.perde-fogo::after, .card-slot.perde-gelo::after {
+  content: ''; position: absolute; inset: 0; border-radius: 14px; pointer-events: none; z-index: 2;
+  transform: translateY(6px) scale(.965);
+}
+.card-slot.perde-fogo::after { box-shadow: inset 0 0 46px rgba(232, 80, 31, .6); background: radial-gradient(ellipse 80% 45% at 50% 105%, rgba(232, 80, 31, .45), transparent 70%); }
+.card-slot.perde-gelo::after {
+  mix-blend-mode: screen; box-shadow: inset 0 0 40px rgba(190, 225, 255, .45);
+  background:
+    linear-gradient(160deg, rgba(170, 210, 250, .38), rgba(110, 150, 230, .22) 55%, rgba(190, 225, 255, .34)),
+    repeating-linear-gradient(60deg, rgba(255, 255, 255, .13) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(-60deg, rgba(255, 255, 255, .09) 0 1px, transparent 1px 17px);
+}
+.card-slot.empata .face { box-shadow: 0 0 0 1px rgba(205, 184, 242, .7), 0 0 26px rgba(205, 184, 242, .28), 0 18px 40px rgba(3, 6, 12, .55); }
+
+/* o atributo vencedor pega fogo: uma faixa de luz atravessa a linha e o número cresce */
+.attr.chosen.win .val { color: #ffe3a3; text-shadow: 0 0 10px rgba(233, 162, 76, .75); }
+.card-slot.anim .attr.chosen.win {
+  background: linear-gradient(100deg, rgba(127, 209, 159, .13) 0 38%, rgba(255, 226, 160, .5) 50%, rgba(127, 209, 159, .13) 62%) 100% 0 / 260% 100% no-repeat, rgba(127, 209, 159, .13);
+  animation: incendeia .9s .65s both;
+}
+.card-slot.anim .attr.chosen.win .val { display: inline-block; animation: golpe .55s .7s both; }
+.card-slot.anim .attr.chosen.lose .val, .card-slot.anim .attr.chosen.tie .val { animation: cede .5s .75s both; }
+@keyframes incendeia { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
+@keyframes golpe { 0% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.38); } 100% { transform: scale(1); } }
+@keyframes cede { from { opacity: 1; } 50% { opacity: .35; } to { opacity: 1; } }
+.card-slot.vence.anim .face { animation: acende .7s .65s both; }
+.card-slot.perde.anim .face { animation: esfria .7s .85s both; }
+.card-slot.empata.anim .face { animation: acende .7s .65s both; }
+.card-slot.perde.anim::after { animation: aparece .7s .85s both; }
+@keyframes acende { from { box-shadow: 0 18px 40px rgba(3, 6, 12, .55); } }
+@keyframes esfria { from { filter: none; transform: none; } }
+@keyframes aparece { from { opacity: 0; transform: none; } }
+
+/* camada dos efeitos por cima da mesa */
+.rev-layer { position: absolute; inset: -64px 0 0 0; pointer-events: none; z-index: 8; overflow: hidden; }
+.rev-layer .ficha { width: var(--cw); box-shadow: 0 6px 14px rgba(3, 6, 12, .6), 0 0 14px rgba(233, 162, 76, .35); }
+.fx { position: absolute; border-radius: 14px; }
+/* Solmar: labareda subindo da carta */
+.fx-fogo {
+  mix-blend-mode: screen; transform-origin: 50% 100%;
+  background:
+    radial-gradient(ellipse 38% 70% at 30% 100%, rgba(255, 236, 160, .9), rgba(255, 120, 40, .55) 45%, transparent 75%),
+    radial-gradient(ellipse 34% 85% at 68% 100%, rgba(255, 214, 120, .85), rgba(232, 80, 31, .5) 45%, transparent 75%),
+    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(255, 190, 90, .8), rgba(200, 50, 20, .35) 55%, transparent 80%);
+  animation: labareda 1.5s ease-out both;
+}
+@keyframes labareda {
+  0% { opacity: 0; transform: scaleY(.25); }
+  25% { opacity: 1; transform: scaleY(1.12); }
+  45% { transform: scaleY(.94) scaleX(1.03); }
+  65% { opacity: .85; transform: scaleY(1.05); }
+  100% { opacity: 0; transform: scaleY(1.3) translateY(-6%); }
+}
+/* Brasa Viva: brilho dourado que pulsa e se apaga */
+.fx-brasa {
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 243, 209, .9), rgba(240, 190, 90, .55) 30%, rgba(233, 162, 76, .18) 55%, transparent 72%);
+  animation: brasa-viva 1.5s ease-out both;
+}
+@keyframes brasa-viva { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; transform: scale(1.08); } 55% { opacity: .7; transform: scale(.98); } 100% { opacity: 0; transform: scale(1.2); } }
+.fx-fogo i, .fx-brasa i {
+  position: absolute; bottom: 8%; width: 6px; height: 6px; border-radius: 50%;
+  background: #ffd27a; box-shadow: 0 0 8px 2px rgba(255, 150, 60, .8);
+  animation: sobe 1.2s ease-out both;
+}
+.fx-brasa i { background: #fff3d1; box-shadow: 0 0 8px 2px rgba(240, 213, 138, .85); }
+@keyframes sobe { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, var(--sobe, -80%)); } }
+/* Morvane: onda de frio que atravessa a mesa e geada sobre a carta vencida */
+.rev-onda { position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+.onda-gelo {
+  position: absolute; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, transparent 54%, rgba(156, 199, 242, .25) 61%, rgba(235, 246, 255, .95) 66%, rgba(156, 199, 242, .45) 69%, transparent 74%);
+  animation: onda 1.2s cubic-bezier(.2, .6, .3, 1) both;
+}
+@keyframes onda { 0% { opacity: 0; transform: scale(.15); } 12% { opacity: 1; } 70% { opacity: .7; } 100% { opacity: 0; transform: scale(9); } }
+.fx-gelo { background: radial-gradient(circle at 50% 45%, rgba(220, 238, 255, .55), transparent 65%); mix-blend-mode: screen; animation: brasa-viva 1.2s ease-out both; }
+.fx-geada { background: rgba(200, 228, 255, .3); mix-blend-mode: screen; animation: geada .9s .25s ease-out both; }
+@keyframes geada { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+
+/* a pilha que recebe as cartas pulsa */
+.side-label b { display: inline-block; }
+.side-label b.recebe, .tally.recebe { animation: recebe .6s ease-out; }
+@keyframes recebe { 0% { transform: scale(1); } 35% { transform: scale(1.45); color: #ffd27a; text-shadow: 0 0 12px rgba(233, 162, 76, .9); } 100% { transform: scale(1); } }
+.tally.recebe { animation-name: recebe-monte; }
+@keyframes recebe-monte { 35% { box-shadow: 0 0 14px rgba(205, 184, 242, .8); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-slot.anim .face, .card-slot.anim::after, .card-slot.anim .attr, .card-slot.anim .val { animation: none !important; }
 }
 </style>
 </head>
@@ -1170,6 +1270,7 @@ button.attr:disabled { cursor: default; }
     if (V.ended || V.phase === 'over') {
       const end = V.ended ? 'Partida encerrada' : null;
       $('slot-me').innerHTML = `<div class="empty">${end || (V.nMe ? V.nMe + ' cartas na sua pilha' : 'Sem cartas')}</div>`;
+      marcarResultado(V);
       $('slot-ai').innerHTML = `<div class="empty">${end || (V.nOp ? V.nOp + ' cartas na pilha ' + (V.online ? 'de ' + esc(Op) : 'do oponente') : 'Sem cartas')}</div>`;
       return;
     }
@@ -1178,10 +1279,15 @@ button.attr:disabled { cursor: default; }
     $('slot-me').querySelectorAll('button.attr').forEach(b => { b.disabled = !canPick; });
     // carta do oponente: enquanto está virada, a frente usa a sua própria carta só para dar o tamanho (fica escondida)
     const opCard = byCode[V.cOp || V.cMe];
-    $('slot-ai').innerHTML = `<div class="flipper down">${cardHTML(opCard, false, false)}<div class="back" aria-label="Carta do oponente virada">${BACK}</div></div>`;
-    if (V.phase === 'reveal') {
+    // a carta só vira na primeira vez que a revelação aparece; ao redesenhar a mesma revelação, ela já vem virada
+    const jaVirada = V.phase === 'reveal' && !REV.nova;
+    $('slot-ai').innerHTML = `<div class="flipper${jaVirada ? '' : ' down'}">${cardHTML(opCard, false, false)}<div class="back" aria-label="Carta do oponente virada">${BACK}</div></div>`;
+    marcarResultado(V);
+    if (V.phase === 'reveal' && REV.nova) {
+      REV.nova = false;
       const f = $('slot-ai').querySelector('.flipper');
       requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('down')));
+      revelar(V);
     }
   }
 
@@ -1230,7 +1336,7 @@ button.attr:disabled { cursor: default; }
   function timers(V) {
     const key = V.ended ? 'fim' : V.gid + ':' + V.round + ':' + V.phase;
     if (key !== TM.key) {
-      TM.key = key; clearTimeout(TM.unlock);
+      TM.key = key; clearTimeout(TM.unlock); limparRevelacao(); REV.nova = false;
       TM.deadline = 0; TM.lockUntil = 0;
       if (!V.ended && V.phase === 'choose' && V.round === 1) distribuir(V);
       if (!V.ended && V.phase === 'over' && V.winner === 'me') efeito.vitoria();
@@ -1239,7 +1345,7 @@ button.attr:disabled { cursor: default; }
         if (ms > 0) TM.deadline = Date.now() + ms;
       }
       if (!V.ended && V.phase === 'reveal') {
-        efeito.virar();
+        efeito.virar(); REV.nova = true;
         TM.lockUntil = Date.now() + TEMPO_PROXIMA;
         $('next').style.setProperty('--trava', TEMPO_PROXIMA + 'ms');
         TM.unlock = setTimeout(() => { if (CUR) render(); }, TEMPO_PROXIMA + 30);
@@ -1401,6 +1507,9 @@ button.attr:disabled { cursor: default; }
     carta: (quando = 0) => { if (SOM.on) ruido(0.11, 1800, 1.2, 0.22, quando); },
     virar: () => { if (SOM.on) { ruido(0.16, 900, 0.9, 0.28); tom(220, 0.25, 0.05, 'triangle', 0.05); } },
     tique: (urgente) => { if (SOM.on) tom(urgente ? 1100 : 820, 0.06, urgente ? 0.09 : 0.05, 'square'); },
+    golpe: (ganhei) => { if (SOM.on) tom(ganhei ? 392 : 196, 0.3, 0.05, 'triangle'); },
+    fogo: () => { if (SOM.on) { ruido(0.7, 320, 0.6, 0.3); ruido(0.45, 1400, 0.8, 0.12, 0.15); tom(110, 0.6, 0.05, 'sawtooth'); } },
+    gelo: () => { if (SOM.on) { [1568, 2093, 2637].forEach((f, i) => tom(f, 0.5, 0.035, 'sine', i * 0.07)); ruido(0.6, 5200, 2, 0.1); } },
     vitoria: () => { if (SOM.on) [523, 659, 784].forEach((f, i) => tom(f, 0.35, 0.07, 'triangle', i * 0.12)); }
   };
   function musicaAlvo() { return SOM.on && NET.inicio && !$('view-jogo').hidden && !document.hidden; }
@@ -1432,6 +1541,127 @@ button.attr:disabled { cursor: default; }
   });
   pintarSom();
 
+
+  /* ---------- Revelação: o golpe, a carta que perde e as cartas indo para o monte de quem venceu ----------
+     Linha do tempo (a partir do clique no atributo; tudo termina antes de liberar "Próxima rodada", em 3 s):
+       0 ms     a carta do oponente vira (0,65 s)
+       650 ms   o atributo vencedor acende; trunfo e Brasa Viva ganham a própria animação (labareda, onda de frio, brasa)
+       850 ms   a carta que perdeu esfria e afunda
+       1250 ms  as cartas da rodada (e o monte do empate) voam para a pilha de quem venceu; no empate, para o monte
+     As marcas que ficam (carta apagada, atributo aceso) vêm de marcarResultado(), chamada a cada render. */
+  const REV = { nova: false, timers: [], layer: null, onda: null };
+  const movimentoReduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function limparRevelacao() {
+    REV.timers.forEach(clearTimeout); REV.timers = [];
+    REV.layer?.remove(); REV.layer = null; REV.onda?.remove(); REV.onda = null;
+    ['slot-me', 'slot-ai'].forEach(id => $(id).classList.remove('anim'));
+  }
+  const depois = (ms, fn) => REV.timers.push(setTimeout(fn, ms));
+
+  // Elemento da vitória especial: fogo (Solmar), gelo (Morvane) ou brasa (Brasa Viva queimando Morvane)
+  function elementoDaVitoria(V) {
+    const ev = V.ev || {};
+    if (V.result === 'tie' || !['trunfo', 'viva', 'duplo'].includes(ev.why)) return '';
+    const venc = byCode[V.result === 'win' ? V.cMe : V.cOp];
+    if (ev.why === 'viva') return 'brasa';
+    return venc.code === 'D-01' ? 'gelo' : 'fogo';
+  }
+
+  function marcarResultado(V) {
+    const me = $('slot-me'), ai = $('slot-ai');
+    for (const el of [me, ai]) el.classList.remove('vence', 'perde', 'perde-fogo', 'perde-gelo', 'empata');
+    if (V.ended || V.phase !== 'reveal') return;
+    if (V.result === 'tie') { me.classList.add('empata'); ai.classList.add('empata'); return; }
+    const [venc, perd] = V.result === 'win' ? [me, ai] : [ai, me];
+    const el = elementoDaVitoria(V);
+    venc.classList.add('vence');
+    perd.classList.add('perde');
+    if (el === 'fogo' || el === 'brasa') perd.classList.add('perde-fogo');
+    if (el === 'gelo') perd.classList.add('perde-gelo');
+  }
+
+  function revelar(V) {
+    if (movimentoReduzido() || $('view-jogo').hidden) return;
+    const table = document.querySelector('.table');
+    if (!table.getClientRects().length) return;
+    const me = $('slot-me'), ai = $('slot-ai');
+    me.classList.add('anim'); ai.classList.add('anim');
+    depois(2300, () => { me.classList.remove('anim'); ai.classList.remove('anim'); });
+
+    const layer = document.createElement('div'); layer.className = 'rev-layer';
+    table.appendChild(layer); REV.layer = layer;
+    const tr = layer.getBoundingClientRect(); // a camada sobe um pouco acima da mesa para alcançar o contador da pilha
+    // caixa de um elemento na camada, cortada na parte visível da tela (no computador a carta passa da borda de baixo)
+    const caixa = el => { const r = el.getBoundingClientRect(); return { x: r.left - tr.left, y: r.top - tr.top, w: r.width, h: Math.max(80, Math.min(r.bottom, innerHeight, tr.bottom) - r.top) }; };
+    const empate = V.result === 'tie';
+    const [vencSlot, perdSlot] = V.result === 'win' ? [me, ai] : [ai, me];
+    const el = elementoDaVitoria(V);
+
+    // Trunfo e Brasa Viva
+    if (el) depois(600, () => {
+      const v = caixa(vencSlot), p = caixa(perdSlot);
+      const fx = document.createElement('div');
+      fx.className = 'fx fx-' + el;
+      Object.assign(fx.style, { left: v.x + 'px', top: v.y + 'px', width: v.w + 'px', height: v.h + 'px' });
+      if (el === 'gelo') {
+        // onda de frio saindo de Morvane e atravessando a mesa; fica numa camada fixa do tamanho da tela,
+        // para o anel só ser cortado nas bordas da tela (e nunca criar rolagem)
+        const r = vencSlot.getBoundingClientRect();
+        const fixa = document.createElement('div'); fixa.className = 'rev-onda';
+        const onda = document.createElement('div'); onda.className = 'onda-gelo';
+        Object.assign(onda.style, { left: (r.left + r.width / 2) + 'px', top: (r.top + Math.min(r.height, innerHeight - r.top) / 2) + 'px' });
+        fixa.appendChild(onda); document.body.appendChild(fixa); REV.onda = fixa;
+      } else {
+        // fagulhas subindo da carta vencedora
+        for (let i = 0; i < 14; i++) {
+          const f = document.createElement('i');
+          f.style.left = (8 + Math.random() * 84) + '%';
+          f.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+          f.style.setProperty('--sobe', (-(55 + Math.random() * 45)).toFixed(0) + '%');
+          fx.appendChild(f);
+        }
+      }
+      layer.appendChild(fx);
+      if (el === 'gelo') {
+        const geada = document.createElement('div'); geada.className = 'fx fx-geada';
+        Object.assign(geada.style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' });
+        layer.appendChild(geada);
+      }
+      efeito[el === 'gelo' ? 'gelo' : 'fogo']();
+    });
+    else if (!empate) depois(650, () => efeito.golpe(V.result === 'win'));
+
+    // As cartas da rodada voam para a pilha de quem venceu (no empate, para o monte no centro)
+    depois(1250, () => {
+      const alvoEl = empate ? document.querySelector('.tally') : $(V.result === 'win' ? 'cnt-me' : 'cnt-ai');
+      if (!alvoEl || !alvoEl.getClientRects().length) return;
+      const a = alvoEl.getBoundingClientRect();
+      const ax = a.left - tr.left + a.width / 2, ay = a.top - tr.top + a.height / 2;
+      const cw = Math.max(30, Math.min(46, tr.width * 0.045));
+      layer.style.setProperty('--cw', cw + 'px');
+      const n = empate ? 2 : Math.min((V.ev && V.ev.n) || 2, 8);
+      const origens = empate ? [me, ai] : [perdSlot, vencSlot];
+      for (let i = 0; i < n; i++) {
+        const o = caixa(origens[i % 2]);
+        const sx = o.x + o.w / 2 - cw / 2 + (Math.random() - 0.5) * o.w * 0.3, sy = o.y + o.h * 0.4;
+        const dx = ax - cw / 2 - sx, dy = ay - cw * 0.7 - sy, giro = (Math.random() - 0.5) * 40;
+        const c = document.createElement('div'); c.className = 'deal-card ficha'; c.innerHTML = BACK;
+        c.style.left = sx + 'px'; c.style.top = sy + 'px';
+        layer.appendChild(c);
+        const anim = c.animate([
+          { transform: 'translate(0, 0) scale(.6) rotate(0deg)', opacity: 0 },
+          { transform: `translate(${dx * 0.1}px, ${dy * 0.1 - 10}px) scale(1) rotate(${giro / 3}deg)`, opacity: 1, offset: 0.18 },
+          { transform: `translate(${dx * 0.6}px, ${Math.min(dy * 0.6, dy * 0.6 - 40)}px) scale(.85) rotate(${giro}deg)`, offset: 0.62 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.35) rotate(${giro * 1.4}deg)`, opacity: 0.2 }
+        ], { duration: 720, delay: i * 90, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'both' });
+        efeito.carta((i * 90 + 80) / 1000);
+        if (i === n - 1) anim.onfinish = () => {
+          alvoEl.classList.remove('recebe'); void alvoEl.offsetWidth; alvoEl.classList.add('recebe');
+          depois(700, () => alvoEl.classList.remove('recebe'));
+        };
+      }
+    });
+  }
   /* ---------- Tela inicial ---------- */
   const VIT = { q: [], timer: null, busy: false };
   function vitrineCarta(card, lado, cls) {
@@ -1474,7 +1704,7 @@ button.attr:disabled { cursor: default; }
   function showStart() {
     if (NET.conn) send({ t: 'bye' });
     teardown(); clearTimeout(aiTimer); clearTimeout(chooseTimer);
-    document.querySelector('.deal-layer')?.remove(); document.querySelector('.table').classList.remove('dealing');
+    document.querySelector('.deal-layer')?.remove(); document.querySelector('.table').classList.remove('dealing'); limparRevelacao();
     NET.mode = 'local'; NET.inicio = true; S = null; CUR = null; TM.key = '';
     if (/^#sala-/i.test(location.hash)) history.replaceState(null, '', '#jogar');
     showOnlineUI(); montarVitrine(); iniciarVitrine(); ajustarMusica();
