@@ -35,7 +35,7 @@
   --lose: #ee8b77;
   --tie: #cdb8f2;
   /* Papéis das fontes (G6):
-     --f-gotica  Grenze Gotisch: só o título do jogo, o desfecho da partida (Vitória/Derrota), os botões de ação
+     --f-gotica  Grenze Gotisch: só o título do jogo, as abas do alto, o desfecho da partida (Vitória/Derrota), os botões de ação
                  (Próxima rodada, Jogar, Criar sala, Entrar…) e os números grandes (cronômetro, código da sala).
      --f-display Almendra: nomes (cartas, personagens) e títulos de seção.
      --f-sc      Almendra SC: rótulos curtos da mesa (Você, Rodada, Histórico).
@@ -749,7 +749,7 @@ button.attr:disabled { cursor: default; }
               var(--c3) left bottom / var(--canto) no-repeat, var(--c4) right bottom / var(--canto) no-repeat;
   --canto: 32px;
 }
-.face[data-era="1"] { --metal: linear-gradient(140deg, #f3c27a, #8a4a1f 28%, #c8792f 50%, #5e2f12 72%, #e9a24c); --c1: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D''%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c2: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%200)%20scale(-1%201)'%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c3: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(0%2024)%20scale(1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c4: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%2024)%20scale(-1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+.face[data-era="1"], .moldura-bronze { --metal: linear-gradient(140deg, #f3c27a, #8a4a1f 28%, #c8792f 50%, #5e2f12 72%, #e9a24c); --c1: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D''%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c2: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%200)%20scale(-1%201)'%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c3: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(0%2024)%20scale(1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c4: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%2024)%20scale(-1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V8.5Q2.2%202.2%208.5%202.2H21'%20fill%3D'none'%20stroke%3D'%23d68a3c'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5.4%2017V9.6Q5.4%205.4%209.6%205.4H17'%20fill%3D'none'%20stroke%3D'%237a3f17'%20stroke-width%3D'1'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7.6%204.2l2.4%202.4-2.4%202.4-2.4-2.4z'%20transform%3D'translate(-.4%20-.4)'%20fill%3D'%23ffb04a'%20stroke%3D'%23fff0c8'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
 .face[data-era="2"] { --metal: linear-gradient(140deg, #f4f7fb, #6d7b90 26%, #c9d4e2 50%, #4f5b6c 74%, #e6edf6); --c1: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D''%3E%3Cpath%20d%3D'M2.2%2021V6.4L6.4%202.2H21'%20fill%3D'none'%20stroke%3D'%23dfe7f2'%20stroke-width%3D'1.5'%20stroke-linejoin%3D'miter'%2F%3E%3Cpath%20d%3D'M5.2%2017V8.2L8.2%205.2H17'%20fill%3D'none'%20stroke%3D'%238796ad'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M4%204l4.6%201.4L5.4%208.6z'%20fill%3D'%23f4f7fb'%20stroke%3D'%236d7b90'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c2: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%200)%20scale(-1%201)'%3E%3Cpath%20d%3D'M2.2%2021V6.4L6.4%202.2H21'%20fill%3D'none'%20stroke%3D'%23dfe7f2'%20stroke-width%3D'1.5'%20stroke-linejoin%3D'miter'%2F%3E%3Cpath%20d%3D'M5.2%2017V8.2L8.2%205.2H17'%20fill%3D'none'%20stroke%3D'%238796ad'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M4%204l4.6%201.4L5.4%208.6z'%20fill%3D'%23f4f7fb'%20stroke%3D'%236d7b90'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c3: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(0%2024)%20scale(1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V6.4L6.4%202.2H21'%20fill%3D'none'%20stroke%3D'%23dfe7f2'%20stroke-width%3D'1.5'%20stroke-linejoin%3D'miter'%2F%3E%3Cpath%20d%3D'M5.2%2017V8.2L8.2%205.2H17'%20fill%3D'none'%20stroke%3D'%238796ad'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M4%204l4.6%201.4L5.4%208.6z'%20fill%3D'%23f4f7fb'%20stroke%3D'%236d7b90'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c4: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%2024)%20scale(-1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V6.4L6.4%202.2H21'%20fill%3D'none'%20stroke%3D'%23dfe7f2'%20stroke-width%3D'1.5'%20stroke-linejoin%3D'miter'%2F%3E%3Cpath%20d%3D'M5.2%2017V8.2L8.2%205.2H17'%20fill%3D'none'%20stroke%3D'%238796ad'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M4%204l4.6%201.4L5.4%208.6z'%20fill%3D'%23f4f7fb'%20stroke%3D'%236d7b90'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
 .face[data-era="3"] { --metal: linear-gradient(140deg, #b9c9a8, #3e4a3c 30%, #7f9a76 52%, #2f382e 76%, #9fb38f); --c1: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D''%3E%3Cpath%20d%3D'M2.2%2021V4.4Q2.2%202.2%204.4%202.2H21'%20fill%3D'none'%20stroke%3D'%238fa784'%20stroke-width%3D'1.8'%20stroke-linecap%3D'square'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'5.6'%20r%3D'1.5'%20fill%3D'%23c3d2b3'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.6'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'15'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3Ccircle%20cx%3D'15'%20cy%3D'5.6'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c2: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%200)%20scale(-1%201)'%3E%3Cpath%20d%3D'M2.2%2021V4.4Q2.2%202.2%204.4%202.2H21'%20fill%3D'none'%20stroke%3D'%238fa784'%20stroke-width%3D'1.8'%20stroke-linecap%3D'square'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'5.6'%20r%3D'1.5'%20fill%3D'%23c3d2b3'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.6'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'15'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3Ccircle%20cx%3D'15'%20cy%3D'5.6'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c3: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(0%2024)%20scale(1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V4.4Q2.2%202.2%204.4%202.2H21'%20fill%3D'none'%20stroke%3D'%238fa784'%20stroke-width%3D'1.8'%20stroke-linecap%3D'square'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'5.6'%20r%3D'1.5'%20fill%3D'%23c3d2b3'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.6'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'15'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3Ccircle%20cx%3D'15'%20cy%3D'5.6'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --c4: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20transform%3D'translate(24%2024)%20scale(-1%20-1)'%3E%3Cpath%20d%3D'M2.2%2021V4.4Q2.2%202.2%204.4%202.2H21'%20fill%3D'none'%20stroke%3D'%238fa784'%20stroke-width%3D'1.8'%20stroke-linecap%3D'square'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'5.6'%20r%3D'1.5'%20fill%3D'%23c3d2b3'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.6'%2F%3E%3Ccircle%20cx%3D'5.6'%20cy%3D'15'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3Ccircle%20cx%3D'15'%20cy%3D'5.6'%20r%3D'1.1'%20fill%3D'%239fb38f'%20stroke%3D'%233e4a3c'%20stroke-width%3D'.5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
 .face.viva[data-era] { --metal: linear-gradient(140deg, #fff3d1, #e9a24c 30%, #ffd27a 52%, #b8641f 76%, #fff0c8); box-shadow: 0 0 0 1px rgba(233, 162, 76, .45), 0 0 30px rgba(233, 162, 76, .32), 0 18px 40px rgba(3, 6, 12, .55); }
@@ -956,6 +956,72 @@ body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { opacity: .7
   body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { background-image: url('imagens/fundo/ysmera-paisagem-em-pe.webp'); }
 }
 @media (prefers-reduced-motion: reduce) { .paisagem { transition: none; } }
+
+/* ---------- Navegação em brasa e painel da tela inicial ----------
+   As abas do alto ganham a fonte e o fogo do título: a aba aberta é uma brasa acesa (o texto com a luz que passa),
+   as outras ficam em metal morno e acendem ao passar o dedo ou o mouse. "?", som e os botões do alto da mesa usam
+   o mesmo tom de forja. Na tela inicial, a coluna do meio vira um painel com moldura de bronze, dando peso ao centro. */
+.tabs {
+  gap: 2px; padding: 3px; border-radius: 12px; border: 1px solid rgba(240, 138, 44, .5);
+  background: radial-gradient(120% 160% at 50% 130%, #3a170a 0%, #1c0e08 55%, #130a07 100%);
+  box-shadow: inset 0 0 14px rgba(240, 110, 40, .16), 0 0 16px rgba(240, 110, 40, .14);
+}
+.tabs a { display: inline-flex; align-items: center; justify-content: center; padding: 5px 15px; border-radius: 9px; font-family: var(--f-gotica); font-weight: 700; font-size: 1.16rem; letter-spacing: .02em; line-height: 1.1; transition: background .2s ease, box-shadow .2s ease; }
+.tabs a .brasa-txt { padding: 0 .02em .06em; }
+.tabs a:not([aria-current="page"]) .brasa-txt { background-image: none; color: #d8bc96; -webkit-text-fill-color: #d8bc96; animation: none; filter: none; transition: color .2s ease, text-shadow .2s ease; }
+.tabs a:hover:not([aria-current="page"]) { background: rgba(240, 138, 44, .1); }
+.tabs a:hover:not([aria-current="page"]) .brasa-txt { color: #ffd27a; -webkit-text-fill-color: #ffd27a; text-shadow: 0 0 10px rgba(255, 140, 50, .55); }
+.tabs a[aria-current="page"] {
+  color: inherit;
+  background: radial-gradient(120% 150% at 50% 125%, #6e2c10 0%, #33170b 55%, #1d0f08 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 180, 90, .6), inset 0 0 14px rgba(255, 140, 50, .28), 0 0 14px rgba(240, 110, 40, .3);
+}
+.som {
+  color: #d8bc96; border-color: rgba(240, 138, 44, .45);
+  background: radial-gradient(120% 140% at 50% 120%, #3a170a 0%, #1c0e08 60%, #130a07 100%);
+  box-shadow: inset 0 0 10px rgba(240, 110, 40, .14);
+  transition: color .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.som:hover { color: #ffd27a; border-color: rgba(255, 180, 90, .75); box-shadow: inset 0 0 12px rgba(255, 140, 50, .25), 0 0 14px rgba(240, 110, 40, .3); }
+.ajuda-btn { font-family: var(--f-gotica); font-size: 1.3rem; }
+.controls button, .controls select {
+  border-color: rgba(240, 138, 44, .4);
+  background: radial-gradient(120% 140% at 50% 120%, #2e1409 0%, #190c08 60%, #120a07 100%);
+  color: #ead7bb;
+}
+.controls button:hover, .controls select:hover { border-color: rgba(255, 180, 90, .75); box-shadow: 0 0 12px rgba(240, 110, 40, .25); }
+.controls select option { background: var(--night-2); color: var(--text); }
+
+/* painel da tela inicial */
+.inicio-acoes.moldura-bronze {
+  position: relative; align-self: center; padding: 28px 26px 22px; border-radius: 18px;
+  border: 2px solid transparent;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(233, 162, 76, .13), transparent 62%) padding-box,
+              linear-gradient(175deg, rgba(31, 38, 52, .94), rgba(18, 22, 32, .94)) padding-box,
+              var(--metal) border-box;
+  box-shadow: 0 26px 54px rgba(3, 6, 12, .6), 0 0 36px rgba(240, 110, 40, .1);
+}
+.inicio-acoes.moldura-bronze::after {
+  content: ''; position: absolute; inset: 3px; pointer-events: none; --canto: 30px;
+  background: var(--c1) left top / var(--canto) no-repeat, var(--c2) right top / var(--canto) no-repeat,
+              var(--c3) left bottom / var(--canto) no-repeat, var(--c4) right bottom / var(--canto) no-repeat;
+}
+.inicio-t { margin-bottom: 2px; }
+.ini-atalhos { gap: 2px 22px; margin-top: 2px; }
+.ini-atalhos .link-btn { color: #d8bc96; }
+.ini-atalhos .link-btn:hover { color: #ffd27a; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .inicio-acoes.moldura-bronze { padding: 20px 16px 14px; }
+  .tabs a { font-size: 1.05rem; padding: 4px 12px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .inicio-acoes.moldura-bronze { padding: 8px 12px 4px; gap: 5px; align-self: center; border-radius: 14px; }
+  .inicio-acoes.moldura-bronze::after { --canto: 20px; }
+  .tabs a { font-size: .98rem; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .tabs a, .som { transition: none; } }
+@media (min-width: 761px) and (min-height: 541px) { .inicio { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px) minmax(0, 1fr); } .inicio-t { white-space: nowrap; font-size: clamp(1.45rem, 2.2vw, 1.75rem); } }
+.ini-campos { grid-template-columns: 1fr; gap: 8px; }
 </style>
 </head>
 <body>
@@ -976,9 +1042,9 @@ body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { opacity: .7
     </div>
     <audio id="musica" src="audio/musica-inicio.mp3" preload="none" loop></audio>
     <nav class="tabs" aria-label="Seções">
-      <a href="#jogar" id="tab-jogar" aria-current="page">Jogar</a>
-      <a href="#cartas" id="tab-cartas">Cartas</a>
-      <a href="#historia" id="tab-historia">História</a>
+      <a href="#jogar" id="tab-jogar" aria-current="page"><span class="brasa-txt">Jogar</span></a>
+      <a href="#cartas" id="tab-cartas"><span class="brasa-txt">Cartas</span></a>
+      <a href="#historia" id="tab-historia"><span class="brasa-txt">História</span></a>
     </nav>
     <div class="controls" id="controls">
       <button id="ir-inicio" type="button" hidden>Início</button>
@@ -1006,7 +1072,7 @@ body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { opacity: .7
 
   <section class="inicio" id="inicio" hidden aria-labelledby="inicio-t">
     <div class="vitrine-destaque" id="vitrine-destaque"></div>
-    <div class="inicio-acoes">
+    <div class="inicio-acoes moldura-bronze">
       <h2 class="inicio-t" id="inicio-t">Como você quer jogar?</h2>
       <div class="ini-campos">
         <label class="field">Baralho <select id="ini-era"></select></label>
@@ -1016,10 +1082,8 @@ body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { opacity: .7
       <button class="forja-btn alt" id="ini-online" type="button"><span class="brasa-txt">Online com um amigo</span></button>
       <div class="ini-atalhos">
         <button class="link-btn" id="ini-tutorial" type="button">Como jogar</button>
-        <a class="link-btn" href="#cartas">Conheça as cartas</a>
-        <a class="link-btn" href="#historia">Leia a história</a>
+        <button class="link-btn" id="ini-instalar" type="button" hidden>Instalar o jogo</button>
       </div>
-      <button class="link-btn" id="ini-instalar" type="button" hidden>Instalar o jogo</button>
     </div>
     <button class="vitrine-pilha" id="vitrine-pilha" type="button" aria-label="Ver a próxima carta"></button>
   </section>
