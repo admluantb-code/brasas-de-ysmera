@@ -2081,17 +2081,19 @@ button.attr:disabled { cursor: default; }
   }
 
   /* ---------- Tutorial (U1) ----------
-     Na primeira partida contra o computador, 3 rodadas com cartas escolhidas: os atributos, a Sombra e
-     trunfo contra Brasa Viva. Uma dica aparece sobre a carta virada do oponente; não há cronômetro e a vez
+     Na primeira partida contra o computador, 4 rodadas com cartas escolhidas: os atributos, a Sombra, o trunfo
+     e a Brasa Viva contra Morvane. Uma dica aparece sobre a carta virada do oponente; não há cronômetro e a vez
      fica sempre com o jogador. Depois começa a partida de verdade, com o baralho escolhido.
      "Como jogar", na tela inicial, mostra o tutorial de novo. */
   const TUTORIAL = [
-    { eu: 'I-06', op: 'II-14', k: 'p', titulo: '1 de 3: os atributos',
+    { eu: 'I-06', op: 'II-14', k: 'p', titulo: '1 de 4: os atributos',
       texto: 'Cada carta tem seis atributos. Você escolhe um, e a carta do oponente é comparada no mesmo atributo: o maior valor vence e leva as duas cartas. O Poder de Ossyrax é 95. Toque nele.' },
-    { eu: 'II-16', op: 'III-12', k: 'x', titulo: '2 de 3: a Sombra',
+    { eu: 'II-16', op: 'III-12', k: 'x', titulo: '2 de 4: a Sombra',
       texto: 'A Sombra mede quanto a cinza tomou conta do personagem, e nela vence o menor valor. A Sombra de Mãe Orla é só 2. Toque em Sombra.' },
-    { eu: 'I-01', op: 'D-01', k: '', titulo: '3 de 3: trunfo e Brasa Viva',
-      texto: 'Morvane e Solmar são trunfos: vencem qualquer carta, seja qual for o atributo. Só a Brasa Viva (Vaelith, Lirra e Ivra) vence Morvane. O oponente tem Morvane, e você tem Vaelith: escolha qualquer atributo.' }
+    { eu: 'D-02', op: 'D-03', k: 'p', titulo: '3 de 4: o trunfo',
+      texto: 'Solmar é um trunfo, a carta com a borda vermelha. O trunfo vence qualquer carta, em qualquer atributo, mesmo quando o número dele é menor. O oponente tem Ignaroth, com Poder 110, maior que o 97 de Solmar. Toque em Poder e veja Solmar vencer assim mesmo. Só existem dois trunfos, Solmar e Morvane; quando os dois se encontram, vale o atributo, como numa rodada comum.' },
+    { eu: 'I-01', op: 'D-01', k: '', titulo: '4 de 4: a Brasa Viva',
+      texto: 'Morvane, o outro trunfo, também vence qualquer carta, menos uma: a Brasa Viva de Vaelith, Lirra e Ivra, que o queima por dentro. O oponente tem Morvane, e você tem Vaelith: escolha qualquer atributo.' }
   ];
   const tutorialVisto = () => { try { return localStorage.getItem('ysmera-tutorial') === '1'; } catch (err) { return true; } };
   function novoTutorial() {
