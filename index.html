@@ -1089,11 +1089,78 @@ body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { opacity: .7
 @media (prefers-reduced-motion: reduce) { .books button, .chips button { transition: none; } .books button[data-book="0"] { animation: none; } }
 .books button[aria-pressed="true"] { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%) padding-box, linear-gradient(175deg, var(--card) 0%, var(--night-2) 100%) padding-box, var(--metal) border-box; }
 .books button[data-book="0"][aria-pressed="true"] { background: radial-gradient(120% 90% at 50% 0%, rgba(240, 213, 138, .16), transparent 70%) padding-box, linear-gradient(175deg, #20223a 0%, #10131f 100%) padding-box, conic-gradient(from var(--ang), var(--g1), var(--g2), var(--g3), var(--g2), var(--g1)) border-box; }
+
+/* ---------- História: pintura de cada livro nas laterais e o texto num pergaminho ----------
+   A pintura do livro aberto fica fixa atrás da página (imagens/fundo/livro-0 a livro-3), forte nas laterais.
+   O texto fica num pergaminho feito só com CSS (cor, manchas e bordas queimadas), para ficar nítido em qualquer tamanho.
+   Em telas estreitas, onde não há laterais, a pintura vira um frontispício no alto do pergaminho. */
+.paisagem-livro {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity .9s ease;
+  background-position: 50% 50%; background-size: cover; background-repeat: no-repeat;
+}
+.paisagem-livro::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to right, rgba(18, 26, 38, .15), rgba(18, 26, 38, .55) 35%, rgba(18, 26, 38, .55) 65%, rgba(18, 26, 38, .15)),
+              linear-gradient(to bottom, rgba(18, 26, 38, .45), transparent 25%);
+}
+body:has(#view-historia:not([hidden])) .paisagem-livro { opacity: .9; }
+body:has(#story[data-book="0"]) .paisagem-livro, .story[data-book="0"] .frontispicio { background-image: url('imagens/fundo/livro-0.webp'); }
+body:has(#story[data-book="1"]) .paisagem-livro, .story[data-book="1"] .frontispicio { background-image: url('imagens/fundo/livro-1.webp'); }
+body:has(#story[data-book="2"]) .paisagem-livro, .story[data-book="2"] .frontispicio { background-image: url('imagens/fundo/livro-2.webp'); }
+body:has(#story[data-book="3"]) .paisagem-livro, .story[data-book="3"] .frontispicio { background-image: url('imagens/fundo/livro-3.webp'); }
+
+/* tinta de cada livro, escura o bastante para ler no pergaminho */
+.story { max-width: 44em; }
+.story[data-book="0"] { --tinta: #7a5512; }
+.story[data-book="1"] { --tinta: #8a3612; }
+.story[data-book="2"] { --tinta: #2c4868; }
+.story[data-book="3"] { --tinta: #355a30; }
+.manuscrito {
+  position: relative; isolation: isolate; margin-top: 18px;
+  padding: clamp(22px, 5vw, 60px) clamp(20px, 6vw, 72px) clamp(26px, 5vw, 56px);
+  color: #2e2418;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 40%, #efe3c6 0%, #e6d6b2 55%, #d3bd8e 100%);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(3, 6, 12, .65), 0 0 0 1px rgba(80, 55, 25, .35),
+              inset 0 0 70px rgba(120, 78, 30, .42), inset 0 0 14px rgba(90, 55, 20, .5);
+}
+.manuscrito::before { /* fibras e manchas do papel */
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .55; mix-blend-mode: multiply;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 12% 18%, rgba(140, 95, 40, .18), transparent 22%),
+    radial-gradient(circle at 86% 64%, rgba(140, 95, 40, .14), transparent 26%),
+    radial-gradient(circle at 30% 88%, rgba(120, 80, 35, .12), transparent 20%);
+}
+.manuscrito .kicker, .manuscrito .book-head .lede, .manuscrito .book-end { color: #6a5638; }
+.manuscrito .book-head h2, .manuscrito .chapter h3, .manuscrito .chapter p.first::first-letter { color: var(--tinta); }
+.manuscrito .chapter p.first::first-letter { font-size: 3.9em; text-shadow: 1px 1px 0 rgba(255, 240, 200, .6); }
+.manuscrito .orn circle { fill: var(--tinta); }
+.manuscrito .toc { border-color: rgba(90, 60, 25, .3); }
+.manuscrito .toc button { color: #2e2418; }
+.manuscrito .toc button span { color: #7a6444; }
+.manuscrito .toc button:hover { background: rgba(110, 70, 25, .1); color: var(--tinta); }
+.manuscrito .book-end .ghost { color: #4a3a24; border-color: rgba(90, 60, 25, .45); }
+.manuscrito ::selection { background: rgba(160, 110, 40, .3); }
+.frontispicio { display: none; }
+@media (max-width: 1000px) {
+  .frontispicio {
+    display: block; height: clamp(100px, min(30vw, 32vh), 210px);
+    margin: calc(-1 * clamp(22px, 5vw, 60px)) calc(-1 * clamp(20px, 6vw, 72px)) 8px;
+    border-radius: 6px 6px 0 0; background-size: cover; background-position: 8% 60%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  }
+  .paisagem-livro::after { background: rgba(18, 26, 38, .55); }
+}
+@media (prefers-reduced-motion: reduce) { .paisagem-livro { transition: none; } }
 </style>
 </head>
 <body>
 
 <div class="paisagem" aria-hidden="true"></div>
+<div class="paisagem-livro" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <div>
@@ -3262,9 +3329,9 @@ body:has(#view-jogo:not([hidden]) #inicio:not([hidden])) .paisagem { opacity: .7
     const st = $('story');
     st.dataset.book = bk.key;
     st.innerHTML = `<div class="books" role="group" aria-label="Escolha o livro">${books}</div>
-      <div class="book-head"><p class="kicker">${esc(bk.kicker)}</p><h2>${esc(bk.title)}</h2><p class="lede">${esc(bk.lede)}</p></div>
+      <article class="manuscrito"><div class="frontispicio" aria-hidden="true"></div><div class="book-head"><p class="kicker">${esc(bk.kicker)}</p><h2>${esc(bk.title)}</h2><p class="lede">${esc(bk.lede)}</p></div>
       <nav class="toc" aria-label="Capítulos"><ol>${toc}</ol></nav>${chapters}
-      <div class="book-end">${ORN}<p>${esc(bk.end)}</p><div class="end-actions">${next}<a class="ghost" href="#jogar">Voltar ao jogo</a></div></div>`;
+      <div class="book-end">${ORN}<p>${esc(bk.end)}</p><div class="end-actions">${next}<a class="ghost" href="#jogar">Voltar ao jogo</a></div></div></article>`;
     storyBuilt = true;
   }
   $('story').addEventListener('click', e => {
