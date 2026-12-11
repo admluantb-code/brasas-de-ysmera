@@ -884,6 +884,23 @@ button.attr:disabled { cursor: default; }
   .ficha-texto h2 { font-size: 1.4rem; }
   .ficha-texto p, .ficha-texto blockquote { font-size: .88rem; }
 }
+
+/* ---------- Ajuda em janela e atalhos (U5) ----------
+   As regras e "O mundo" ficam numa janela (mesmo desenho da ficha da carta), aberta pelo "?" do alto.
+   Na tela inicial, "Como jogar", "Conheça as cartas" e "Leia a história" numa linha; no celular deitado, só "Como jogar"
+   (as abas do alto já levam às Cartas e à História). */
+.ajuda-btn { font-family: var(--f-display); font-weight: 700; font-size: 1.25rem; line-height: 1; }
+.ajuda-d { width: min(96vw, 980px); max-height: 92vh; padding: 0; border: 1px solid rgba(240, 138, 44, .45); border-radius: 16px; background: linear-gradient(175deg, var(--card), var(--night-2)); color: var(--text); box-shadow: 0 30px 60px rgba(3, 6, 12, .7); overflow: hidden; }
+.ajuda-d::backdrop { background: rgba(5, 8, 14, .78); }
+.ajuda-d .ficha-topo h2 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.3rem; color: var(--ember); }
+.ajuda-d .rules { padding: 18px 22px 24px; max-height: calc(92vh - 58px); overflow: auto; }
+.ini-atalhos { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .ini-atalhos a { display: none; }
+  .ajuda-d { max-height: 96vh; width: 96vw; }
+  .ajuda-d .ficha-topo { padding: 4px 10px; }
+  .ajuda-d .rules { padding: 10px 14px; max-height: calc(96vh - 40px); }
+}
 </style>
 </head>
 <body>
@@ -895,6 +912,7 @@ button.attr:disabled { cursor: default; }
       <p class="sub">Seres primordiais, cavaleiros e dragões. Escolha um atributo e vença a carta do oponente.</p>
     </div>
     <div class="som-box">
+    <button type="button" class="som ajuda-btn" id="abrir-ajuda" aria-label="Ajuda e regras" title="Ajuda e regras (tecla ?)">?</button>
     <button type="button" class="som" id="som" aria-pressed="false" aria-label="Ligar o som" title="Som">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
@@ -939,7 +957,11 @@ button.attr:disabled { cursor: default; }
       </div>
       <button class="forja-btn" id="ini-local" type="button"><span class="brasa-txt">Contra o computador</span></button>
       <button class="forja-btn alt" id="ini-online" type="button"><span class="brasa-txt">Online com um amigo</span></button>
-      <button class="link-btn" id="ini-tutorial" type="button">Como jogar</button>
+      <div class="ini-atalhos">
+        <button class="link-btn" id="ini-tutorial" type="button">Como jogar</button>
+        <a class="link-btn" href="#cartas">Conheça as cartas</a>
+        <a class="link-btn" href="#historia">Leia a história</a>
+      </div>
       <button class="link-btn" id="ini-instalar" type="button" hidden>Instalar o jogo</button>
     </div>
     <button class="vitrine-pilha" id="vitrine-pilha" type="button" aria-label="Ver a próxima carta"></button>
@@ -1018,6 +1040,10 @@ button.attr:disabled { cursor: default; }
     <ol class="log" id="log-d"></ol>
   </dialog>
 
+  </div>
+
+  <dialog class="ajuda-d" id="ajuda" aria-labelledby="ajuda-t">
+    <div class="ficha-topo"><h2 id="ajuda-t">Ajuda</h2><button type="button" class="ficha-fechar" id="fechar-ajuda">Fechar</button></div>
   <section class="rules">
     <div class="panel">
       <h2>Regras</h2>
@@ -1060,7 +1086,7 @@ button.attr:disabled { cursor: default; }
       <p class="credito">Músicas de RandomMind (OpenGameArt), em domínio público (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.pt_BR" target="_blank" rel="noopener">CC0</a>): tela inicial, <a href="https://opengameart.org/content/medieval-the-bards-tale" target="_blank" rel="noopener">“The Bard’s Tale”</a>; na História, O Despertar, <a href="https://opengameart.org/content/fantasy-rising-moon" target="_blank" rel="noopener">“Rising Moon”</a>; Era das Brasas, <a href="https://opengameart.org/content/medieval-battle" target="_blank" rel="noopener">“Battle”</a>; Era dos Cavaleiros, <a href="https://opengameart.org/content/medieval-kings-feast" target="_blank" rel="noopener">“King’s Feast”</a>; Era do Exílio, <a href="https://opengameart.org/content/fantasy-lament-for-a-warriors-soul" target="_blank" rel="noopener">“Lament for a Warrior’s Soul”</a>.</p>
     </div>
   </section>
-  </div>
+  </dialog>
 
   <section id="view-cartas" aria-label="Galeria de cartas" hidden>
     <div class="gallery-head">
@@ -2224,7 +2250,7 @@ button.attr:disabled { cursor: default; }
     $('dica').hidden = true;
     newGame();
     const aviso = $('aviso-tutorial');
-    aviso.textContent = concluido ? 'Pronto, você já sabe jogar. Agora a partida é de verdade.' : 'Tutorial pulado. As regras ficam embaixo da mesa, e "Como jogar" está na tela inicial.';
+    aviso.textContent = concluido ? 'Pronto, você já sabe jogar. Agora a partida é de verdade.' : 'Tutorial pulado. As regras estão no botão ? no alto, e "Como jogar" fica na tela inicial.';
     aviso.hidden = false; clearTimeout(fimTutorial.t);
     fimTutorial.t = setTimeout(() => { aviso.hidden = true; }, 4200);
   }
@@ -2302,6 +2328,16 @@ button.attr:disabled { cursor: default; }
     showOnlineUI();
     if (tutorialVisto()) newGame(); else novoTutorial(); // na primeira vez, o tutorial (U1)
   });
+  // Ajuda (U5): as regras e "O mundo" numa janela, aberta pelo botão ? do alto ou pela tecla ?
+  const abrirAjuda = () => { if (!$('ajuda').open) $('ajuda').showModal(); };
+  $('abrir-ajuda').addEventListener('click', abrirAjuda);
+  $('fechar-ajuda').addEventListener('click', () => $('ajuda').close());
+  $('ajuda').addEventListener('click', e => { if (e.target === $('ajuda') || e.target.closest('a[href^="#"]')) $('ajuda').close(); });
+  addEventListener('keydown', e => {
+    if (e.key !== '?' || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || document.querySelector('dialog[open]')) return;
+    e.preventDefault(); abrirAjuda();
+  });
+
   // App instalável (T1): quando o navegador avisa que o jogo pode ser instalado, aparece "Instalar o jogo"
   let pedidoInstalar = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; $('ini-instalar').hidden = false; });
