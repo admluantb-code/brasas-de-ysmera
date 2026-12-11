@@ -1102,7 +1102,7 @@ button.attr:disabled { cursor: default; }
         </details>
         <details name="regras">
           <summary>Quando Morvane perde?</summary>
-          <div class="ans"><p>Há dois trunfos: <strong>Morvane, o Frio Eterno</strong>, e <strong>Solmar, a Chama Eterna</strong>. Um trunfo vence qualquer carta, seja qual for o atributo. Morvane só perde para as cartas com <strong>Brasa Viva</strong> (Vaelith, Lirra e Ivra), que o queimam por dentro. Quando os dois trunfos se encontram, vence o atributo escolhido, como numa rodada normal.</p><p>Quem escolhe tem <strong>10 segundos</strong>. Se o tempo acabar, o jogo escolhe um atributo ao acaso. Depois de cada revelação, o botão de próxima rodada só libera após 3 segundos, para os dois verem o resultado.</p><p>No modo <strong>Online</strong>, um jogador cria uma sala e manda o código ou o link para o outro. Quem cria escolhe o baralho. O placar vale enquanto os dois estiverem na sala, e se alguém sair no meio, a partida é encerrada sem contar vitória.</p><p>As 20 cartas do <strong>Despertar</strong> são os seres primordiais, de antes das Eras. O atributo mais forte de cada uma chega a 110, mas todas têm pelo menos um ponto fraco.</p></div>
+          <div class="ans"><p>Há dois trunfos: <strong>Morvane, o Frio Eterno</strong>, e <strong>Solmar, a Chama Eterna</strong>. Um trunfo vence qualquer carta, seja qual for o atributo. Morvane só perde para as cartas com <strong>Brasa Viva</strong> (Vaelith, Lirra e Ivra), que o queimam por dentro. Quando os dois trunfos se encontram, vence o atributo escolhido, como numa rodada normal.</p><p>Quem escolhe tem <strong>10 segundos</strong>. Se o tempo acabar, o jogo escolhe por você um dos atributos mais fortes da sua carta, do mesmo jeito que o computador no nível Cavaleiro. Depois de cada revelação, o botão de próxima rodada só libera após 3 segundos, para os dois verem o resultado.</p><p>No modo <strong>Online</strong>, um jogador cria uma sala e manda o código ou o link para o outro. Quem cria escolhe o baralho. O placar vale enquanto os dois estiverem na sala, e se alguém sair no meio, a partida é encerrada sem contar vitória.</p><p>As 20 cartas do <strong>Despertar</strong> são os seres primordiais, de antes das Eras. O atributo mais forte de cada uma chega a 110, mas todas têm pelo menos um ponto fraco.</p></div>
         </details>
         <details name="regras">
           <summary>O que é a Partilha?</summary>
@@ -1470,7 +1470,15 @@ button.attr:disabled { cursor: default; }
     if (!S || S.phase !== 'choose') return;
     // contra o computador, não escolhe por você enquanto a mesa não estiver na tela: o tempo recomeça
     if (!isOnline() && ($('view-jogo').hidden || document.hidden)) { armChooseTimer(); render(); return; }
-    resolve(ATTRS[Math.floor(Math.random() * ATTRS.length)].k, true);
+    resolve(escolhaAutomatica(), true);
+  }
+  // Tempo esgotado: o jogo escolhe por quem estava na vez com o critério do computador no nível Cavaleiro
+  // (quase sempre o melhor atributo da carta, às vezes o segundo), contando a Partilha. Vale também no online.
+  function escolhaAutomatica() {
+    const lado = S.turn, card = comPartilha(byCode[lado === 'me' ? S.cMe : S.cAi], S.part && S.part[lado]);
+    const forca = k => ATTRS.find(a => a.k === k).low ? 100 - card[k] : card[k];
+    const ordem = ATTRS.map(a => a.k).sort((a, b) => forca(b) - forca(a));
+    return Math.random() < 0.2 ? ordem[1] : ordem[0];
   }
 
   /* Estatísticas da partida, para a tela de resultado (U3): rodadas vencidas por lado, empates, maior monte levado
