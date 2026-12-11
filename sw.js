@@ -1,5 +1,5 @@
 // Gerado por ferramentas/publicar.mjs. Não edite à mão.
-const NUCLEO = 'brasas-nucleo-625b7b6eff';
+const NUCLEO = 'brasas-nucleo-600495d229';
 const IMAGENS = 'brasas-imagens-30ee348868';
 const FONTES = 'brasas-fontes';
 const ARQ_NUCLEO = ['./', 'index.html', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png'];

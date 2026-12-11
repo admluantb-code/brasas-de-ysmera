@@ -929,6 +929,11 @@ button.attr:disabled { cursor: default; }
   .inicio-acoes .field { gap: 2px; font-size: .8rem; }
   .table .attrs { gap: 1px; }
 }
+
+/* Indicador de conexão do online (T3) */
+.conexao { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.conexao.lenta { color: var(--lose); }
+@media (orientation: landscape) and (max-height: 540px) { .conexao { font-size: .68rem; line-height: 1.2; } }
 </style>
 </head>
 <body>
@@ -1037,6 +1042,7 @@ button.attr:disabled { cursor: default; }
     </div>
     <div class="center">
       <div class="placar" id="placar" hidden></div>
+      <div class="conexao" id="conexao" hidden></div>
       <div class="round" id="round"></div>
       <div class="tally" aria-hidden="true"><span class="me" id="bar-me"></span><span class="pot-bar" id="bar-pot"></span><span class="them" id="bar-them"></span></div>
       <div class="pilhas" aria-hidden="true">
@@ -1714,6 +1720,7 @@ button.attr:disabled { cursor: default; }
     $('lbl-me').textContent = V.online ? `${V.names.me} (você)` : 'Você';
     $('lbl-ai').textContent = V.online ? V.names.op : 'Oponente';
     $('placar').hidden = !V.online;
+    $('conexao').hidden = !V.online || !$('conexao').textContent;
     if (V.online) $('placar').innerHTML = `<span>${esc(V.names.me)}</span> <b>${V.score.me} × ${V.score.op}</b> <span>${esc(V.names.op)}</span>`;
     $('bar-me').style.width = (V.nMe / total * 100) + '%';
     $('bar-pot').style.width = (V.pot / total * 100) + '%';
@@ -2398,7 +2405,7 @@ button.attr:disabled { cursor: default; }
     showStart();
   });
   function teardown() {
-    clearInterval(NET.hb); clearTimeout(NET.joinTimer); clearTimeout(aiTimer); clearTimeout(chooseTimer); clearInterval(TM.tick); TM.key = '';
+    clearInterval(NET.hb); clearInterval(NET.medida); clearTimeout(NET.joinTimer); $('conexao').textContent = ''; $('conexao').hidden = true; clearTimeout(aiTimer); clearTimeout(chooseTimer); clearInterval(TM.tick); TM.key = '';
     try { NET.conn && NET.conn.close(); } catch (err) {}
     try { NET.peer && NET.peer.destroy(); } catch (err) {}
     Object.assign(NET, { role: null, peer: null, conn: null, V: null, playing: false, ended: '', hb: null, joinTimer: null });
@@ -2415,7 +2422,30 @@ button.attr:disabled { cursor: default; }
     showOnlineUI();
   }
 
+  /* Indicador de conexão (T3): direta (os dois aparelhos se falam) ou por servidor de apoio (TURN, quando a rede
+     bloqueia a conexão direta), e o tempo de ida e volta em milissegundos. Serve para o teste em redes reais. */
+  async function medirConexao() {
+    const pc = NET.conn && NET.conn.peerConnection;
+    if (!pc || !pc.getStats) return;
+    try {
+      const stats = await pc.getStats();
+      let par = null;
+      stats.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) par = stats.get(r.selectedCandidatePairId); });
+      if (!par) stats.forEach(r => { if (!par && r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) par = r; });
+      if (!par) return;
+      const local = stats.get(par.localCandidateId), remoto = stats.get(par.remoteCandidateId);
+      const apoio = (local && local.candidateType === 'relay') || (remoto && remoto.candidateType === 'relay');
+      const ms = par.currentRoundTripTime != null ? Math.round(par.currentRoundTripTime * 1000) : null;
+      const el = $('conexao');
+      el.textContent = `Conexão ${apoio ? 'por servidor de apoio' : 'direta'}${ms != null ? `, ${ms} ms` : ''}${ms != null && ms > 400 ? '. Está lenta' : ''}`;
+      el.classList.toggle('lenta', ms != null && ms > 400);
+      el.hidden = !(isOnline() && NET.playing);
+      NET.diag = { apoio, ms };
+    } catch (err) {}
+  }
+
   function startHeartbeat() {
+    clearInterval(NET.medida); NET.medida = setInterval(medirConexao, 4000); setTimeout(medirConexao, 800);
     NET.lastSeen = Date.now();
     clearInterval(NET.hb);
     NET.hb = setInterval(() => {
@@ -2520,7 +2550,7 @@ button.attr:disabled { cursor: default; }
       bindConn(peer.connect(PREFIX + code, { reliable: true }));
       NET.joinTimer = setTimeout(() => {
         if (NET.playing) return;
-        teardown(); setLobby('form'); lobbyMsg(`Não consegui conectar na sala ${code}. Confira o código. Se estiver certo, a rede de um de vocês pode estar bloqueando a conexão direta.`, true);
+        teardown(); setLobby('form'); lobbyMsg(`Não consegui conectar na sala ${code}. Confira o código. Se estiver certo, a rede de um de vocês pode estar bloqueando a conexão: tente trocar um dos aparelhos para os dados móveis (4G) e criar a sala de novo.`, true);
       }, 15000);
     });
     peer.on('error', e => { if (NET.playing) { peerLeft(); return; } teardown(); setLobby('form'); lobbyMsg(netError(e), true); });
