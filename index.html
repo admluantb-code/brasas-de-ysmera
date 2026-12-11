@@ -26,9 +26,18 @@
   --win: #7fd19f;
   --lose: #ee8b77;
   --tie: #cdb8f2;
+  /* Papéis das fontes (G6):
+     --f-gotica  Grenze Gotisch: só o título do jogo, o desfecho da partida (Vitória/Derrota), os botões de ação
+                 (Próxima rodada, Jogar, Criar sala, Entrar…) e os números grandes (cronômetro, código da sala).
+     --f-display Almendra: nomes (cartas, personagens) e títulos de seção.
+     --f-sc      Almendra SC: rótulos curtos da mesa (Você, Rodada, Histórico).
+     --f-body    Source Sans 3: todo o resto do texto, números das cartas e botões comuns.
+     --f-livro   Alegreya: só o texto dos livros, na aba História. */
+  --f-gotica: "Grenze Gotisch", "Almendra", Georgia, serif;
   --f-display: "Almendra", "Palatino Linotype", Georgia, serif;
   --f-sc: "Almendra SC", "Almendra", Georgia, serif;
   --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-livro: "Alegreya", "Palatino Linotype", Georgia, serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -55,7 +64,7 @@ header { display: flex; flex-wrap: wrap; align-items: end; justify-content: spac
 /* Título: letras de metal em brasa. A luz quente passa devagar pelas letras, o brilho tremula e algumas fagulhas sobem. */
 h1 {
   position: relative; margin: 0; isolation: isolate;
-  font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; letter-spacing: .01em;
+  font-family: var(--f-gotica); font-weight: 700; letter-spacing: .01em;
   font-size: clamp(2.5rem, 6.4vw, 4rem); line-height: .95;
 }
 h1 .forja, .brasa-txt {
@@ -246,14 +255,14 @@ button.attr:disabled { cursor: default; }
 .read-link { display: inline-block; margin-top: 4px; color: var(--ember); font-weight: 600; }
 
 /* História como livro: coluna de leitura estreita, serifa confortável, capitular em cada capítulo */
-.story { width: 100%; max-width: 38em; margin: 0 auto; font-family: "Alegreya", "Palatino Linotype", Georgia, serif; font-size: 1.16rem; line-height: 1.78; color: #ebe5da; }
+.story { width: 100%; max-width: 38em; margin: 0 auto; font-family: var(--f-livro); font-size: 1.16rem; line-height: 1.78; color: #ebe5da; }
 .story .kicker { margin: 0; font-family: var(--f-body); font-size: .9rem; letter-spacing: .03em; color: var(--muted); }
 .book-head { text-align: center; padding-block: 18px 8px; }
 .book-head h2 { margin: 6px 0 10px; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; }
 .book-head .lede { margin: 0 auto; max-width: 32em; color: var(--muted); font-style: italic; text-wrap: balance; }
 .toc { margin: 26px 0 8px; border-block: 1px solid var(--edge); padding-block: 14px; }
 .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.toc button { width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 10px; color: var(--text); font: 400 1.05rem/1.4 "Alegreya", Georgia, serif; }
+.toc button { width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 10px; color: var(--text); font: 400 1.05rem/1.4 var(--f-livro); }
 .toc button:hover { background: rgba(255,255,255,.05); color: var(--ember); }
 .toc button span { display: inline-block; min-width: 7.5em; color: var(--muted); font-family: var(--f-body); font-size: .88rem; }
 .chapter { padding-top: 34px; scroll-margin-top: 16px; }
@@ -305,8 +314,8 @@ button.attr:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .flipper, .tally span { transition: none; } }
 /* Modo de jogo e sala online */
 .lobby { display: grid; gap: 16px; max-width: 760px; width: 100%; margin: 0 auto; padding: 22px; border: 1px solid var(--edge); border-radius: 16px; background: linear-gradient(175deg, var(--card), var(--night-2)); }
-.lobby h2 { margin: 0; font-family: var(--f-display); color: var(--ember); font-size: 1.6rem; }
-.lobby h3 { margin: 0; font-family: var(--f-display); font-size: 1.2rem; }
+.lobby h2 { margin: 0; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: 1.6rem; }
+.lobby h3 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; }
 .lobby p { margin: 0; color: var(--muted); }
 .field { display: grid; gap: 4px; color: var(--muted); font-size: .9rem; }
 .field input, .field select { font: inherit; font-size: 1rem; color: var(--text); background: var(--night); border: 1px solid var(--edge); border-radius: 8px; padding: 9px 12px; width: 100%; }
@@ -316,7 +325,7 @@ button.attr:disabled { cursor: default; }
 .lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .lobby-box { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.06); }
 .espera { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 8px 0; }
-.codigo-sala { font-family: "Grenze Gotisch", var(--f-display); font-size: 3.2rem; line-height: 1; letter-spacing: .18em; color: #ffd27a; text-shadow: 0 0 18px rgba(240, 110, 40, .5); padding-left: .18em; }
+.codigo-sala { font-family: var(--f-gotica); font-size: 3.2rem; line-height: 1; letter-spacing: .18em; color: #ffd27a; text-shadow: 0 0 18px rgba(240, 110, 40, .5); padding-left: .18em; }
 .link-sala { color: var(--muted); font-size: .85rem; word-break: break-all; }
 .espera-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .lobby-msg { min-height: 1.5em; color: var(--text) !important; }
@@ -328,12 +337,12 @@ button.attr:disabled { cursor: default; }
 .placar span:last-child { text-align: left; }
 .placar b { color: var(--ember); font-size: 1.05rem; }
 /* Botão da rodada e cronômetro com a fonte e o efeito do título */
-#next { font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; font-size: 1.3rem; line-height: 1.1; letter-spacing: .02em; padding: 8px 14px;
+#next { font-family: var(--f-gotica); font-weight: 700; font-size: 1.3rem; line-height: 1.1; letter-spacing: .02em; padding: 8px 14px;
   background: radial-gradient(120% 140% at 50% 120%, #4a1d0c 0%, #241109 55%, #160b07 100%); border: 1px solid rgba(240, 138, 44, .75);
   box-shadow: inset 0 0 16px rgba(240, 110, 40, .22), 0 0 16px rgba(240, 110, 40, .22); }
 #next:hover:not(:disabled) { background: radial-gradient(120% 140% at 50% 120%, #6a2a10 0%, #2e150b 55%, #1a0d08 100%); border-color: #ffb45a; box-shadow: inset 0 0 18px rgba(255, 140, 50, .32), 0 0 22px rgba(255, 140, 50, .35); }
 #next .brasa-txt { padding: 0 .02em .06em; }
-.crono span { font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; font-size: 1.15rem !important; letter-spacing: .02em; color: #e8c9a0 !important; }
+.crono span { font-family: var(--f-gotica); font-weight: 700; font-size: 1.15rem !important; letter-spacing: .02em; color: #e8c9a0 !important; }
 .crono b.brasa-txt { font-size: 1.55rem; line-height: 1; vertical-align: -.08em; }
 .crono small { font-size: .95rem; color: #e8c9a0; }
 .crono.pouco b.brasa-txt { background-image: linear-gradient(100deg, #5a0d08 0%, #a8231a 25%, #ee5a3a 42%, #ffb08a 50%, #ee5a3a 58%, #a8231a 75%, #5a0d08 100%); animation-duration: 2.4s, 1.2s; }
@@ -356,9 +365,9 @@ button.attr:disabled { cursor: default; }
 .inicio .destaque.entra { animation: destaque-entra .35s ease-out; }
 @keyframes destaque-entra { from { opacity: .4; transform: scale(.985); } to { opacity: 1; transform: none; } }
 .inicio-acoes { grid-area: acoes; display: grid; gap: 14px; text-align: center; }
-.inicio-t { margin: 0 0 4px; font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; font-size: 2rem; line-height: 1.05; }
+.inicio-t { margin: 0 0 4px; font-family: var(--f-display); font-weight: 700; font-size: 1.75rem; line-height: 1.1; color: var(--ember); }
 .inicio-acoes .field { text-align: left; }
-.forja-btn { font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; font-size: 1.3rem; line-height: 1.1; letter-spacing: .02em; padding: 10px 14px; border-radius: 8px; color: var(--text);
+.forja-btn { font-family: var(--f-gotica); font-weight: 700; font-size: 1.3rem; line-height: 1.1; letter-spacing: .02em; padding: 10px 14px; border-radius: 8px; color: var(--text);
   background: radial-gradient(120% 140% at 50% 120%, #4a1d0c 0%, #241109 55%, #160b07 100%); border: 1px solid rgba(240, 138, 44, .75);
   box-shadow: inset 0 0 16px rgba(240, 110, 40, .22), 0 0 16px rgba(240, 110, 40, .22); }
 .forja-btn:hover { background: radial-gradient(120% 140% at 50% 120%, #6a2a10 0%, #2e150b 55%, #1a0d08 100%); border-color: #ffb45a; box-shadow: inset 0 0 18px rgba(255, 140, 50, .32), 0 0 22px rgba(255, 140, 50, .35); }
@@ -423,7 +432,7 @@ button.attr:disabled { cursor: default; }
 .hist-d { width: min(92vw, 520px); max-height: 86vh; padding: 14px; border: 1px solid var(--edge); border-radius: 14px; background: var(--night-2); color: var(--text); }
 .hist-d::backdrop { background: rgba(5, 8, 14, .72); }
 .hist-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.hist-top h2 { margin: 0; font-family: var(--f-display); color: var(--ember); font-size: 1.3rem; }
+.hist-top h2 { margin: 0; font-family: var(--f-display); font-weight: 700; color: var(--ember); font-size: 1.3rem; }
 .hist-d .log { max-height: 70vh; }
 .gire { display: none; }
 @media (max-width: 760px) and (orientation: portrait) {
@@ -627,7 +636,7 @@ button.attr:disabled { cursor: default; }
 .res-feito { margin: 0; font-size: .92rem; color: #e8c9a0; }
 .res-carta.vazia { place-items: center; min-height: 200px; border: 1px dashed var(--edge); border-radius: 12px; padding: 16px; text-align: center; color: var(--muted); }
 .res-corpo { display: grid; gap: 14px; align-content: center; min-width: 0; }
-.res-titulo { margin: 0; font-family: "Grenze Gotisch", var(--f-display); font-weight: 700; font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: .95; }
+.res-titulo { margin: 0; font-family: var(--f-gotica); font-weight: 700; font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: .95; }
 .resultado.perdeu .res-titulo { color: #aeb8c8; text-shadow: 0 0 18px rgba(150, 170, 200, .25); }
 .resultado.empatou .res-titulo { color: var(--tie); }
 .res-frase { margin: 0; font-size: 1.08rem; max-width: 40ch; text-wrap: balance; }
@@ -771,6 +780,7 @@ button.attr:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .pilha .pilha-cartas, .pilha .pilha-cartas i, .pilha b { animation: none !important; } }
 @media (max-width: 760px) and (orientation: portrait) { .pilhas { --pw: 22px; --passo: 1px; padding: 0 4px; } .pilha b { font-size: .78rem; } }
 @media (orientation: landscape) and (max-height: 540px) { .pilhas { --pw: 24px; --passo: 1.1px; padding: 0 2px; } .pilha b { font-size: .72rem; } }
+.forja-btn:disabled { opacity: .55; cursor: default; }
 </style>
 </head>
 <body>
@@ -818,7 +828,7 @@ button.attr:disabled { cursor: default; }
   <section class="inicio" id="inicio" hidden aria-labelledby="inicio-t">
     <div class="vitrine-destaque" id="vitrine-destaque"></div>
     <div class="inicio-acoes">
-      <h2 class="inicio-t" id="inicio-t"><span class="brasa-txt">Como você quer jogar?</span></h2>
+      <h2 class="inicio-t" id="inicio-t">Como você quer jogar?</h2>
       <label class="field">Baralho <select id="ini-era"></select></label>
       <button class="forja-btn" id="ini-local" type="button"><span class="brasa-txt">Contra o computador</span></button>
       <button class="forja-btn alt" id="ini-online" type="button"><span class="brasa-txt">Online com um amigo</span></button>
@@ -836,13 +846,13 @@ button.attr:disabled { cursor: default; }
         <h3>Criar uma sala</h3>
         <p>Você escolhe o baralho e manda o código para seu amigo.</p>
         <label class="field">Baralho <select id="sala-era"></select></label>
-        <button class="primary" id="criar" type="button">Criar sala</button>
+        <button class="forja-btn" id="criar" type="button"><span class="brasa-txt">Criar sala</span></button>
       </div>
       <div class="lobby-box">
         <h3>Entrar numa sala</h3>
         <p>Digite o código que seu amigo mandou.</p>
         <label class="field">Código da sala <input id="codigo" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ex.: K7QF"></label>
-        <button class="primary" id="entrar" type="button">Entrar</button>
+        <button class="forja-btn" id="entrar" type="button"><span class="brasa-txt">Entrar</span></button>
       </div>
     </div>
     <div class="espera" id="espera" hidden>
@@ -850,7 +860,7 @@ button.attr:disabled { cursor: default; }
       <div class="codigo-sala" id="codigo-sala" aria-label="Código da sala"></div>
       <a class="link-sala" id="link-sala" href="#"></a>
       <div class="espera-acoes">
-        <button class="primary" id="copiar" type="button">Copiar link da sala</button>
+        <button class="forja-btn" id="copiar" type="button"><span class="brasa-txt">Copiar link da sala</span></button>
         <button id="cancelar" type="button">Cancelar</button>
       </div>
       <p class="muted">Baralho: <span id="espera-baralho"></span>. Aguardando seu amigo entrar…</p>
@@ -2168,9 +2178,9 @@ button.attr:disabled { cursor: default; }
   $('cancelar').addEventListener('click', leaveOnline);
   $('copiar').addEventListener('click', async () => {
     const link = $('link-sala').href;
-    try { await navigator.clipboard.writeText(link); $('copiar').textContent = 'Link copiado'; }
-    catch (err) { const r = document.createRange(); r.selectNodeContents($('link-sala')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copiar').textContent = 'Selecionei o link: copie com Ctrl+C'; }
-    setTimeout(() => { $('copiar').textContent = 'Copiar link da sala'; }, 2500);
+    try { await navigator.clipboard.writeText(link); $('copiar').innerHTML = forjaTxt('Link copiado'); }
+    catch (err) { const r = document.createRange(); r.selectNodeContents($('link-sala')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copiar').innerHTML = forjaTxt('Selecionei o link: copie com Ctrl+C'); }
+    setTimeout(() => { $('copiar').innerHTML = forjaTxt('Copiar link da sala'); }, 2500);
   });
   window.addEventListener('pagehide', () => { if (NET.conn) send({ t: 'bye' }); });
   $('sala-era').innerHTML = $('era').innerHTML;
