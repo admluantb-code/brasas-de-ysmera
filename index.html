@@ -695,6 +695,26 @@ button.attr:disabled { cursor: default; }
 @media (orientation: landscape) and (max-height: 540px) {
   .table::before, .table::after { inset: -4px -8px -4px; border-radius: 14px; }
 }
+
+/* ---------- Atributos com ícones e barras mais legíveis (G2) ----------
+   Cada atributo tem um ícone em linha fina na cor da Era. A barra ganha trilho visível e fica um pouco mais
+   grossa; a da Sombra é violeta fria (ali o menor vence) e os valores acima de 100 ganham ponta acesa. */
+.attr .lbl { display: inline-flex; align-items: center; gap: .42em; min-width: 0; }
+.attr .ic { flex: none; width: 1.16em; height: 1.16em; fill: none; stroke: var(--era); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.attr .ic .cheio { fill: color-mix(in srgb, var(--era) 22%, transparent); }
+.attr .lbl small { margin-left: .1em; }
+.attr .bar { height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .03); }
+.attr .bar i { border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--era) 70%, #000), var(--era)); }
+.attr .bar.baixo i { background: linear-gradient(90deg, #4d4770, #8f86b8); }
+.attr .bar i.alem { box-shadow: 0 0 8px 1px color-mix(in srgb, var(--era) 80%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--era) 70%, #000), var(--era) 80%, #fff6dc); }
+.attr.chosen.win .ic { stroke: var(--win); }
+.attr.chosen.lose .ic { stroke: var(--lose); }
+.attr.chosen.tie .ic { stroke: var(--tie); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .table .attr .bar { height: 3px; }
+  .table .attr .lbl { gap: .35em; }
+  .table .attr .ic { width: 1em; height: 1em; stroke-width: 1.8; }
+}
 </style>
 </head>
 <body>
@@ -1147,6 +1167,17 @@ button.attr:disabled { cursor: default; }
     <path d="M0,-8 C5,-2 8,3 6,8 C4,12 2,13 0,13 C-2,13 -4,12 -6,8 C-8,3 -5,-2 0,-8Z" fill="#ffd894"/>
   </svg>`;
 
+
+  /* Ícones dos atributos (G2), em linha fina na cor da Era: espada, chama, escudo, olho, elos e lua escura */
+  const ICONE_PATH = {
+    p: '<path d="M20 4l-1 4-8.5 8.5-3-3L16 5z"/><path d="M6 12l6 6M8.5 15.5L4.5 19.5"/><circle cx="4" cy="20" r=".9"/>',
+    m: '<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.6 1.5-4.1 2.6-5.1.3 1.6 1 2.6 2.1 3C11.5 8.8 11 6 12 3z"/>',
+    c: '<path d="M12 3l7 3v5.5c0 4.5-3 7.7-7 9.5-4-1.8-7-5-7-9.5V6z"/><path d="M12 7.5v9"/>',
+    s: '<path d="M2.5 12C5 7.6 8.3 5.5 12 5.5s7 2.1 9.5 6.5c-2.5 4.4-5.8 6.5-9.5 6.5S5 16.4 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    v: '<path d="M10 14l-2.1 2.1a3.1 3.1 0 0 1-4.4-4.4L6.9 8.3a3.1 3.1 0 0 1 4.4 0"/><path d="M14 10l2.1-2.1a3.1 3.1 0 0 1 4.4 4.4l-3.4 3.4a3.1 3.1 0 0 1-4.4 0"/><path d="M9.5 14.5l5-5"/>',
+    x: '<path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" class="cheio"/>'
+  };
+  const ICONE = Object.fromEntries(Object.entries(ICONE_PATH).map(([k, d]) => [k, `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`]));
   /* ---------- Partida ---------- */
   /* ---------- Partida: contra o computador ou online ----------
      S guarda a partida do ponto de vista de quem a controla: "me" é este aparelho (ou o anfitrião da sala)
@@ -1318,7 +1349,8 @@ button.attr:disabled { cursor: default; }
       const chosen = !gallery && CUR && CUR.attr === a.k && CUR.phase === 'reveal';
       const res = chosen ? (self ? CUR.result : INV[CUR.result]) : '';
       const cls = 'attr' + (chosen ? ' chosen ' + res : '');
-      const inner = `<span class="lbl">${a.n}${a.low ? ' <small>menor vence</small>' : ''}</span><span class="val">${card[a.k]}</span><span class="bar"><i style="width:${Math.min(card[a.k], 100)}%"></i></span>`;
+      const v = card[a.k];
+      const inner = `<span class="lbl">${ICONE[a.k]}<span class="nome-attr">${a.n}</span>${a.low ? ' <small>menor vence</small>' : ''}</span><span class="val">${v}</span><span class="bar${a.low ? ' baixo' : ''}"><i class="${v > 100 ? 'alem' : ''}" style="width:${Math.min(v, 100)}%"></i></span>`;
       return interactive
         ? `<li><button type="button" class="${cls}" data-k="${a.k}" aria-label="${a.n}: ${card[a.k]}">${inner}</button></li>`
         : `<li><div class="${cls}">${inner}</div></li>`;
