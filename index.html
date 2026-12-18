@@ -136,6 +136,29 @@ body:has(#view-jogo:not([hidden]) #mesa:not([hidden]) .table.tem-campo) .table.t
 .tc-topo[aria-pressed="true"] .tc-entra { display: none; }
 .tc-topo[aria-pressed="true"] .tc-sai { display: inline; }
 
+/* ---------- Celular deitado: cabeçalho da partida compacto, sem passar da largura da tela ---------- */
+html, body { overflow-x: clip; }
+@media (orientation: landscape) and (max-height: 540px) {
+  header > *, header .controls > *, header .som-box > * { min-width: 0; }
+  header .tabs, header .som-box { flex-shrink: 0; }
+  header .controls select { min-width: 0; flex-shrink: 1; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header { gap: 6px; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .tc-topo,
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header #vol { display: none !important; } /* na partida, a tela cheia fica no botão do meio da mesa */
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .som-box { gap: 5px; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .som-box > .som,
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .perfil-chip { width: 32px; height: 32px; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header h1 { font-size: 1.12rem; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .tabs a { padding: 3px 7px; font-size: .8rem; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .controls { gap: 4px; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .controls select { max-width: 118px; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 820px) {
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header h1 { font-size: .98rem; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .tabs a { padding: 3px 5px; font-size: .74rem; }
+  body:has(#view-jogo:not([hidden]) #mesa:not([hidden])) header .controls select { max-width: 96px; }
+}
+
 
 .loja-admin, .adm-botoes, [data-campot], [data-previa], [data-previa-simb], [data-previa-tit], [data-previa-mold], [data-previa-elo], [data-previa-col], [data-padm2], [data-chaves-teste], [data-elo-teste] { display: none !important; }
 p:has(> [data-campot]:only-child), p:has(> [data-previa]:only-child), p:has(> [data-previa-simb]:only-child), p:has(> [data-previa-tit]:only-child),
