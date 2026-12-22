@@ -1,5 +1,5 @@
 // Atualizado com a versão de teste (campos, versos, músicas por tela).
-const NUCLEO = 'brasas-nucleo-bba1fc2e12';
+const NUCLEO = 'brasas-nucleo-e953490f87';
 const IMAGENS = 'brasas-imagens-v4';
 const FONTES = 'brasas-fontes';
 const ARQ_NUCLEO = ['./', 'index.html', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png', 'icones/favicon.svg', 'icones/favicon-32.png'];

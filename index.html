@@ -2240,6 +2240,20 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
   opacity: 0; animation: pt-brasa var(--t) ease-out var(--d) infinite; }
 @keyframes pt-brasa { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 70% { opacity: .8; } 100% { opacity: 0; transform: translate(var(--v), -150px) scale(.3); } }
 @media (prefers-reduced-motion: reduce) { .pt-brasas { display: none; } .pt-rot .pt-rp img { animation: none; } }
+
+/* ---------- Topo em telas estreitas: título, abas, botões e baralho, um por linha ----------
+   O celular deitado continua com tudo numa linha só. */
+.wrap { grid-template-columns: minmax(0, 1fr); } /* nada do conteúdo alarga a página */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 541px) {
+  header { grid-template-columns: minmax(0, 1fr); grid-template-areas: "titulo" "abas" "som" "ctrl"; justify-content: stretch; }
+  header .tabs, header .som-box { justify-self: stretch; }
+  header .tabs a { flex: 1 1 auto; }
+  header .som-box .perfil-chip { margin-right: auto; }
+  header .controls { flex-wrap: nowrap; }
+  header .controls button { flex: none; }
+  header .controls .era-pick { flex: 1 1 auto; min-width: 0; }
+  header .controls .era-pick select { min-width: 0; max-width: 100%; }
+}
 </style>
 </head>
 <body>
