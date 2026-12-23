@@ -2285,6 +2285,24 @@ html:has(#abertura[open]) { overflow: hidden; }
 .ab-sair:hover, .ab-sair:focus-within:has(:focus-visible) { opacity: 1 !important; }
 @media (max-width: 760px), (max-height: 480px) { .ab-topo .forja-btn { font-size: 1.05rem; padding: 7px 14px; } .ab-tocar { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { .ab-som, .ab-espera { animation: none; opacity: 1; } .abertura.saindo { transition: none; } }
+
+.sug-abrir { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px; border-radius: 22px;
+  border: 1px solid rgba(240, 138, 44, .55); background: #1a1310; color: #f0d2a8; font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; box-shadow: 0 6px 18px rgba(3, 6, 12, .55); }
+.sug-abrir:hover { border-color: #ffb45a; color: #ffd27a; }
+.sug-abrir svg { width: 20px; height: 20px; flex: none; }
+.sug-d { width: min(94vw, 520px); }
+.sug-form { display: grid; gap: 8px; padding: 16px 20px 20px; max-height: calc(92vh - 58px); overflow: auto; box-sizing: border-box; }
+.sug-form textarea, .sug-form input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--text); background: rgba(10, 15, 24, .6); border: 1px solid var(--edge); border-radius: 8px; padding: 10px; }
+.sug-form textarea { resize: vertical; min-height: 96px; }
+.sug-form input[type="text"] { margin-bottom: 2px; min-height: 44px; }
+.sug-form .sug-isca { position: absolute; left: -9999px; }
+.sug-nota { margin: 0; font-size: .85rem; color: var(--muted); }
+.sug-aviso { margin: 0; min-height: 1.4em; font-weight: 600; color: #ffb45a; }
+.sug-aviso.ok { color: #7fd19f; }
+.sug-form.enviada > :not(.sug-aviso) { display: none; }
+@media (max-width: 760px) and (orientation: portrait) { .inicio { padding-bottom: 76px; } }
+@media (max-width: 760px), (max-height: 480px) { .sug-abrir { width: 46px; height: 46px; padding: 0; justify-content: center; font-size: 0; gap: 0; } }
+@media (max-height: 480px) { .sug-form textarea { min-height: 64px; height: 64px; } }
 </style>
 </head>
 <body>
@@ -2374,6 +2392,7 @@ html:has(#abertura[open]) { overflow: hidden; }
       </div>
     </div>
     <button class="vitrine-pilha" id="vitrine-pilha" type="button" aria-label="Ver a próxima carta"></button>
+    <button class="sug-abrir" id="sug-abrir" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Sugestões</button>
   </section>
 
   <section class="lobby" id="lobby" hidden aria-labelledby="lobby-t">
@@ -2552,6 +2571,19 @@ html:has(#abertura[open]) { overflow: hidden; }
     <div class="loja conta" id="conta-corpo"></div>
   </section>
   <dialog class="loja-d" id="loja-d" aria-label="Loja"></dialog>
+  <dialog class="ajuda-d sug-d" id="sug-d" aria-labelledby="sug-t">
+    <div class="ficha-topo"><h2 id="sug-t">Sugestões</h2><button type="button" class="ficha-fechar" id="sug-fechar">Fechar</button></div>
+    <form class="sug-form" id="sug-form" novalidate>
+      <label for="sug-texto">O que você mudaria ou gostaria de ver no jogo?</label>
+      <textarea id="sug-texto" rows="6" maxlength="1500" required></textarea>
+      <label for="sug-nome">Seu nome ou e-mail, se quiser resposta (opcional)</label>
+      <input id="sug-nome" type="text" maxlength="100" autocomplete="off">
+      <input class="sug-isca" id="sug-isca" type="checkbox" tabindex="-1" aria-hidden="true">
+      <p class="sug-nota">A mensagem vai por e-mail para o criador do jogo, pelo serviço Web3Forms.</p>
+      <p class="sug-aviso" id="sug-aviso" role="status"></p>
+      <button type="submit" class="forja-btn" id="sug-enviar"><span class="brasa-txt">Enviar</span></button>
+    </form>
+  </dialog>
   </main>
 </div>
 
@@ -4039,6 +4071,30 @@ html:has(#abertura[open]) { overflow: hidden; }
   });
 
   // App instalável (T1): quando o navegador avisa que o jogo pode ser instalado, aparece "Instalar o jogo"
+  const sugD = $('sug-d'), sugAviso = (t, ok) => { $('sug-aviso').textContent = t; $('sug-aviso').classList.toggle('ok', !!ok); };
+  let sugIndo = false;
+  $('sug-abrir').addEventListener('click', () => { if ($('sug-form').classList.contains('enviada')) { $('sug-form').classList.remove('enviada'); sugAviso(''); } if (!sugD.open) sugD.showModal(); $('sug-texto').focus(); });
+  $('sug-fechar').addEventListener('click', () => sugD.close());
+  $('sug-form').addEventListener('submit', async e => {
+    e.preventDefault(); if (sugIndo) return;
+    const texto = $('sug-texto').value.trim(), nome = $('sug-nome').value.trim();
+    if (texto.length < 5) { sugAviso('Escreva a sua sugestão primeiro.'); $('sug-texto').focus(); return; }
+    let ultimo = 0; try { ultimo = +localStorage.getItem('ysmera-sugestao') || 0; } catch (err) {}
+    const falta = Math.ceil((ultimo + 60000 - Date.now()) / 1000);
+    if (falta > 0 && falta <= 60) { sugAviso(`Espere ${falta} s para enviar outra.`); return; }
+    const dados = { access_key: 'c4b5312a-a420-4eeb-b630-c0c41e2385cc', subject: 'Sugestão para Brasas de Ysmera', from_name: 'Brasas de Ysmera', name: nome || 'Sem nome', message: texto, botcheck: $('sug-isca').checked };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nome)) dados.email = nome;
+    sugIndo = true; $('sug-enviar').disabled = true; sugAviso('Enviando...');
+    const corta = new AbortController(), t = setTimeout(() => corta.abort(), 20000);
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dados), signal: corta.signal });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) throw new Error('recusado');
+      try { localStorage.setItem('ysmera-sugestao', Date.now()); } catch (err) {}
+      $('sug-texto').value = ''; $('sug-form').classList.add('enviada'); sugAviso('Sugestão enviada. Obrigado!', true); $('sug-fechar').focus();
+    } catch (err) { sugAviso('Não deu para enviar. O seu texto continua aqui: confira a internet e tente de novo.'); }
+    clearTimeout(t); sugIndo = false; $('sug-enviar').disabled = false;
+  });
   let pedidoInstalar = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; $('ini-instalar').hidden = false; });
   addEventListener('appinstalled', () => { pedidoInstalar = null; $('ini-instalar').hidden = true; });
