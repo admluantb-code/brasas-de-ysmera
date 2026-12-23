@@ -2254,6 +2254,37 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
   header .controls .era-pick { flex: 1 1 auto; min-width: 0; }
   header .controls .era-pick select { min-width: 0; max-width: 100%; }
 }
+
+/* ---------- Trailer na abertura: ocupa a tela toda, por cima do jogo ---------- */
+.abertura { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--text); background: #000; }
+.abertura::backdrop { background: #000; }
+.abertura.capa { background: #000 url(imagens/abertura.webp) center / cover no-repeat; }
+.abertura.saindo { opacity: 0; transition: opacity .35s ease; }
+html:has(#abertura[open]) { overflow: hidden; }
+.abertura video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; outline: 0; }
+.ab-gire { display: none; position: absolute; left: 0; right: 0; top: calc(50% + 28vw + 18px); margin: 0; text-align: center; font-size: .95rem; color: #b9ad9c; pointer-events: none; }
+@media (orientation: portrait) and (max-width: 760px) { .ab-gire { display: block; } }
+.ab-espera { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-family: var(--f-gotica); font-weight: 700; font-size: clamp(1.8rem, 6vw, 3.4rem); color: #c8662a; opacity: 0; animation: ab-espera 2.2s ease-in-out .7s infinite; }
+@keyframes ab-espera { 0%, 100% { opacity: .15; } 50% { opacity: .7; } }
+.abertura.pronta .ab-espera, .abertura.capa .ab-espera { display: none; }
+.ab-topo { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 44px max(16px, env(safe-area-inset-left)); background: linear-gradient(rgba(0, 0, 0, .6), rgba(0, 0, 0, 0)); }
+.ab-topo button, .ab-nao { pointer-events: auto; min-height: 44px; }
+.ab-som { display: inline-flex; align-items: center; gap: 8px; animation: ab-som 1.8s ease-in-out infinite; }
+.ab-som[hidden], .ab-tocar[hidden] { display: none; }
+.ab-som svg { width: 22px; height: 22px; flex: none; color: #ffb45a; }
+@keyframes ab-som { 50% { border-color: #ffd27a; box-shadow: inset 0 0 18px rgba(255, 140, 50, .4), 0 0 30px rgba(255, 140, 50, .6); } }
+.ab-sair { display: grid; justify-items: end; gap: 2px; margin-left: auto; transition: opacity .4s ease; }
+.ab-nao { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: #d9d3c8; cursor: pointer; text-shadow: 0 1px 3px #000; }
+.ab-nao input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--ember); }
+.ab-tocar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 26px; font-size: 1.6rem; }
+.abertura.capa .ab-tocar { top: auto; bottom: max(9vh, 24px); transform: translateX(-50%); }
+.abertura.quieta { cursor: none; }
+.abertura.quieta .ab-sair { opacity: .38; }
+.abertura.quieta .ab-nao { opacity: 0; }
+.ab-sair:hover, .ab-sair:focus-within:has(:focus-visible) { opacity: 1 !important; }
+@media (max-width: 760px), (max-height: 480px) { .ab-topo .forja-btn { font-size: 1.05rem; padding: 7px 14px; } .ab-tocar { font-size: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .ab-som, .ab-espera { animation: none; opacity: 1; } .abertura.saindo { transition: none; } }
 </style>
 </head>
 <body>
@@ -2262,6 +2293,19 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
 <div class="paisagem" aria-hidden="true"></div>
 <div class="paisagem-livro" aria-hidden="true"></div>
 <div class="campo-tela" id="campo-tela" aria-hidden="true"></div>
+<dialog class="abertura" id="abertura" aria-label="Trailer de Brasas de Ysmera">
+  <p class="ab-espera" aria-hidden="true">Brasas de Ysmera</p>
+  <video id="ab-video" playsinline preload="none" disablepictureinpicture tabindex="-1" autofocus></video>
+  <p class="ab-gire">Gire o celular para ver maior.</p>
+  <button type="button" class="forja-btn ab-tocar" id="ab-tocar" hidden><span class="brasa-txt">Assistir ao trailer</span></button>
+  <div class="ab-topo">
+    <button type="button" class="forja-btn ab-som" id="ab-som" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="brasa-txt">Ligar o som</span></button>
+    <div class="ab-sair">
+      <button type="button" class="forja-btn alt" id="ab-pular"><span class="brasa-txt">Pular</span></button>
+      <label class="ab-nao"><input type="checkbox" id="ab-nao"> Não mostrar ao abrir</label>
+    </div>
+  </div>
+</dialog>
 <div class="wrap">
   <header>
     <div class="titulo">
@@ -2325,6 +2369,7 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
       <button class="forja-btn alt" id="ini-online" type="button"><span class="brasa-txt">Online com um amigo</span></button>
       <div class="ini-atalhos">
         <button class="link-btn" id="ini-tutorial" type="button">Como jogar</button>
+        <button class="link-btn" id="ini-trailer" type="button">Ver o trailer</button>
         <button class="link-btn" id="ini-instalar" type="button" hidden>Instalar o jogo</button>
       </div>
     </div>
@@ -3543,6 +3588,7 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
   /* ---------- Som: música da tela inicial, música de cada livro na História e efeitos das cartas ----------
      Os navegadores só deixam tocar som depois de um toque na página, por isso existe o botão.
      Os efeitos são gerados na hora (Web Audio), sem arquivos. */
+  const ABERTURA = { aberta: false, volta: false }; /* com o trailer aberto, a música do jogo espera */
   const SOM = { on: false, ctx: null, fade: null, vol: 30 }; // vol de 0 a 100; 100 = volume máximo da música (0.35)
   try { SOM.on = localStorage.getItem('ysmera-som') === '1'; const v = localStorage.getItem('ysmera-vol'); if (v !== null && !isNaN(+v)) SOM.vol = Math.max(0, Math.min(100, +v)); } catch (err) {}
   const fx = () => Math.min(2, SOM.vol / 30); // efeitos acompanham a barra
@@ -3606,7 +3652,7 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
      Ao trocar de faixa, a atual desce o volume aos poucos antes de a nova entrar. */
   SOM.livro = 1;
   function faixaAlvo() {
-    if (!SOM.on || document.hidden) return null;
+    if (!SOM.on || document.hidden || ABERTURA.aberta) return null;
     const h = location.hash;
     if (h === '#historia') return 'audio/livro-' + SOM.livro + '.mp3';
     if (h === '#cartas') return null;
@@ -7097,6 +7143,72 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
   garantirPerfil(); atualizarChip();
   setView();
 
+  /* ---------- Trailer na abertura ----------
+     Roda toda vez que o jogo abre na tela inicial. Quem chega por convite de sala, por outra aba ou volta para uma partida não vê.
+     Os navegadores só deixam tocar som depois de um toque: sem ele, o trailer começa mudo, com o botão "Ligar o som", que volta
+     ao começo para a narração não se perder. No computador vai o arquivo em 1080p (AV1); no celular, o de 720p. */
+  const abD = $('abertura'), abV = $('ab-video'), AB_HD = 'video/trailer-hd.mp4', AB_LEVE = 'video/trailer.mp4';
+  const trailerDesligado = () => { try { return localStorage.getItem('ysmera-trailer') === '0'; } catch (err) { return false; } };
+  const cabeHD = () => matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && abV.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably';
+  function pintarTrailer() {
+    $('ab-som').hidden = abV.paused || !abV.muted;
+    $('ab-tocar').hidden = !abV.paused || abV.ended;
+    abD.classList.toggle('capa', abV.paused && !abV.currentTime);
+  }
+  // Devolve false só quando o navegador proibiu (falta um toque da pessoa); as outras falhas ficam com o evento "error"
+  async function tocarTrailer(mudo) {
+    abV.muted = mudo; abV.volume = 0.85;
+    try { await abV.play(); } catch (err) { if (err && err.name === 'NotAllowedError') return false; }
+    return true;
+  }
+  async function abrirTrailer(pedido) {
+    if (ABERTURA.aberta || !abD.showModal) return;
+    ABERTURA.aberta = true; ABERTURA.volta = false; ajustarMusica();
+    $('ab-nao').checked = trailerDesligado(); abD.classList.remove('saindo', 'pronta', 'quieta');
+    abV.src = cabeHD() ? AB_HD : AB_LEVE;
+    abD.showModal(); pintarTrailer(); mexeuNoTrailer();
+    // Quem pede menos movimento ou economia de dados decide se quer assistir
+    if (!pedido && (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData)) return;
+    if (!await tocarTrailer(false) && ABERTURA.aberta) await tocarTrailer(true);
+    pintarTrailer();
+  }
+  function fecharTrailer() {
+    if (!ABERTURA.aberta || abD.classList.contains('saindo')) return;
+    abV.pause(); abD.classList.add('saindo');
+    setTimeout(() => { if (abD.open) abD.close(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350);
+  }
+  abD.addEventListener('close', () => {
+    ABERTURA.aberta = false; clearTimeout(ABERTURA.quieta);
+    abV.pause(); abV.removeAttribute('src'); abV.load(); abD.classList.remove('saindo'); ajustarMusica();
+  });
+  abD.addEventListener('cancel', e => { e.preventDefault(); fecharTrailer(); }); // Esc
+  $('ab-pular').addEventListener('click', fecharTrailer);
+  abV.addEventListener('ended', fecharTrailer);
+  abV.addEventListener('playing', () => abD.classList.add('pronta'));
+  ['play', 'pause', 'volumechange'].forEach(k => abV.addEventListener(k, pintarTrailer));
+  abV.addEventListener('error', () => {
+    if (!ABERTURA.aberta || !abV.getAttribute('src')) return;
+    if (abV.getAttribute('src') === AB_HD) { abV.src = AB_LEVE; tocarTrailer(abV.muted).then(ok => ok || tocarTrailer(true)); return; }
+    fecharTrailer(); // sem o vídeo, o jogo abre normalmente
+  });
+  function somNoTrailer() {
+    if (abV.currentTime < 20) { try { abV.currentTime = 0; } catch (err) {} }
+    tocarTrailer(false);
+  }
+  const toqueNoTrailer = () => { if (abV.paused) tocarTrailer(false); else if (abV.muted) somNoTrailer(); else abV.pause(); };
+  ['ab-som', 'ab-tocar'].forEach(k => $(k).addEventListener('click', () => { toqueNoTrailer(); abV.focus({ preventScroll: true }); })); // o botão some: o foco volta para o vídeo
+  abV.addEventListener('click', toqueNoTrailer);
+  abV.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toqueNoTrailer(); } });
+  $('ab-nao').addEventListener('change', e => { try { if (e.target.checked) localStorage.setItem('ysmera-trailer', '0'); else localStorage.removeItem('ysmera-trailer'); } catch (err) {} });
+  $('ini-trailer').addEventListener('click', () => abrirTrailer(true));
+  // Parado por alguns segundos, os botões ficam discretos
+  function mexeuNoTrailer() { abD.classList.remove('quieta'); clearTimeout(ABERTURA.quieta); ABERTURA.quieta = setTimeout(() => abD.classList.toggle('quieta', !abV.paused), 3500); }
+  ['pointermove', 'pointerdown', 'keydown'].forEach(k => abD.addEventListener(k, mexeuNoTrailer));
+  document.addEventListener('visibilitychange', () => {
+    if (!ABERTURA.aberta) return;
+    if (document.hidden) { ABERTURA.volta = !abV.paused; abV.pause(); } else if (ABERTURA.volta) tocarTrailer(abV.muted);
+  });
+
   function start(data) {
     const convite = location.hash.match(/^#sala-([A-Z0-9]{4})$/i);
     if (convite) { abrirConvite(convite[1]); return; }
@@ -7104,6 +7216,7 @@ dialog.su.saindo { animation: su-sai .65s ease-in forwards; }
       S = data.S; $('era').value = S.era; render();
       if (S.phase === 'choose' && S.turn === 'ai') aiTimer = setTimeout(() => { if (S && !isOnline()) resolve(aiPick(byCode[S.cAi])); }, 1100);
     } else showStart();
+    if (NET.inicio && /^(#jogar)?$/.test(location.hash) && !trailerDesligado()) abrirTrailer();
   }
   try { window.claude?.hot?.snapshot?.(() => (isOnline() ? {} : { S })); } catch (e) {}
   if (window.claude?.hot?.ready) window.claude.hot.ready(start);

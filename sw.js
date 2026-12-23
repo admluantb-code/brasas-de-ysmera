@@ -1,5 +1,5 @@
 // Atualizado com a versão de teste (campos, versos, músicas por tela).
-const NUCLEO = 'brasas-nucleo-e953490f87';
+const NUCLEO = 'brasas-nucleo-a1de171d67';
 const IMAGENS = 'brasas-imagens-v4';
 const FONTES = 'brasas-fontes';
 const ARQ_NUCLEO = ['./', 'index.html', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png', 'icones/favicon.svg', 'icones/favicon-32.png'];
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
         .catch(() => (mini ? c.match(mini) : undefined).then(m => m || Response.error())))));
       return;
     }
-    if (url.pathname.includes('/audio/')) return; // músicas: só pela rede
+    if (/\/(audio|video)\//.test(url.pathname)) return; // músicas e trailer: só pela rede
     e.respondWith(caches.match(req).then(r => r || fetch(req)));
     return;
   }
